@@ -33,22 +33,41 @@ class SystemHeaderBar extends StatelessWidget {
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(
+          Expanded(
+            flex: 3,
             child: Text(
               leftText.toUpperCase(),
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: style.copyWith(
                 color: highlightLeftValue ? palette.accent : palette.foreground,
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6.0),
-            child: Text(centerText.toUpperCase(), style: style),
+          Expanded(
+            flex: 4,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              child: Text(
+                centerText.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: style,
+              ),
+            ),
           ),
-          Text(rightText.toUpperCase(), style: style),
+          Expanded(
+            flex: 2,
+            child: Text(
+              rightText.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: style,
+            ),
+          ),
         ],
       ),
     );
@@ -79,21 +98,44 @@ class SystemFooterBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(leftLabel.toUpperCase(), style: style),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 1.5),
-            color: palette.foreground,
+          Expanded(
+            flex: 5,
             child: Text(
-              centerBadge.toUpperCase(),
-              style: style.copyWith(
-                color: palette.background,
-                fontWeight: FontWeight.bold,
+              leftLabel.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
+          Expanded(
+            flex: 4,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 6.0, vertical: 1.5),
+              color: palette.foreground,
+              child: Text(
+                centerBadge.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: style.copyWith(
+                  color: palette.background,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
-          Text(rightLabel.toUpperCase(), style: style),
+          Expanded(
+            flex: 3,
+            child: Text(
+              rightLabel.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: style,
+            ),
+          ),
         ],
       ),
     );

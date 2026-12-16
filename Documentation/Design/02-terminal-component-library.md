@@ -254,6 +254,11 @@ class TerminalLogPanel extends StatelessWidget {
 ### `<SystemHeaderBar>`
 Top diagnostic header showing system status.
 
+The three diagnostic fields share the available width proportionally and stay on
+one line. If labels do not fit, truncate them with an ellipsis; the header must
+not overflow on a 360 logical-pixel-wide phone viewport. Apply the same layout
+rule to the three-field `SystemFooterBar`.
+
 ```dart
 import 'package:flutter/material.dart';
 
