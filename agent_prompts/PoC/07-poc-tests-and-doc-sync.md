@@ -252,7 +252,7 @@ void main() {
       );
 
       expect(amber.id, 'palette_amber_monitor');
-      expect(amber.foreground.value, 0xFFFFB000);
+      expect(amber.foreground.toARGB32(), 0xFFFFB000);
     });
   });
 }
@@ -520,6 +520,8 @@ void main() {
 
     // 6. Switch back to SYS_DIAG and open EVO_MGR teaser
     await tester.tap(find.text('SYS_DIAG'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('[ > EVO_MGR // GROWTH_TIMELINE ]'));
     await tester.pump();
     await tester.tap(find.text('[ > EVO_MGR // GROWTH_TIMELINE ]'));
     await tester.pump();

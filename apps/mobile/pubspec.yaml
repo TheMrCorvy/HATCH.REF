@@ -1,0 +1,40 @@
+name: tamagotchi_mobile
+description: "Unix Tamagotchi - Tactical 1-Bit Kaiju / Titan Companion (PoC)"
+publish_to: "none"
+version: 1.0.4+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Reactive State Management
+  flutter_riverpod: ^2.5.1
+
+  # 2D Game Engine (Viewport & Sprite Animation)
+  flame: ^1.18.0
+
+  # Local Offline Binary Storage (PoC)
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # Terminal Monospace Typography (VT323)
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flame_test: ^1.16.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/manifests/poc_default_manifest.json
+    - assets/sprites/kaijus/
+    - assets/sprites/scenarios/
+  shaders:
+    - assets/shaders/bayer_dither.frag

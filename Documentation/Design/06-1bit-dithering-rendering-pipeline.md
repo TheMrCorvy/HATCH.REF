@@ -83,8 +83,9 @@ uniform sampler2D uTexture;    // sampler 0
 out vec4 fragColor;
 
 float bayer4x4(ivec2 p) {
-    int x = p.x & 3;
-    int y = p.y & 3;
+    // SkSL does not support bitwise operators (&). Compute modulo via float mod().
+    int x = int(mod(float(p.x), 4.0));
+    int y = int(mod(float(p.y), 4.0));
     int index = y * 4 + x;
     if (index == 0)  return 0.0 / 16.0;
     if (index == 1)  return 8.0 / 16.0;

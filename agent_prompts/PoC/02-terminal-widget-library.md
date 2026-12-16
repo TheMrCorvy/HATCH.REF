@@ -214,7 +214,7 @@ class CameraReticleOverlay extends StatelessWidget {
         border: Border.all(color: palette.foreground, width: 1.5),
       ),
       child: Stack(
-        fit: StackFit.expand,
+        fit: StackFit.passthrough,
         children: [
           child,
           Positioned(top: 2, left: 4, child: Text('┌', style: reticleStyle)),
