@@ -171,7 +171,8 @@ class EvoTeaserScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       _metricRow(context, 'PEAK_ENERGY_LVL', '0X64 [100%]'),
                       const DottedDivider(height: 8),
-                      _metricRow(context, 'FEED_RATE', 'OPTIMAL (HUMAN CLUSTERS)'),
+                      _metricRow(
+                          context, 'FEED_RATE', 'OPTIMAL (HUMAN CLUSTERS)'),
                       const DottedDivider(height: 8),
                       _metricRow(context, 'RAMPAGE_EVENTS', '000_POC_OFFLINE'),
                       const DottedDivider(height: 8),

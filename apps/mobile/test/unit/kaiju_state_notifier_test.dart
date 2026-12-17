@@ -21,7 +21,8 @@ void main() {
       notifier.dispose();
     });
 
-    test('starts with 240 credits and allows buying 2 Kaijus at 120 CR each', () {
+    test('starts with 240 credits and allows buying 2 Kaijus at 120 CR each',
+        () {
       expect(notifier.state.credits, 240);
       expect(notifier.state.ownedKaijus, isEmpty);
 
@@ -31,7 +32,8 @@ void main() {
       expect(notifier.state.ownedKaijus.length, 1);
       expect(notifier.state.activeKaijuId, notifier.state.ownedKaijus.first.id);
 
-      final bought2 = notifier.buyKaiju(kaijuType: 'cyber_godzilla', price: 120);
+      final bought2 =
+          notifier.buyKaiju(kaijuType: 'cyber_godzilla', price: 120);
       expect(bought2, isTrue);
       expect(notifier.state.credits, 0);
       expect(notifier.state.ownedKaijus.length, 2);
@@ -42,7 +44,8 @@ void main() {
       expect(notifier.state.ownedKaijus.length, 2);
     });
 
-    test('switches active Kaiju and executes eat action clamping hunger at 100', () {
+    test('switches active Kaiju and executes eat action clamping hunger at 100',
+        () {
       notifier.buyKaiju(kaijuType: 'godzilla', price: 120);
       notifier.buyKaiju(kaijuType: 'cyber_godzilla', price: 120);
 

@@ -64,7 +64,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: _selectedSubTab == 0
                 ? _buildSysDiagTab(context, settings, palette)
-                : _buildCustomizeTab(context, settings, palette, activeKaiju?.nickname),
+                : _buildCustomizeTab(
+                    context, settings, palette, activeKaiju?.nickname),
           ),
         ),
         const Padding(
@@ -197,7 +198,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               padding: const EdgeInsets.only(bottom: 6.0),
               child: GestureDetector(
                 onTap: () {
-                  ref.read(settingsProvider.notifier).triggerKeystrokeFeedback();
+                  ref
+                      .read(settingsProvider.notifier)
+                      .triggerKeystrokeFeedback();
                   ref.read(settingsProvider.notifier).selectPalette(plugin.id);
                 },
                 child: Container(
@@ -250,7 +253,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     ...bootMsgPlugins.map((preset) {
                       final msg =
-                          GenericCustomizationRenderer.resolveBootMessage(preset);
+                          GenericCustomizationRenderer.resolveBootMessage(
+                              preset);
                       return RetroButton(
                         label: preset.displayName,
                         isActive: settings.bootMessage == msg,
@@ -263,7 +267,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     }),
                     RetroButton(
                       label: 'EDIT CUSTOM',
-                      onPressed: () => _showBootMessageDialog(context, settings.bootMessage),
+                      onPressed: () =>
+                          _showBootMessageDialog(context, settings.bootMessage),
                     ),
                   ],
                 ),
@@ -431,8 +436,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final thumbX =
-                      (constraints.maxWidth - 14.0) * clamped;
+                  final thumbX = (constraints.maxWidth - 14.0) * clamped;
                   return SizedBox(
                     height: 22,
                     child: Stack(

@@ -46,7 +46,8 @@ class ActionPluginConfig {
   }
 
   bool hasRequiredFurniture(List<String> placedFurnitureIds) {
-    return requiredFurniture.every((reqId) => placedFurnitureIds.contains(reqId));
+    return requiredFurniture
+        .every((reqId) => placedFurnitureIds.contains(reqId));
   }
 
   static ActionType _parseActionType(String? raw) {
@@ -68,7 +69,9 @@ class ActionPluginConfig {
       for (final item in rawBlocking) {
         if (item is String) {
           parsedBlocking.add(item);
-        } else if (item is Map && item['blocks'] == true && item['condition'] is String) {
+        } else if (item is Map &&
+            item['blocks'] == true &&
+            item['condition'] is String) {
           parsedBlocking.add(item['condition'] as String);
         }
       }

@@ -29,7 +29,8 @@ void main() {
       expect(result.lastInteractionTimestamp, t0);
     });
 
-    test('applies 1.0x decay rate to active Kaiju (-5 H, -4 E, -6 M per hour)', () {
+    test('applies 1.0x decay rate to active Kaiju (-5 H, -4 E, -6 M per hour)',
+        () {
       final kaiju = KaijuInstance(
         id: 'k1',
         kaijuType: 'godzilla',

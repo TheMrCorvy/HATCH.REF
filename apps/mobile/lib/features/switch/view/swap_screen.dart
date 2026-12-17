@@ -30,7 +30,8 @@ class SwapScreen extends ConsumerWidget {
         SystemHeaderBar(
           leftText: 'SYS: SWAP_MGR // SPECIMEN ROSTER',
           centerText: 'GROUP: SOLO_LOCAL',
-          rightText: 'OWNED: ${gameState.ownedKaijus.length.toString().padLeft(2, '0')}',
+          rightText:
+              'OWNED: ${gameState.ownedKaijus.length.toString().padLeft(2, '0')}',
         ),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
@@ -63,7 +64,8 @@ class SwapScreen extends ConsumerWidget {
                           margin: const EdgeInsets.only(bottom: 10.0),
                           padding: const EdgeInsets.all(10.0),
                           decoration: BoxDecoration(
-                            color: isActive ? palette.surface : palette.background,
+                            color:
+                                isActive ? palette.surface : palette.background,
                             border: Border.all(
                               color: palette.foreground,
                               width: isActive ? 2.2 : 1.2,

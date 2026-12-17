@@ -8,7 +8,8 @@ import 'package:tamagotchi_mobile/core/widgets/terminal_progress_bar.dart';
 
 void main() {
   group('Terminal Component Library Widget Tests', () {
-    testWidgets('RetroButton renders bracket prompt and triggers callback', (tester) async {
+    testWidgets('RetroButton renders bracket prompt and triggers callback',
+        (tester) async {
       var tapped = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -30,7 +31,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('TerminalProgressBar and VitalMeterCard clamp and display percentage', (tester) async {
+    testWidgets(
+        'TerminalProgressBar and VitalMeterCard clamp and display percentage',
+        (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.buildTerminalTheme(
@@ -52,7 +55,8 @@ void main() {
       expect(find.text('60%'), findsOneWidget);
     });
 
-    testWidgets('RetroBottomNav renders all 4 PoC tabs and reports selection', (tester) async {
+    testWidgets('RetroBottomNav renders all 4 PoC tabs and reports selection',
+        (tester) async {
       var selectedTab = 0;
       await tester.pumpWidget(
         MaterialApp(

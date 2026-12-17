@@ -40,7 +40,8 @@ class RetroBottomNav extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => onIndexChanged(i),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
               color: isSelected ? palette.foreground : Colors.transparent,
               child: Text(
                 '[$label]',

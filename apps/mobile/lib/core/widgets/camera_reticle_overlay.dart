@@ -46,7 +46,8 @@ class CameraReticleOverlay extends StatelessWidget {
           Positioned(top: 2, left: 4, child: Text('┌', style: reticleStyle)),
           Positioned(top: 2, right: 4, child: Text('┐', style: reticleStyle)),
           Positioned(bottom: 2, left: 4, child: Text('└', style: reticleStyle)),
-          Positioned(bottom: 2, right: 4, child: Text('┘', style: reticleStyle)),
+          Positioned(
+              bottom: 2, right: 4, child: Text('┘', style: reticleStyle)),
           if (topLeftLine1 != null || topLeftLine2 != null)
             Positioned(
               top: 8,
@@ -55,8 +56,10 @@ class CameraReticleOverlay extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (topLeftLine1 != null) Text(topLeftLine1!, style: hudStyle),
-                    if (topLeftLine2 != null) Text(topLeftLine2!, style: hudStyle),
+                    if (topLeftLine1 != null)
+                      Text(topLeftLine1!, style: hudStyle),
+                    if (topLeftLine2 != null)
+                      Text(topLeftLine2!, style: hudStyle),
                   ],
                 ),
               ),

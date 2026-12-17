@@ -37,8 +37,7 @@ class _UnixTamagotchiAppState extends ConsumerState<UnixTamagotchiApp> {
     final registry = ref.watch(pluginRegistryProvider);
 
     // Per Design/04: If no Kaijus are owned on first launch, default to 02:SHOP (index 1)
-    final effectiveTab =
-        _currentTabIndex ?? (ownedKaijus.isEmpty ? 1 : 0);
+    final effectiveTab = _currentTabIndex ?? (ownedKaijus.isEmpty ? 1 : 0);
 
     final palettePlugins =
         registry.getCustomizationsByCategory(CustomizationCategory.palette);

@@ -14,7 +14,8 @@ void main() {
       await PluginRegistry().loadBundledPocManifest();
     });
 
-    test('loads eat, sleep, play actions and 4 palettes from bundled manifest', () {
+    test('loads eat, sleep, play actions and 4 palettes from bundled manifest',
+        () {
       final actions = PluginRegistry().getEnabledUserActions(
         kaijuPhase: AgePhase.child,
       );

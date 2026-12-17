@@ -88,7 +88,8 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
     OfflineStorageService? storage,
     String? initialBootMessage,
   })  : _storage = storage ?? OfflineStorageService(),
-        super(_hydrateAndDecay(storage ?? OfflineStorageService(), initialBootMessage));
+        super(_hydrateAndDecay(
+            storage ?? OfflineStorageService(), initialBootMessage));
 
   static GameState _hydrateAndDecay(
     OfflineStorageService storage,
@@ -114,7 +115,8 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
     final loaded = GameState.fromJson(savedMap);
     final now = DateTime.now();
     final decayedKaijus = loaded.ownedKaijus.map((k) {
-      final isActive = k.id == (loaded.activeKaijuId ?? loaded.ownedKaijus.first.id);
+      final isActive =
+          k.id == (loaded.activeKaijuId ?? loaded.ownedKaijus.first.id);
       return computeElapsedOfflineState(
         kaiju: k.copyWith(currentActionState: 'idle'),
         currentTime: now,

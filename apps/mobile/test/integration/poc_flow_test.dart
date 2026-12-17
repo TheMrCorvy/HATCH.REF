@@ -8,7 +8,8 @@ import 'package:tamagotchi_mobile/state/settings_notifier.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Full PoC end-to-end user flow: Shop -> Room -> Actions -> Swap -> Conf -> EvoMgr',
+  testWidgets(
+      'Full PoC end-to-end user flow: Shop -> Room -> Actions -> Swap -> Conf -> EvoMgr',
       (tester) async {
     await PluginRegistry().loadBundledPocManifest();
     final storage = OfflineStorageService();

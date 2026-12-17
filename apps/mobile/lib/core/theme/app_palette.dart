@@ -7,11 +7,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final String id;
   final String displayName;
   final Color background; // Maps to shader uColorLight (e.g. Khaki #C5BEAA)
-  final Color surface;    // Slightly lighter/alt panel fill (e.g. #D4D99C)
-  final Color foreground; // Maps to shader uColorDark / Ink (e.g. Charcoal #141512)
-  final Color accent;     // Copper/Amber highlight for stat labels & active states
-  final Color emergency;  // Crimson red (#B72828) for critical/alert banners
-  final Color disabled;   // Muted ink for disabled controls
+  final Color surface; // Slightly lighter/alt panel fill (e.g. #D4D99C)
+  final Color
+      foreground; // Maps to shader uColorDark / Ink (e.g. Charcoal #141512)
+  final Color accent; // Copper/Amber highlight for stat labels & active states
+  final Color emergency; // Crimson red (#B72828) for critical/alert banners
+  final Color disabled; // Muted ink for disabled controls
 
   const AppPalette({
     required this.id,
@@ -79,7 +80,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Parses hex strings like `#C5BEAA` or `0xFFC5BEAA` into a Flutter [Color].
   static Color parseHex(String? hex, Color fallback) {
     if (hex == null || hex.isEmpty) return fallback;
-    final cleaned = hex.replaceAll('#', '').replaceAll('0x', '').replaceAll('0X', '');
+    final cleaned =
+        hex.replaceAll('#', '').replaceAll('0x', '').replaceAll('0X', '');
     final buffer = StringBuffer();
     if (cleaned.length == 6) buffer.write('FF');
     buffer.write(cleaned);
@@ -93,11 +95,14 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required String displayName,
     required Map<String, dynamic> renderData,
   }) {
-    final bg = parseHex(renderData['uColorLight'] as String?, classicKhaki.background);
-    final fg = parseHex(renderData['uColorDark'] as String?, classicKhaki.foreground);
+    final bg =
+        parseHex(renderData['uColorLight'] as String?, classicKhaki.background);
+    final fg =
+        parseHex(renderData['uColorDark'] as String?, classicKhaki.foreground);
     final surf = parseHex(renderData['surface'] as String?, bg);
     final acc = parseHex(renderData['accent'] as String?, classicKhaki.accent);
-    final emg = parseHex(renderData['emergency'] as String?, classicKhaki.emergency);
+    final emg =
+        parseHex(renderData['emergency'] as String?, classicKhaki.emergency);
 
     return AppPalette(
       id: id,

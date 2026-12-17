@@ -1,0 +1,14 @@
+# Flutter and Dart generated files
+**/.dart_tool/
+**/build/
+**/coverage/
+**/pubspec.lock
+
+# Platform-generated and dependency files
+**/android/
+**/ios/
+**/linux/
+**/macos/
+**/windows/
+**/web/
+**/node_modules/

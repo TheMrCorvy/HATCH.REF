@@ -41,8 +41,8 @@ class _DitheredViewportState extends State<DitheredViewport> {
 
   Future<void> _loadShader() async {
     try {
-      final program =
-          await ui.FragmentProgram.fromAsset('assets/shaders/bayer_dither.frag');
+      final program = await ui.FragmentProgram.fromAsset(
+          'assets/shaders/bayer_dither.frag');
       if (mounted) {
         setState(() {
           _program = program;

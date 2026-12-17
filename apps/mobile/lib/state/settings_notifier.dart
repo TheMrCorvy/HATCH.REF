@@ -22,7 +22,8 @@ class SettingsState {
     this.osLuminance = 50,
     this.refreshRateHz = 60,
     this.activePaletteId = 'palette_classic_khaki',
-    this.bootMessage = 'INITIALIZING VIRTUAL HABITAT... TITAN SPECIMEN OBSERVED.',
+    this.bootMessage =
+        'INITIALIZING VIRTUAL HABITAT... TITAN SPECIMEN OBSERVED.',
   });
 
   /// Maps `osLuminance` (0..100) to `uLuminanceBias` (-0.30..+0.30), where 50 -> 0.0.

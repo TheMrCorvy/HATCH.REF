@@ -29,7 +29,9 @@ class ProceduralScenarioLayerComponent extends PositionComponent {
       ..color = const Color(0xFF141512)
       ..isAntiAlias = false;
 
-    if (layerKey.contains('wall') || layerKey.contains('bg') || layerKey.contains('room')) {
+    if (layerKey.contains('wall') ||
+        layerKey.contains('bg') ||
+        layerKey.contains('room')) {
       // Fill light background
       canvas.drawRect(Offset.zero & size.toSize(), lightBg);
 
@@ -105,7 +107,9 @@ class ProceduralKaijuComponent extends PositionComponent {
       ..isAntiAlias = false;
 
     void drawBlock(double gx, double gy, double gw, double gh, Paint paint) {
-      canvas.drawRect(Rect.fromLTWH(gx * 4.0, gy * 4.0 + breathBob, gw * 4.0, gh * 4.0), paint);
+      canvas.drawRect(
+          Rect.fromLTWH(gx * 4.0, gy * 4.0 + breathBob, gw * 4.0, gh * 4.0),
+          paint);
     }
 
     if (actionState == 'sleeping') {
@@ -151,7 +155,8 @@ class ProceduralKaijuComponent extends PositionComponent {
     }
 
     // Jagged Dorsal Plates along the back (glowing when playing/rampaging)
-    final finPaint = (actionState == 'playing' && frame % 2 == 0) ? lightGray : midGray;
+    final finPaint =
+        (actionState == 'playing' && frame % 2 == 0) ? lightGray : midGray;
     drawBlock(19, 8, 4, 3, darkInk);
     drawBlock(20, 9, 2, 1, finPaint);
     drawBlock(20, 12, 5, 3, darkInk);

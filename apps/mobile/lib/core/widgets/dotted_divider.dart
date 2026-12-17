@@ -13,7 +13,8 @@ class DottedDivider extends StatelessWidget {
       height: height,
       width: double.infinity,
       child: CustomPaint(
-        painter: _DottedLinePainter(color: palette.foreground.withValues(alpha: 0.55)),
+        painter: _DottedLinePainter(
+            color: palette.foreground.withValues(alpha: 0.55)),
       ),
     );
   }

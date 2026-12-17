@@ -67,7 +67,8 @@ class ScenarioPluginConfig {
       layers: rawLayers != null
           ? rawLayers
               .whereType<Map>()
-              .map((m) => ScenarioLayerConfig.fromJson(Map<String, dynamic>.from(m)))
+              .map((m) =>
+                  ScenarioLayerConfig.fromJson(Map<String, dynamic>.from(m)))
               .toList()
           : const [],
       parameters: json['parameters'] is Map

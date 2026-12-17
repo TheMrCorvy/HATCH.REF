@@ -84,7 +84,8 @@ class GenericAutonomousEvaluator {
         params['extended_stat_rates_per_hour'] as Map<String, dynamic>?;
     if (rawExtRates != null) {
       rawExtRates.forEach((statKey, rateVal) {
-        extDeltas[statKey] = (actualHours * (rateVal as num).toDouble()).round();
+        extDeltas[statKey] =
+            (actualHours * (rateVal as num).toDouble()).round();
       });
     }
 

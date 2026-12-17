@@ -23,7 +23,8 @@ class PluginRegistry {
   /// Loads `assets/manifests/poc_default_manifest.json` during Milestone 1.1 PoC.
   Future<void> loadBundledPocManifest([String? overrideJsonString]) async {
     final rawJson = overrideJsonString ??
-        await rootBundle.loadString('assets/manifests/poc_default_manifest.json');
+        await rootBundle
+            .loadString('assets/manifests/poc_default_manifest.json');
     final decoded = jsonDecode(rawJson) as Map<String, dynamic>;
 
     final bundles = (decoded['plugins'] as List? ?? [])

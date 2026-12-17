@@ -38,7 +38,8 @@ class _KaijuStoreScreenState extends ConsumerState<KaijuStoreScreen> {
         SystemHeaderBar(
           leftText: 'CREDITS: ${gameState.credits} CR',
           centerText: 'STORE // KAIJU_LAB',
-          rightText: 'OWNED: ${gameState.ownedKaijus.length.toString().padLeft(2, '0')}',
+          rightText:
+              'OWNED: ${gameState.ownedKaijus.length.toString().padLeft(2, '0')}',
           highlightLeftValue: true,
         ),
         const SizedBox(height: 8),
@@ -92,7 +93,8 @@ class _KaijuStoreScreenState extends ConsumerState<KaijuStoreScreen> {
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'ID: ${item.itemId.toUpperCase()}  "${item.displayName}"',
@@ -188,12 +190,11 @@ class _KaijuStoreScreenState extends ConsumerState<KaijuStoreScreen> {
                     ref
                         .read(settingsProvider.notifier)
                         .triggerKeystrokeFeedback();
-                    final bought = ref
-                        .read(gameStateProvider.notifier)
-                        .buyKaiju(
-                          kaijuType: selectedDef.kaijuType,
-                          price: selectedDef.priceCredits,
-                        );
+                    final bought =
+                        ref.read(gameStateProvider.notifier).buyKaiju(
+                              kaijuType: selectedDef.kaijuType,
+                              price: selectedDef.priceCredits,
+                            );
                     if (bought && widget.onAcquiredNavigateToRoom != null) {
                       widget.onAcquiredNavigateToRoom!();
                     }
