@@ -4,6 +4,8 @@ This document details the native technical implementation of **Google Play Billi
 
 ---
 
+Phase 4 introduces consumable credit packs. The example assumes a 240-credit balance before purchase. Use storefront prices and the authenticated account on the server.
+
 ## 1. Native IAP Lifecycle Architecture
 
 ```mermaid
@@ -16,112 +18,33 @@ sequenceDiagram
     participant StoreAPI as Google / Apple Server API
     participant DB as PostgreSQL Database
 
-    Player->>App: Tap [ Buy 500 Credits ($1.99) ]
+    Player->>App: Tap [ Buy 500 Credits (localized price) ]
     App->>Storefront: buyConsumable(ProductDetails: credits_500)
     Storefront->>Player: Display Native Biometric Checkout
     Player->>Storefront: Confirms Payment
     Storefront-->>App: PurchaseStatus.purchased (PurchaseDetails)
 
     Note over App,Backend: Crucial: Server-Side Receipt Verification
-    App->>Backend: POST /api/iap/verify { verificationData, sku, userId }
+    App->>Backend: POST /v1/iap/verify { platform, sku, purchaseToken } + bearer session
     Backend->>StoreAPI: Validate Receipt with Google Play / Apple Server
     StoreAPI-->>Backend: Verified Valid & Not Revoked
 
     Backend->>DB: SELECT add_credits(userId, 500, 'IAP_PURCHASE', orderId)
     Note over Backend,DB: add_credits() handles idempotency, ledger insert,<br/>and balance update atomically. Never call UPDATE credits directly.
 
-    Backend-->>App: { success: true, newBalance: 740 }
+    Backend-->>App: { success: true, creditsAdded: 500, newBalance: 740 }
     App->>Storefront: completePurchase(purchaseDetails)
-    App-->>Player: [ CREDITS UPDATED: +500$ ]
+    App-->>Player: [ CREDITS UPDATED: +500 CR ]
 ```
 
 ---
 
-## 2. Flutter `in_app_purchase` Service Implementation
+## 2. Client and server responsibilities
 
-```dart
-import 'dart:async';
-import 'package:flutter/foundation.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+1. Subscribe to `InAppPurchase.purchaseStream` and retrieve localized product data. Start native checkout for the selected consumable. Pending and cancelled purchases grant nothing.
+2. Submit the [verification request](../Contracts/01-openapi-spec.yaml) with `android` or `ios`, the SKU and the platform verification data. Derive the player from the session. Never accept a client-supplied price, reward amount or beneficiary.
+3. The server verifies the purchase with the store, checks the product, account binding and purchase state, and determines the credit amount. Store notifications and client verification use the same verified purchase identity.
+4. In a single database transaction, record the purchase and apply [the ledger operation](../Security/03-attack-prevention.md). For an already fulfilled purchase by the same account, report success without a second credit. Reject ownership conflicts.
+5. After confirmation, reconcile the displayed balance and complete the pending store transaction. Retry transient verification failures against the same identity.
 
-class InAppPurchaseService {
-  final InAppPurchase _iap = InAppPurchase.instance;
-  late StreamSubscription<List<PurchaseDetails>> _subscription;
-
-  static const Set<String> _kProductIds = {
-    'credits_240',
-    'credits_500',
-    'exclusive_godzilla_kaiju',
-  };
-
-  void initialize({required String userId}) {
-    final Stream<List<PurchaseDetails>> purchaseUpdated = _iap.purchaseStream;
-    _subscription = purchaseUpdated.listen((purchaseDetailsList) {
-      _handlePurchaseUpdates(purchaseDetailsList, userId);
-    }, onDone: () {
-      _subscription.cancel();
-    }, onError: (error) {
-      debugPrint('[IAP Error]: $error');
-    });
-  }
-
-  Future<List<ProductDetails>> fetchAvailableProducts() async {
-    final bool available = await _iap.isAvailable();
-    if (!available) return [];
-
-    final ProductDetailsResponse response = await _iap.queryProductDetails(_kProductIds);
-    return response.productDetails;
-  }
-
-  Future<void> buyCreditPack(ProductDetails product) async {
-    final PurchaseParam purchaseParam = PurchaseParam(productDetails: product);
-    await _iap.buyConsumable(purchaseParam: purchaseParam);
-  }
-
-  Future<void> _handlePurchaseUpdates(
-    List<PurchaseDetails> purchaseDetailsList,
-    String userId,
-  ) async {
-    for (final purchaseDetails in purchaseDetailsList) {
-      if (purchaseDetails.status == PurchaseStatus.purchased) {
-        // 1. Verify with backend
-        final bool valid = await _verifyReceiptOnServer(purchaseDetails, userId);
-
-        if (valid) {
-          // 2. Mark complete with store
-          if (purchaseDetails.pendingCompletePurchase) {
-            await _iap.completePurchase(purchaseDetails);
-          }
-        }
-      }
-    }
-  }
-
-  Future<bool> _verifyReceiptOnServer(PurchaseDetails purchase, String userId) async {
-    try {
-      final response = await http.post(
-        Uri.parse('https://your-api.supabase.co/functions/v1/verify-iap'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'userId': userId,
-          'sku': purchase.productID,
-          'token': purchase.verificationData.serverVerificationData,
-          'source': purchase.verificationData.source,
-        }),
-      );
-
-      final data = jsonDecode(response.body);
-      return data['success'] == true;
-    } catch (e) {
-      debugPrint('[IAP Server Verification Error]: $e');
-      return false;
-    }
-  }
-
-  void dispose() {
-    _subscription.cancel();
-  }
-}
-```
+Refund and revocation handling requires a policy for previously spent credits before enabling production sales.

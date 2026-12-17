@@ -24,7 +24,7 @@ For the auto-generation logic that produces the initial default name, see [NameG
 
 In the PoC, the kaiju's designation is **read-only**. The name is auto-generated at adoption (see [NameGeneration/01-name-generation-overview.md](../NameGeneration/01-name-generation-overview.md)) and displayed throughout the UI with no rename controls present.
 
-The `[ RENAME ]` button is **not rendered** in the Customization screen during the PoC. There is no greyed-out placeholder — the row is simply absent to avoid user confusion.
+The `[ RENAME ]` button is **not rendered** in the Customization screen during the PoC. There is no greyed-out placeholder — the read-only designation remains visible to avoid user confusion.
 
 Terminal log message at adoption (PoC):
 ```text
@@ -110,7 +110,7 @@ Validation is enforced on **both the client** (immediate feedback) and **the ser
 ### 4.1 Rename Endpoint
 
 ```
-PATCH /kaijus/{kaiju_id}/name
+PATCH /kaijus/{kaijuId}/name
 Authorization: Bearer <user_jwt>
 Content-Type: application/json
 
@@ -128,18 +128,7 @@ Content-Type: application/json
 | `403 Forbidden` | `{ "error": "NOT_GROUP_MEMBER" }` | Authenticated user is not a member of the kaiju's owning group |
 | `404 Not Found` | `{ "error": "KAIJU_NOT_FOUND" }` | `kaiju_id` does not exist |
 
-**Row-Level Security (RLS) policy:**
-```sql
--- Any member of the kaiju's owning group can rename it
-CREATE POLICY "group_members_can_rename_kaiju"
-ON public.kaijus
-FOR UPDATE
-USING (
-    group_id IN (
-        SELECT group_id FROM public.group_members WHERE user_id = auth.uid()
-    )
-);
-```
+**Authorization** — The server checks `public.get_user_group_ids(auth.uid())`, validates the requested nickname and updates only that field. The client receives no arbitrary UPDATE privilege on `kaijus`. See [Security/01](../Security/01-security-overview.md).
 
 ### 4.2 Name Change Audit Log (Optional, Phase 3+)
 
@@ -172,10 +161,10 @@ sequenceDiagram
     participant RT as Supabase Realtime
     participant Others as Other Group Members
 
-    Member->>API: PATCH /kaijus/{id}/name { nickname: "STEEL_BALL_RUNNER" }
-    API->>DB: UPDATE kaijus SET nickname = 'STEEL_BALL_RUNNER' WHERE id = {id}
+    Member->>API: PATCH /kaijus/{kaijuId}/name { nickname: "STEEL_BALL_RUNNER" }
+    API->>DB: UPDATE kaijus SET nickname = 'STEEL_BALL_RUNNER' WHERE id = {kaijuId}
     DB-->>API: OK
-    API->>RT: broadcast("kaiju_renamed", { kaiju_id, new_name })
+    API->>RT: broadcast("kaiju_renamed", { kaijuId, nickname })
     RT-->>Others: kaiju_renamed event received
     Others->>Others: Update local Riverpod KaijuInstance.nickname
     API-->>Member: 200 OK { nickname: "STEEL_BALL_RUNNER" }
@@ -252,4 +241,4 @@ class KaijuNameValidator {
 - [Customization/01-customization-overview.md](./01-customization-overview.md) — Parent customization system; rename lives in this UI.
 - [Customization/02-customization-ownership-and-groups.md](./02-customization-ownership-and-groups.md) — Group visibility rules for nicknames.
 - [Architecture/05-database-and-auth.md](../Architecture/05-database-and-auth.md) — `KAIJUS.nickname` column; RLS policies.
-- [Contracts/01-openapi-spec.yaml](../Contracts/01-openapi-spec.yaml) — `PATCH /kaijus/{id}/name` endpoint definition.
+- [Contracts/01-openapi-spec.yaml](../Contracts/01-openapi-spec.yaml) — `PATCH /kaijus/{kaijuId}/name` endpoint definition.

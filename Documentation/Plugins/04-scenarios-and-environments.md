@@ -6,7 +6,9 @@ This document specifies the data-driven architecture, generic Flame scene builde
 
 ## 1. Architectural Concept: Data-Driven Decoupled Scenarios
 
-In traditional kaiju games, rooms are static hardcoded scenes. In **Unix Tamagotchi**, scenarios are data-driven configurations (`ScenarioPluginConfig`) interpreted by `GenericScenarioBuilder`.
+**Current Android PoC and Milestone 1.2.** The registry parses `default_room`, but [KaijuGame.onLoad](../../apps/mobile/lib/core/dither_engine/kaiju_game.dart) constructs the procedural wall directly. Editing the manifest’s room layers alone cannot change the live viewport.
+
+**Phase 2.** Connect the selected `ScenarioPluginConfig` to `GenericScenarioBuilder` with the remote manifest rollout. Pass the configured layers, anchor point and placed furniture to the active Flame scene. Keep the procedural renderer for missing assets. Verify a manifest change moves the anchor without a client rebuild and that disabling the target scenario removes dependent actions.
 
 Scenarios are **completely decoupled from actions**:
 - An action (e.g., "City Rampage" or "Crush Tanks") specifies which `target_scenario_id` to load (e.g., `"metropolis_ruins"` or `"hospital_bed"`).
@@ -24,6 +26,8 @@ flowchart TD
 ```
 
 ---
+
+Scenario availability follows the release plan. The PoC only renders `default_room`. Phase 2 events may use `metropolis_ruins`. Work and the `hospital_bed` clinic scenario arrive in Phase 3. Rebinding an environment preserves the action’s eligibility checks.
 
 ## 2. Unified 1-Bit Dithered Scene Rendering
 

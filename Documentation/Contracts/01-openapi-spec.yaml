@@ -6,12 +6,15 @@ info:
 servers:
   - url: https://api.tamagotchi.internal/v1
     description: Production Edge Gateway
+security:
+  - bearerAuth: []
 paths:
   /plugins/manifest:
     get:
       summary: Retrieve the active capability manifest for plugin bundles, scenarios, actions, and customizations
       responses:
         '200':
+          description: Successful operation
           content:
             application/json:
               schema:
@@ -19,9 +22,10 @@ paths:
 
   /profile:
     get:
-      summary: Get user profile, credits, and active group info
+      summary: Get the authenticated profile and personal credit balance
       responses:
         '200':
+          description: Successful operation
           content:
             application/json:
               schema:
@@ -32,6 +36,7 @@ paths:
       summary: List all kaijus owned by the user's groups (SOLO, COUPLE, FRIENDS)
       responses:
         '200':
+          description: Successful operation
           content:
             application/json:
               schema:
@@ -41,7 +46,7 @@ paths:
 
   /kaijus/{kaijuId}/action:
     post:
-      summary: Commit an interaction action plugin
+      summary: Execute an eligible USER_TRIGGERED action on the group's active Kaiju
       parameters:
         - name: kaijuId
           in: path
@@ -58,9 +63,10 @@ paths:
               properties:
                 actionId:
                   type: string
-                  example: city_destruction
+                  example: eat
       responses:
         '200':
+          description: Successful operation
           content:
             application/json:
               schema:
@@ -81,18 +87,32 @@ paths:
           application/json:
             schema:
               type: object
-              required: [name]
+              required: [nickname]
+              additionalProperties: false
               properties:
-                name:
+                nickname:
                   type: string
-                  maxLength: 16
-                  example: KRONOS-7
+                  minLength: 3
+                  maxLength: 24
+                  pattern: '^[A-Z0-9]+(_[A-Z0-9]+)*$'
+                  example: STEEL_BALL_7
       responses:
         '200':
+          description: Group nickname updated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Kaiju'
+                type: object
+                required: [nickname]
+                properties:
+                  nickname:
+                    type: string
+        '400':
+          description: VALIDATION_FAILED
+        '403':
+          description: NOT_GROUP_MEMBER
+        '404':
+          description: KAIJU_NOT_FOUND
 
   /pair-bond/initiate:
     post:
@@ -103,17 +123,27 @@ paths:
           application/json:
             schema:
               type: object
-              required: [groupType]
+              required: [groupType, inviteeUserId]
+              description: Use groupId to join existing FRIENDS or kaijuId to share a SOLO specimen at creation. Omit both for an empty new group.
+              not:
+                required: [groupId, kaijuId]
               properties:
+                inviteeUserId:
+                  type: string
+                  format: uuid
+                kaijuId:
+                  type: string
+                  format: uuid
                 groupType:
                   type: string
                   enum: [COUPLE, FRIENDS]
                 groupId:
                   type: string
                   format: uuid
-                  nullable: true
+
       responses:
         '201':
+          description: Successful operation
           content:
             application/json:
               schema:
@@ -142,6 +172,7 @@ paths:
                   example: PB-A3F9-X2K1
       responses:
         '200':
+          description: Successful operation
           content:
             application/json:
               schema:
@@ -154,9 +185,55 @@ paths:
                     type: string
                     enum: [COUPLE, FRIENDS]
                   activeKaijuId:
-                    type: string
+                    type: [string, 'null']
                     format: uuid
-                    nullable: true
+                    description: Null for an empty group
+        '409':
+          description: Token already used or group membership conflict
+        '410':
+          description: Token expired
+
+  /groups/{groupId}/dissolution-request:
+    post:
+      summary: Start a 48-hour dissolution vote with the initiator's approval
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '201':
+          description: Vote opened
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requestId]
+                properties:
+                  requestId: {type: string, format: uuid}
+
+  /dissolution-requests/{requestId}/vote:
+    post:
+      summary: Record one member vote and close the group on sufficient approvals
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accepted]
+              properties:
+                accepted: {type: boolean}
+      responses:
+        '200':
+          description: Decision recorded
+        '409':
+          description: Duplicate vote or inactive request
 
   /store/purchase:
     post:
@@ -167,7 +244,8 @@ paths:
           application/json:
             schema:
               type: object
-              required: [kaijuType]
+              required: [kaijuType, groupId]
+              additionalProperties: false
               properties:
                 kaijuType:
                   type: string
@@ -175,10 +253,9 @@ paths:
                 groupId:
                   type: string
                   format: uuid
-                name:
-                  type: string
       responses:
         '201':
+          description: Successful operation
           content:
             application/json:
               schema:
@@ -204,6 +281,7 @@ paths:
                   type: string
       responses:
         '200':
+          description: Successful operation
           content:
             application/json:
               schema:
@@ -217,8 +295,14 @@ paths:
                     type: integer
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     PluginManifest:
+      required: [timestamp, plugins, scenarios, actions, customizations]
       type: object
       properties:
         timestamp:
@@ -242,57 +326,64 @@ components:
             $ref: '#/components/schemas/CustomizationPluginConfig'
 
     PluginBundleConfig:
+      required: [id, display_name, is_enabled]
       type: object
       properties:
         id:
           type: string
-          example: core_habitat_bundle
-        displayName:
+          example: city_rampage_pack
+        display_name:
           type: string
-          example: Core Habitat Bundle
-        version:
-          type: string
-          example: 1.0.0
-        isEnabled:
+          example: Metropolis Rampage Pack
+        metadata:
+          type: object
+        is_enabled:
           type: boolean
-        validFrom:
-          type: string
+        valid_from:
+          type: [string, 'null']
           format: date-time
-          nullable: true
-        validUntil:
-          type: string
+        valid_until:
+          type: [string, 'null']
           format: date-time
-          nullable: true
 
     ActionPluginConfig:
+      required: [id, plugin_id, display_name, action_type, is_enabled, target_scenario_id, parameters]
       type: object
       properties:
         id:
           type: string
           example: city_destruction
-        pluginId:
+        plugin_id:
           type: string
-          example: core_habitat_bundle
-        displayName:
+          example: city_rampage_pack
+        display_name:
           type: string
           example: City Rampage
-        actionType:
+        action_type:
           type: string
-          enum: [USER_TRIGGERED, AUTONOMOUS]
-        isEnabled:
+          enum: [USER_TRIGGERED, AUTONOMOUS, MINIGAME]
+        is_enabled:
           type: boolean
-        validFrom:
-          type: string
+        valid_from:
+          type: [string, 'null']
           format: date-time
-          nullable: true
-        validUntil:
-          type: string
+        valid_until:
+          type: [string, 'null']
           format: date-time
-          nullable: true
-        targetScenarioId:
+        target_scenario_id:
           type: string
           example: metropolis_ruins
-        requiredFurniture:
+        min_age_phase:
+          enum: [baby, child, young, adult, elder, null]
+        max_age_phase:
+          enum: [baby, child, young, adult, elder, null]
+        priority:
+          type: integer
+        blocking_conditions:
+          type: array
+          items:
+            type: string
+        required_furniture:
           type: array
           items:
             type: string
@@ -301,45 +392,58 @@ components:
           type: object
 
     ScenarioPluginConfig:
+      required: [id, plugin_id, display_name, is_enabled, parameters]
       type: object
       properties:
         id:
           type: string
           example: metropolis_ruins
-        pluginId:
+        plugin_id:
           type: string
-          example: core_habitat_bundle
-        displayName:
+          example: city_rampage_pack
+        display_name:
           type: string
           example: Metropolis Ruins Destruction Zone
-        isEnabled:
+        is_enabled:
           type: boolean
         parameters:
           type: object
 
+        layers:
+          type: array
+          items:
+            type: object
+        kaiju_anchor_point:
+          type: object
     CustomizationPluginConfig:
+      required: [id, plugin_id, category, display_name, is_enabled, render_data]
       type: object
       properties:
         id:
           type: string
           example: itm_desk
-        pluginId:
+        plugin_id:
           type: string
-          example: phase3_study_bundle
+          example: study_academy_pack
         category:
           type: string
           enum: [FURNITURE, CLOTHING, SKIN, PALETTE, BOOT_MESSAGE]
-        displayName:
+        display_name:
           type: string
           example: WORK_STN (Desktop & Chair)
-        priceCredits:
+        price_credits:
           type: integer
-          example: 250
-        isEnabled:
+          example: 320
+        is_enabled:
           type: boolean
-        parameters:
+        required_stat:
+          type: [string, 'null']
+        stat_modifiers:
           type: object
-
+          additionalProperties:
+            type: number
+        render_data:
+          type: object
     Profile:
       type: object
       properties:
@@ -351,11 +455,6 @@ components:
         credits:
           type: integer
           example: 240
-        maxKaijusAllowed:
-          type: integer
-          nullable: true
-          example: null
-
     Kaiju:
       type: object
       properties:
@@ -368,9 +467,9 @@ components:
         kaijuType:
           type: string
           enum: [godzilla, cyber_godzilla]
-        name:
+        nickname:
           type: string
-          example: KRONOS-7
+          example: STEEL_BALL_7
         ageInDays:
           type: integer
           example: 14

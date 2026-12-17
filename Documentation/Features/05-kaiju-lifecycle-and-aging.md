@@ -2,11 +2,15 @@
 
 ## 1. Overview
 
-> **PoC Status**: Aging is **deferred to Phase 3** (requires the Supabase backend and progressive stat system). During the PoC, all Kaijus remain in a static phase (`child`). The `age_in_days` field exists in the model but does not increment. Phase thresholds and durations come from the backend (`kaiju_lifecycle_config` table, per kaiju type) and are never hardcoded in the client.
+> **PoC Status**: Aging is **deferred to Phase 3** (requires the Supabase backend and progressive stat system). Through Phase 2, all Kaijus remain in a static phase (`child`). The local `ageInDays` field starts at 1 but does not increment. Phase thresholds and durations come from the backend (`kaiju_lifecycle_config` table, per kaiju type) and are never hardcoded in the client.
 
-The Unix Tamagotchi Kaiju lifecycle is divided into **5 sequential phases**. Each phase unlocks or locks specific plugins, changes the Kaiju's animations and personality responses, and affects the rate at which stats decay. The total lifespan of a Kaiju titan is open-ended — an elder Kaiju does not die, it simply enters a stable late-life state with altered behavior.
+The Unix Tamagotchi Kaiju lifecycle is divided into **5 sequential phases**. Each phase unlocks or locks specific plugins, changes the Kaiju's animations and personality responses, and affects the rate at which stats decay. The total lifespan of a Kaiju titan is open-ended — old age alone cannot kill a Kaiju. An Elder enters a stable late-life state with altered behavior.
 
 ---
+
+### Phase 3 activation
+
+On activation, initialize each existing cloud specimen exactly once at its type’s configured Child threshold. Count elapsed days from activation for these specimens. New adoptions begin at Baby, day zero. Do not replay time from the PoC or Phase 2. Clones preserve the source’s age and `age_updated_at`. Advance this timestamp by settled whole days to preserve the remainder across retries.
 
 ## 2. The 5 Lifecycle Phases
 
@@ -14,8 +18,8 @@ The Unix Tamagotchi Kaiju lifecycle is divided into **5 sequential phases**. Eac
 |---|---|---|---|---|
 | **Baby** | 0 | ~1 day | 0 ≤ age < 1 | Freshly hatched titan. Highly dependent, rapid stat decay, minimal interaction set. |
 | **Child** | 1 | ~3 days | 1 ≤ age < 4 | Juvenile titan. Becomes playful and stompy. Destruction Academy plugin unlocks. |
-| **Young** | 2 | ~7 days | 4 ≤ age < 11 | Sub-adult titan. Near peak energy. Advanced Demolition Study unlocks. Light athletic events available. |
-| **Adult** | 3 | ~14 days | 11 ≤ age < 25 | Full Apex Titan. City Destruction work plugins unlock. Study plugins lock. |
+| **Young** | 2 | ~7 days | 4 ≤ age < 11 | Sub-adult titan. Near peak energy. Advanced Demolition Study unlocks. City Destruction and Crush Tanks become eligible. |
+| **Adult** | 3 | ~14 days | 11 ≤ age < 25 | Full Apex Titan. City Destruction remains available. Study plugins lock. |
 | **Elder** | 4 | Indefinite | 25 ≤ age | Ancient Titan. Slower stat decay. City Destruction work plugins lock. Requires more care. |
 
 > All numeric values above are **TBD**. Final durations will be defined per kaiju type in the `kaiju_lifecycle_config` backend table. The values here are design reference points, not implementation targets.
@@ -24,7 +28,7 @@ The Unix Tamagotchi Kaiju lifecycle is divided into **5 sequential phases**. Eac
 
 ## 3. Plugin Availability Matrix
 
-The backend can override any cell in this matrix via the `min_age_phase`, `max_age_phase`, and `required_furniture` fields on `action_plugins`. This table represents the **default intended design**.
+The backend can override any cell in this matrix via the `min_age_phase`, `max_age_phase`, and `required_furniture` fields on `action_plugins`. Before Phase 3, `crush_tank` has no age bounds. `hospital_recovery` requires `is_sick` regardless of age. This table represents the **default intended design**.
 
 | Plugin | Baby | Child | Young | Adult | Elder | Furniture Prerequisite |
 |---|---|---|---|---|---|---|
@@ -49,7 +53,7 @@ Age advances based on **real-world elapsed time**, not on app usage sessions. A 
 ```
 EVERY DAY:
   For each kaiju:
-    age_in_days += 1
+    apply each elapsed day once, including missed days
     new_phase = resolve_phase(kaiju_type, age_in_days)
     IF new_phase != current_phase:
       trigger phase_transition event
@@ -107,7 +111,7 @@ CREATE TABLE public.kaiju_lifecycle_config (
 );
 
 -- Example seed data (all durations TBD)
-INSERT INTO public.kaiju_lifecycle_config VALUES
+INSERT INTO public.kaiju_lifecycle_config (kaiju_type, phase_index, phase_name, min_age_days, stat_decay_modifiers, sprite_pool_id) VALUES
 ('godzilla', 0, 'baby',   0,  '{"hunger": 1.5, "energy": 1.5, "happiness": 1.5}'::jsonb, 'godzilla_baby'),
 ('godzilla', 1, 'child',  1,  '{"hunger": 1.2, "energy": 1.2, "happiness": 1.2}'::jsonb, 'godzilla_child'),
 ('godzilla', 2, 'young',  4,  '{"hunger": 1.0, "energy": 1.0, "happiness": 1.0}'::jsonb, 'godzilla_young'),
@@ -138,7 +142,7 @@ AgePhase resolvePhase(String kaijuType, int ageInDays, List<LifecycleConfig> con
 
 ## 6. Plugin Age Gates
 
-See `Plugins/01-plugin-architecture-overview.md` for the `AgePhase` enum and updated `ActionPlugin` contract.
+See `Plugins/01-plugin-architecture-overview.md` for the `AgePhase` enum and updated `ActionPluginConfig` contract.
 
 Age gates are stored as `min_age_phase` and `max_age_phase` string fields on each `action_plugins` row in the backend. The client reads these as part of the capability manifest and the `PluginRegistry` enforces them before rendering any action button.
 
@@ -153,7 +157,7 @@ Plugin is renderable only if:
 
 ## 7. Plugin Priority & Conflict System (TBD)
 
-> **Status**: This section is in early definition. The infrastructure will be built with this in mind, but the exact priority values and conflict rules are not finalized.
+> **Status**: This section is in early definition. The infrastructure will be built with this in mind, but numeric values are tunable. Preserve the order clinic → paid work → advanced study → basic study.
 
 When multiple autonomous plugins could trigger simultaneously (e.g., a kaiju is both sick and at working age), a priority system resolves conflicts. Lower priority values win.
 
@@ -162,24 +166,23 @@ When multiple autonomous plugins could trigger simultaneously (e.g., a kaiju is 
 | Priority | Intent | Example Plugins |
 |---|---|---|
 | 0–10 | Critical overrides — block all others | `hospital_recovery` |
-| 11–30 | High priority lifecycle | `sleep` (autonomous) |
-| 31–60 | Normal activity | `city_destruction`, `destruction_study`, `advanced_demolition` |
-| 61–100 | Low priority / optional | `crush_tank` |
+| 11–30 | Paid work | `city_destruction` (30) |
+| 31–60 | Study | `advanced_demolition` (35), then `destruction_study` (40) |
+| 61–100 | Low priority / optional | Optional autonomous routines (TBD) |
 
 ### `blocking_conditions` Format
-Each plugin can declare conditions that prevent it from running. These are evaluated server-side before broadcasting the active manifest:
+Each plugin can declare conditions that prevent it from running. These are checked per Kaiju before execution. The global manifest carries the rules:
 
 ```json
 {
   "id": "city_destruction",
-  "priority": 50,
-  "blocking_conditions": [
-    { "condition": "is_sick",     "blocks": true },
-    { "condition": "is_sleeping", "blocks": true }
-  ]
+  "priority": 30,
+  "blocking_conditions": ["is_sick", "is_exhausted"]
 }
 ```
 
-The `hospital_recovery` plugin, by contrast, declares no blocking conditions — it runs regardless of other state.
+The `hospital_recovery` plugin, by contrast, declares no blocking conditions — it requires `is_sick` and takes priority over work and study.
 
-See `Plugins/05-backend-control-and-schemas.md` for the full DDL incorporating these fields.
+Check eligibility before priority. For example, a Young Kaiju with the workstation and 15 Energy can study even though the example work shift requires 20 Energy.
+
+See `Plugins/05-backend-control-and-schemas.md` for the manifest contract and seed rows.

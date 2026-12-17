@@ -9,16 +9,7 @@ This document defines the PostgreSQL DDL, backend management workflow, reward co
 Minigames extend the existing `action_plugins` table via a 1:1 composition relationship. Every row in `minigame_plugins` must have a corresponding row in `action_plugins` with `action_type = 'MINIGAME'`.
 
 ```sql
--- Extend the action_type CHECK constraint to include MINIGAME
--- (Run as a migration when minigame feature ships)
-ALTER TABLE public.action_plugins
-    DROP CONSTRAINT IF EXISTS action_plugins_action_type_check;
-
-ALTER TABLE public.action_plugins
-    ADD CONSTRAINT action_plugins_action_type_check
-    CHECK (action_type IN ('USER_TRIGGERED', 'AUTONOMOUS', 'MINIGAME'));
-
-
+-- Architecture/05 already reserves MINIGAME in the action_type constraint.
 -- 1. Minigame Plugins Table (extends action_plugins 1:1)
 CREATE TABLE public.minigame_plugins (
     -- Shares PK with action_plugins
@@ -60,7 +51,7 @@ CREATE TABLE public.minigame_ghost_recordings (
     user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
     kaiju_id UUID NOT NULL REFERENCES public.kaijus(id) ON DELETE CASCADE,
     score INTEGER,
-    result TEXT NOT NULL CHECK (result IN ('PASS', 'FAIL')),
+    result TEXT NOT NULL CHECK (result IN ('PASS', 'FAIL', 'PRACTICE')),
     -- Sparse event timeline for client-side ghost replay (see doc 02 for schema)
     recording_payload JSONB NOT NULL,
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
@@ -74,23 +65,23 @@ CREATE INDEX idx_ghost_recordings_recent ON public.minigame_ghost_recordings(min
 -- 3. Seed: Example Minigames
 -- Step 1: insert the base action_plugins rows
 INSERT INTO public.action_plugins
-    (id, display_name, action_type, is_enabled, valid_from, valid_until,
+    (id, plugin_id, display_name, action_type, is_enabled, valid_from, valid_until,
      target_scenario_id, min_age_phase, max_age_phase, priority, blocking_conditions, parameters)
 VALUES
 (
-    'tank_toss',
-    'Tank Toss',
+    'stomp_skyscraper',
+    'city_rampage_pack', 'Stomp Skyscraper',
     'MINIGAME', false, NULL, NULL,
     'metropolis_ruins', 'child', NULL, 60,
-    '[{"condition": "is_sick", "blocks": true}]'::jsonb,
+    '["is_sick", "is_exhausted"]'::jsonb,
     '{"score_threshold": 50, "lives": 3, "obstacle_density": "medium"}'::jsonb
 ),
 (
     'skyline_demolition_race',
-    'Demolition Race',
+    'city_rampage_pack', 'Demolition Race',
     'MINIGAME', false, NULL, NULL,
     'metropolis_ruins', 'child', NULL, 60,
-    '[{"condition": "is_sick", "blocks": true}]'::jsonb,
+    '["is_sick", "is_exhausted"]'::jsonb,
     '{}'::jsonb
 );
 
@@ -100,7 +91,7 @@ INSERT INTO public.minigame_plugins
      ghost_pool_strategy, ghost_capture_on_pass, reward_config)
 VALUES
 (
-    'tank_toss',
+    'stomp_skyscraper',
     'SOLO',
     60,
     20,
@@ -119,7 +110,7 @@ VALUES
     'RANDOM',
     true,
     '{
-        "pass": {"credits": 80, "stats": {"energy": -15, "joy": 15}},
+        "pass": {"credits": 80, "stats": {"energy": -15, "happiness": 15}},
         "fail": {"credits": 10, "stats": {"energy": -10}}
     }'::jsonb
 );
@@ -154,7 +145,7 @@ flowchart TD
 | :--- | :--- |
 | `is_enabled` | Master on/off switch. Flipping to `false` removes the button instantly for all clients. |
 | `valid_from` / `valid_until` | Time-bound event window. Client enforces locally; backend validates on reward dispatch. |
-| `priority` | Lower value = higher precedence. A `priority: 0` minigame can override all other actions. |
+| `priority` | Lower value = higher precedence. Minigame priority never bypasses clinic recovery. |
 | `blocking_conditions` | JSON array of runtime conditions (e.g. `is_sick`, `is_sleeping`) that suppress the button. |
 | `parameters` | Minigame-specific runtime config (score thresholds, difficulty, obstacle density) without redeployment. |
 
@@ -173,19 +164,14 @@ The `reward_config` JSONB column on `minigame_plugins` defines what the player r
     "stats": {
       "energy":  -15,                   // Negative = cost; positive = bonus (clamped 0-100)
       "hunger":  -10,
-      "joy":      15
-    },
-    "items": [                          // Optional inventory items granted on PASS
-      { "item_id": "energy_mist", "quantity": 1 }
-    ],
-    "lifecycle_xp": 20                  // Phase 3+ only; ignored if lifecycle system inactive
+      "happiness":      15
+    }
   },
   "fail": {
     "credits": 0,
     "stats": {
       "energy": -5
     }
-    // items and lifecycle_xp can appear here too if desired
   }
 }
 ```
@@ -196,10 +182,8 @@ The `reward_config` JSONB column on `minigame_plugins` defines what the player r
 | :--- | :---: | :--- |
 | Credits | Yes | Phase 5+ (when minigames ship) |
 | Stat bonuses/costs | Yes | Phase 5+ |
-| Inventory items | Yes | Phase 5+ (requires inventory system from Phase 2+) |
-| `lifecycle_xp` | Conditional | Phase 3+ (requires aging system) — field is stored but silently ignored if lifecycle is inactive |
 
-> The backend can freely populate all fields in `reward_config`. The client applies only the fields whose underlying systems are active. This allows operators to pre-configure future rewards without waiting for each system to launch.
+Consumable bags have no scheduled release. Aging uses elapsed days. Neither inventory rewards nor lifecycle XP is part of this reward contract. The server grants credits to the player and applies stat deltas to the session Kaiju once.
 
 ---
 
@@ -209,35 +193,27 @@ Per the current design decision, scoring in the initial minigame release is **pa
 
 ### Phased Scoring Rollout
 
-```mermaid
-gantt
-    title Minigame Scoring Rollout
-    dateFormat  YYYY-MM
-    section Phase 5 — Minigame Launch
-    SOLO + SOLO_VS_PC (pass/fail rewards)  :p5_1, after p4_3, 8w
-    PVP Ghost system                       :p5_2, after p5_1, 6w
+| Target | Scope |
+|---|---|
+| Phase 5+ | SOLO and SOLO_VS_PC with pass/fail rewards, then ghost PVP |
+| Later proposal | Opt-in score tracking and player history |
+| Subsequent proposal | Group leaderboards, then global leaderboards |
 
-    section Phase 6 — Scoring & History
-    score_tracking_enabled per minigame    :p6_1, after p5_2, 4w
-    Per-user session history screen        :p6_2, after p6_1, 3w
+When `score_tracking_enabled` is flipped to `true` on a specific minigame row, the client begins persisting session scores and displaying them on the result screen. These controls require compatible client support. Keep CLOSEST_SCORE disabled until there is score history.
 
-    section Phase 7 — Leaderboards
-    leaderboard_enabled per minigame       :p7_1, after p6_2, 6w
-    Group leaderboard (care group scope)   :p7_2, after p7_1, 4w
-    Global leaderboard (cross-group)       :p7_3, after p7_2, 8w
-```
+### Seeding the ghost pool
 
-When `score_tracking_enabled` is flipped to `true` on a specific minigame row, the client begins persisting session scores and displaying them on the result screen. No app update is required.
+Offer unranked practice when no compatible opponent exists. Store verified practice recordings with `result = 'PRACTICE'` and a null score. This initial recording path is independent of PASS/FAIL capture flags and grants no competitive result. Only a recording from another player can start a ghost match.
 
 ---
 
 ## 5. Security & Anti-Cheat Considerations
 
-Because rewards are applied server-side on result dispatch, the client cannot self-award credits or items:
+Because rewards are applied server-side on result dispatch, the client cannot self-award credits or stats:
 
-1. **Server-side reward application**: The client posts only `{ minigame_id, result: 'PASS'|'FAIL', score?, ghost_recording? }` to the backend. The backend reads `reward_config` from `minigame_plugins` and applies the rewards itself.
-2. **Session token**: Each session start issues a short-lived token (`session_token`) from the backend. The result endpoint validates this token to prevent replay attacks.
+1. **Server-side reward application**: The client posts only `{ session_token, minigame_id, result, inputs, score?, ghost_recording? }` to the backend. The backend reads `reward_config` from `minigame_plugins` and validates the session outcome from the inputs before applying rewards. A client PASS alone is insufficient.
+2. **Session token**: Each session start issues a short-lived token (`session_token`) from the backend. The result endpoint checks its binding to the player, Kaiju, minigame and configuration, then consumes it atomically with the result. Replays cannot grant rewards.
 3. **Time window enforcement**: Even if `is_enabled` is cached locally, the backend re-validates `valid_from`/`valid_until` on reward dispatch and rejects out-of-window submissions.
-4. **Score bounds**: If `score_tracking_enabled`, the backend validates that the submitted score is plausible given `session_duration_seconds` and the minigame's known maximum score rate. Implausible scores are accepted as `FAIL` and flagged for review.
+4. **Score bounds**: If `score_tracking_enabled`, the backend validates that the submitted score is plausible given `session_duration_seconds` and the minigame's known maximum score rate. Reject implausible submissions without a reward, including any FAIL payout.
 
 > Cross-reference: [Security/03-attack-prevention.md](../../Security/03-attack-prevention.md) for the broader anti-cheat framework.

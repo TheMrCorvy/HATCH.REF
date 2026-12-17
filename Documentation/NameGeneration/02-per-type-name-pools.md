@@ -76,8 +76,8 @@ BEACH_BOY_CURRENT
 | Rarity | Names | Probability |
 | :--- | :--- | :--- |
 | `common` | All 2-token names (e.g. `CRAZY_DIAMOND`, `SOFT_MACHINE`) | 60% |
-| `rare` | All 3-token names (e.g. `CRAZY_DIAMOND_PULSE`) | 35% |
-| `legendary` | — *(reserved for future evolution rewards)* | 5% |
+| `rare` | All 3-token names (e.g. `CRAZY_DIAMOND_PULSE`) | 40% |
+| `legendary` | — *(empty tier, its 5% falls through to rare)* | 0% |
 
 ### Examples in UI
 
@@ -92,7 +92,7 @@ SUB_SYS: CRAZY_DIAMOND_PULSE    0X4F92 // 1.0.4-BETA    18:53:19
 
 ## 3. Pool: `cyber_godzilla`
 
-**Personality archetype:** Cybernetic Titan. Aggressive, laser discharge, void circuitry, higher energy drain. Suggests raw artificial firepower, temporal disruption, absolute destruction.
+**Personality archetype:** Cybernetic Titan. Aggressive, laser discharge, void circuitry, high-energy visual theme. Suggests raw artificial firepower, temporal disruption, absolute destruction.
 
 **Thematic Stand sources:** Star Platinum (peak power), King Crimson (time erasure), Gold Experience (vital energy/requiem), Sticky Fingers (dexterity/portals), Aerosmith (aerial speed), Emperor (long-range precision), Cream (void/dissolution), Killer Queen (explosive chain).
 
@@ -127,7 +127,7 @@ KILLER_QUEEN_CASCADE
 | Rarity | Names | Probability |
 | :--- | :--- | :--- |
 | `common` | All 2-token names (e.g. `KING_CRIMSON`, `KILLER_QUEEN`) | 60% |
-| `rare` | All 3-token names (e.g. `STAR_PLATINUM_VOID`) | 35% |
+| `rare` | 3-token names except the legendary entry (e.g. `STAR_PLATINUM_VOID`) | 35% |
 | `legendary` | `GOLD_EXPERIENCE_REQUIEM` | 5% |
 
 > `GOLD_EXPERIENCE_REQUIEM` is the legendary-tier name for `cyber_godzilla` (Cybernetic Titan) specimens. In JoJo's Bizarre Adventure, Requiem is the transcendent evolution of a Stand — fitting for the rarest designation a specimen can receive.
@@ -216,7 +216,7 @@ When a new `kaiju_type` is registered in `kaiju_catalog`, a matching name pool m
    - At least 3 rare (3-token) names.
    - 0–1 legendary (3–5-token) names.
 4. **Add synthetic lore suffixes** where needed to reach the required count: `_VOID`, `_CORE`, `_PULSE`, `_LOOP`, `_NODE`, `_SIGNAL`, `_TRACE`, `_ECHO`, `_VECTOR`, `_GLITCH`, `_HACK`, `_CASCADE`, `_NULL`, `_PIERCE`, `_LOCK`, `_BURST`, `_DRIFT`, `_FROST`, `_HUM`, `_BLOOM`.
-5. **Add to the PoC Dart map** in `lib/core/naming/kaiju_name_generator.dart` and to the `name_pools` SQL table migration.
+5. For bundled PoC types, update `lib/core/naming/kaiju_name_generator.dart`. From Phase 2, populate `name_pools` for each supported catalog type.
 
 ### Suffix Reference Table
 

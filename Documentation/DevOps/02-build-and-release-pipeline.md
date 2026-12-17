@@ -20,26 +20,28 @@ flowchart TD
 
 ---
 
-## 2. Android Keystore Signing Configuration (`android/app/build.gradle`)
+## 2. Android release signing (`apps/mobile/android/app/build.gradle.kts`)
 
-```groovy
+This is the release target. Replace the debug signing fallback before distribution. Run Flutter commands in `apps/mobile`.
+
+```kotlin
 android {
     ...
     signingConfigs {
-        release {
-            storeFile file(System.getenv("KEYSTORE_PATH") ?: "upload-keystore.jks")
-            storePassword System.getenv("KEYSTORE_PASSWORD")
-            keyAlias System.getenv("KEY_ALIAS")
-            keyPassword System.getenv("KEY_PASSWORD")
+        create("release") {
+            storeFile = file(requireNotNull(System.getenv("KEYSTORE_PATH")))
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
         }
     }
 
     buildTypes {
-        release {
-            signingConfig signingConfigs.release
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
@@ -59,4 +61,4 @@ flutter build appbundle --release \
 ## 4. iOS Release Pipeline
 
 > [!NOTE]
-> **iOS builds and App Store submission are deferred to a future phase.** The current pipeline covers Android only. iOS provisioning profiles, Xcode archiving, TestFlight distribution, and App Store Connect submission will be added in a dedicated document when the project targets iOS.
+> **iOS builds and App Store submission are scheduled for Phase 3.** The current pipeline covers Android only. iOS provisioning profiles, Xcode archiving, TestFlight distribution, and App Store Connect submission will be added in a dedicated document when the project targets iOS.

@@ -4,7 +4,7 @@
 
 The **Physical Touch Connection** is the onboarding ritual for sharing a Kaiju in both **`COUPLE`** and **`FRIENDS`** groups:
 
-- **First-Time Physical Touch Only**: If a user wants to share their Kaiju with their partner (`COUPLE`), **both phones must physically touch the first time** (via NFC / BLE ultra-close proximity). From that point onwards, both users are permanently linked in the group and will see the **exact same Kaiju** remotely over the internet — they never need to touch phones again.
+- **First-Time Physical Touch Only**: If a user wants to share their Kaiju with their partner (`COUPLE`), **both phones must physically touch the first time** (via NFC / BLE ultra-close proximity). From that point onwards, both users are linked while they remain members and will see the **exact same Kaiju** remotely over the internet — they never need to touch phones again.
 - **Adding Friends to a Group (`FRIENDS`)**: Similarly, if a user wants to share their Kaiju with a group of friends, they touch phones once with each friend they invite into the group.
 - **Hardware Fallback — Single-Use Invite Code**: If a device does not have NFC hardware (or when OS-level peer-to-peer NFC is restricted, such as on iOS), the system generates a **unique, single-use invite code** (or QR code) that can be shared to invite **one specific user one time** into the group. Once redeemed by that user, the code is permanently invalidated.
 
@@ -28,14 +28,14 @@ sequenceDiagram
     participant Server as Supabase API
     participant Invitee as Partner / Friend Phone
 
-    Inviter->>Server: POST /pair-bond/initiate { group_type: "COUPLE" | "FRIENDS", kaiju_id } → single_use_token
-    Server-->>Inviter: { token: "PB-A3F9-X2K1", expires_at: "..." }
+    Inviter->>Server: POST /pair-bond/initiate { groupType, inviteeUserId, kaijuId or groupId } → single_use_token
+    Server-->>Inviter: { token: "PB-A3F9-X2K1", expiresAt: "..." }
     alt Device has NFC / BLE Proximity
         Inviter->>Invitee: Hold phones together — transfers single-use token
     else Fallback (No NFC hardware)
         Inviter->>Invitee: Share unique single-use code "PB-A3F9-X2K1" (or scan QR)
     end
-    Invitee->>Server: POST /pair-bond/accept { token, invitee_user_id }
+    Invitee->>Server: POST /pair-bond/accept { token } using invitee session
     Server->>Server: Validate token (used == false), mark used = true, add user to group & link shared Kaiju
     Server-->>Inviter: Broadcast "member_bonded" via Realtime channel
     Server-->>Invitee: Confirm join + sync shared Kaiju state (never needs to pair again)
@@ -52,7 +52,7 @@ sequenceDiagram
 [ INVITEE SCREEN ]
 > NFC / BLE SIGNAL DETECTED (OR SINGLE-USE CODE ENTERED)
 > GROUP BOND REQUEST FROM: [INVITER_NAME]
-> ACCEPT PERMANENT REMOTE CONNECTION?
+> ACCEPT SHARED REMOTE CARE?
   [ CONFIRM ]    [ DENY ]
 ```
 
@@ -71,38 +71,18 @@ sequenceDiagram
 
 ---
 
-## 5. Flutter Implementation
+## 5. Transport and server responsibilities
 
-```dart
-import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
+The inviter identifies the intended invitee. For a new group, include the selected SOLO Kaiju when sharing one. For an existing FRIENDS group, supply its group ID. Any member can invite. The authenticated accepting account must match the intended recipient. Reject self-pairing and duplicate membership.
 
-/// Writes a single-use pairing token to an NFC tag (inviter side)
-Future<void> writeNfcPairingToken(String token) async {
-  final availability = await FlutterNfcKit.nfcAvailability;
-  if (availability != NFCAvailability.available) {
-    // Surface single-use fallback invite code UI (1 use only) instead
-    return;
-  }
-  await FlutterNfcKit.poll(timeout: const Duration(seconds: 60));
-  await FlutterNfcKit.writeNDEFRecords([NDEFRecord.plain(token)]);
-  await FlutterNfcKit.finish();
-}
+The server creates the group or joins the existing group, checks capacity and ownership, transfers any selected Kaiju and consumes the token in one transaction. A failed exchange must leave the SOLO roster intact. Joining an existing group never transfers the active specimen again.
 
-/// Reads a pairing token from an NFC tag (invitee side)
-Future<String?> readNfcPairingToken() async {
-  await FlutterNfcKit.poll(timeout: const Duration(seconds: 60));
-  final records = await FlutterNfcKit.readNDEFRecords();
-  await FlutterNfcKit.finish();
-  return records.isNotEmpty ? records.first.payload : null;
-}
-```
-
----
+NFC tag read/write examples do not establish a phone-to-phone channel. Test proximity transfer on the target devices before enabling it. Use BLE or the same single-use code when touch transfer is unavailable. Neither radio proximity nor a PIN grants membership by itself.
 
 ## 6. Security Constraints
 
 - **Single-use token (1 user only)**: Whether transmitted via NFC/BLE touch or typed as a no-NFC fallback code, a pairing token is consumed on first acceptance (`used = true`) and adds **at most 1 user** to the group. Any subsequent attempt to use the same token returns `409 CONFLICT`.
-- **First-time pairing only**: Once two users have bonded into a `COUPLE` or `FRIENDS` group, their membership is persisted in `group_members`. They never need to touch phones again and can care for the group's active Kaiju remotely over the internet.
+- **First-time pairing only**: Once two users have bonded into a `COUPLE` or `FRIENDS` group, their membership is persisted in `group_members`. They can reconnect without repeating pairing while membership lasts and can care for the group's active Kaiju remotely over the internet.
 - **60-second TTL**: Expired tokens return `410 GONE`. The server enforces expiry — never the client.
 - **Server-side group creation & capacity check**: The `COUPLE` (max 2 members) or `FRIENDS` (max 6 members) group membership is written exclusively by the server after both user IDs and capacity constraints are validated. The client never writes to `groups` or `group_members` directly.
 - **One active COUPLE group per user**: The server rejects a `COUPLE` pairing request if either user is already a member of an active `COUPLE` group.
@@ -116,7 +96,7 @@ See [Security/01-security-overview.md](../Security/01-security-overview.md) for 
 
 | Platform | Permission | Reason |
 |---|---|---|
-| Android | `NEAR_FIELD_COMMUNICATION` | NFC read/write |
-| Android | `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT` | BLE pairing |
+| Android | `android.permission.NFC` | NFC read/write |
+| Android | `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | BLE pairing |
 | iOS | `NFCReaderUsageDescription` (Info.plist) | NFC read |
 | iOS | `NSBluetoothAlwaysUsageDescription` | BLE pairing |

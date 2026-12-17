@@ -1,4 +1,4 @@
-# Design: 06 1-Bit Ditherering Rendering Pipeline
+# Design: 06 1-Bit Dithering Rendering Pipeline
 
 This document details the graphics rendering pipeline for the **Unix Tamagotchi**, focusing on how high-resolution UI and low-resolution 1-bit dithered pixel art are combined using Flame, fragment shaders, and Flutter's compositing engine.
 
@@ -23,7 +23,7 @@ flowchart TD
     subgraph Layer1["Layer 1: Flame SubViewport (Low-Res)"]
         Sprites["High-Color Bitmap Sprites"]
         BG["Background / Scenario"]
-        Buffer["Off-screen Render Buffer (256x256)"]
+        Buffer["Off-screen capture (256x256 virtual grid)"]
         Shader["Fragment Shader (Bayer Dither + Color Mapping)"]
         Upscale["Nearest-Neighbor Upscale"]
         
@@ -55,7 +55,7 @@ For a given Bayer matrix $M$ of size $N \times N$, the normalized threshold for 
 
 $$ threshold = \frac{M_N(x \bmod N, y \bmod N)}{N^2} $$
 
-The pixel color is then determined by comparing its original luminance to this threshold:
+The pixel color is then determined by comparing its bias-adjusted, clamped luminance to this threshold:
 
 $$ Color = \begin{cases} Color_{light} & \text{if } Luminance > threshold \\ Color_{dark} & \text{otherwise} \end{cases} $$
 
@@ -68,73 +68,9 @@ Crucially, the modulo operation $(x \bmod N, y \bmod N)$ is calculated using **s
 
 The dithering is handled via a Flutter Fragment Shader (`assets/shaders/bayer_dither.frag`) registered under `flutter.shaders` in `pubspec.yaml`.
 
-> **Impeller Compatibility Note**: To guarantee AOT compilation across both Vulkan/Metal Impeller and Skia backends without dynamic array-indexing restrictions, the 4×4 Bayer threshold is resolved via a helper function (`bayer4x4`) and supports a runtime `uLuminanceBias` uniform driven by the `OS_LUMINANCE` diagnostic control in `04:CONF`.
+> **Impeller Compatibility Note**: To support AOT compilation across both Vulkan/Metal Impeller and Skia backends without dynamic array-indexing restrictions, the 4×4 Bayer threshold is resolved via a helper function (`bayer4x4`) and supports a runtime `uLuminanceBias` uniform driven by the `OS_LUMINANCE` diagnostic control in `04:CONF`.
 
-```glsl
-#version 460 core
-#include <flutter/runtime_effect.glsl>
-
-uniform vec2 uResolution;      // floats 0, 1
-uniform vec4 uColorLight;      // floats 2, 3, 4, 5 (e.g., Khaki Background #C5BEAA)
-uniform vec4 uColorDark;       // floats 6, 7, 8, 9 (e.g., Charcoal Ink #141512)
-uniform float uLuminanceBias;  // float 10 (range -0.35 to +0.35, default 0.0)
-uniform sampler2D uTexture;    // sampler 0
-
-out vec4 fragColor;
-
-float bayer4x4(ivec2 p) {
-    // SkSL does not support bitwise operators (&). Compute modulo via float mod().
-    int x = int(mod(float(p.x), 4.0));
-    int y = int(mod(float(p.y), 4.0));
-    int index = y * 4 + x;
-    if (index == 0)  return 0.0 / 16.0;
-    if (index == 1)  return 8.0 / 16.0;
-    if (index == 2)  return 2.0 / 16.0;
-    if (index == 3)  return 10.0 / 16.0;
-    if (index == 4)  return 12.0 / 16.0;
-    if (index == 5)  return 4.0 / 16.0;
-    if (index == 6)  return 14.0 / 16.0;
-    if (index == 7)  return 6.0 / 16.0;
-    if (index == 8)  return 3.0 / 16.0;
-    if (index == 9)  return 11.0 / 16.0;
-    if (index == 10) return 1.0 / 16.0;
-    if (index == 11) return 9.0 / 16.0;
-    if (index == 12) return 15.0 / 16.0;
-    if (index == 13) return 7.0 / 16.0;
-    if (index == 14) return 13.0 / 16.0;
-    return 5.0 / 16.0;
-}
-
-void main() {
-    vec2 fragCoord = FlutterFragCoord().xy;
-    vec2 uv = fragCoord / uResolution;
-    vec4 texColor = texture(uTexture, uv);
-
-    // Ignore transparent pixels so background shows through cleanly
-    if (texColor.a < 0.1) {
-        fragColor = uColorLight;
-        return;
-    }
-
-    // Calculate luminance with optional OS_LUMINANCE bias
-    float luminance = clamp(
-        dot(texColor.rgb, vec3(0.299, 0.587, 0.114)) + uLuminanceBias,
-        0.0,
-        1.0
-    );
-
-    // Screen-space pixel coordinates mapped to virtual 256x256 grid
-    ivec2 virtualPixel = ivec2(floor(uv * 256.0));
-    float threshold = bayer4x4(virtualPixel);
-
-    // Apply 1-bit thresholding and map to active palette uniforms
-    if (luminance > threshold) {
-        fragColor = uColorLight;
-    } else {
-        fragColor = uColorDark;
-    }
-}
-```
+Use the [registered shader source](../../apps/mobile/assets/shaders/bayer_dither.frag) for the exact matrix and sampling logic. It guards against zero resolution, maps alpha below 0.1 to the light color and uses a fixed 256×256 screen-space grid. The luminance setting maps 0, 50 and 100 to −0.30, 0 and +0.30 respectively.
 
 ---
 
@@ -167,6 +103,9 @@ shader
 final paint = Paint()
   ..shader = shader
   ..filterQuality = FilterQuality.none;
-context.canvas.drawRect(offset & size, paint);
+context.canvas.save();
+context.canvas.translate(offset.dx, offset.dy);
+context.canvas.drawRect(Offset.zero & size, paint);
+context.canvas.restore();
 image.dispose();
 ```

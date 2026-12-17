@@ -4,7 +4,9 @@ This document details the monorepo and directory layout for the **Unix Tamagotch
 
 ---
 
-## Workspace Layout
+## Target workspace layout
+
+The Android PoC lives in `apps/mobile`. Backend paths start in Phase 2, iOS in Phase 3 and multiplayer in Phase 4. Future paths below are planning references.
 
 ```
 tamagotchi/
@@ -15,7 +17,6 @@ tamagotchi/
 │   │   ├── assets/
 │   │   │   ├── manifests/
 │   │   │   │   └── poc_default_manifest.json # Bundled PoC plugin manifest (offline Phase 1)
-│   │   │   ├── fonts/
 │   │   │   ├── shaders/
 │   │   │   └── sprites/
 │   │   ├── lib/
@@ -54,7 +55,7 @@ tamagotchi/
 │   └── backend/                          # Supabase Edge Functions & Database
 │       ├── supabase/
 │       │   ├── migrations/               -- PostgreSQL DDL & RLS policies
-│       │   ├── functions/                -- Deno / Node Edge Functions
+│       │   ├── functions/                -- Deno Edge Functions
 │       │   │   ├── verify-iap/           -- Google Play / StoreKit receipt validation
 │       │   │   └── sync-manifest/        -- Capability manifest generator
 │       │   └── config.toml               -- Local Supabase CLI configuration
@@ -67,56 +68,8 @@ tamagotchi/
 
 ---
 
-## Flutter `pubspec.yaml` Specification
+## Flutter dependencies and assets
 
-```yaml
-name: tamagotchi_mobile
-description: "Unix Tamagotchi - Tactical 1-Bit Kaiju / Titan Companion"
-publish_to: "none"
-version: 1.0.0+1
+[apps/mobile/pubspec.yaml](../../apps/mobile/pubspec.yaml) defines the current constraints and registrations. The PoC uses Flutter Riverpod, Flame, Hive and `google_fonts`. It loads `assets/manifests/poc_default_manifest.json` and registers `assets/shaders/bayer_dither.frag` under `flutter.shaders`.
 
-environment:
-  sdk: ">=3.3.0 <4.0.0"
-  flutter: ">=3.19.0"
-
-dependencies:
-  flutter:
-    sdk: flutter
-
-  # State Management
-  flutter_riverpod: ^2.5.1
-  riverpod_annotation: ^2.3.5
-
-  # Game Engine
-  flame: ^1.16.0
-  flame_riverpod: ^5.0.0
-
-  # Local Persistence & Storage (PoC)
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
-
-  # Backend & Network (Future Phase)
-  supabase_flutter: ^2.5.6
-
-  # In-App Purchases (Future Phase)
-  in_app_purchase: ^3.2.0
-
-  # Typography
-  google_fonts: ^6.2.1
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^3.0.0
-  build_runner: ^2.4.9
-  riverpod_generator: ^2.4.0
-
-flutter:
-  uses-material-design: true
-  fonts:
-    - family: VT323
-      fonts:
-        - asset: assets/fonts/VT323-Regular.ttf
-  shaders:
-    - shaders/bayer_dither.frag
-```
+Add the Supabase client in Phase 2 and `in_app_purchase` in Phase 4. The PoC does not require code generation.

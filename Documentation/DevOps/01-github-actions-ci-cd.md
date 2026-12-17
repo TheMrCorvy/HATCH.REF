@@ -1,6 +1,6 @@
 # DevOps: 01 Continuous Integration & GitHub Actions (Flutter + Flame)
 
-This document specifies the CI pipeline for the **Unix Tamagotchi** Flutter and Flame application using **GitHub Actions**.
+This document proposes the CI pipeline for the **Unix Tamagotchi** Flutter and Flame application using **GitHub Actions**.
 
 ---
 
@@ -43,6 +43,9 @@ jobs:
   validate:
     name: Lint, Analyze & Test
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -76,4 +79,4 @@ jobs:
 ## 3. iOS Platform Note
 
 > [!NOTE]
-> **iOS CI/CD is deferred to a future phase.** The initial PoC targets Android only. iOS build pipeline (Xcode, code signing, TestFlight, App Store Connect) will be documented in a future `03-ios-build-and-release-pipeline.md`.
+> **iOS CI/CD is scheduled for Phase 3.** The initial PoC targets Android only. iOS build pipeline (Xcode, code signing, TestFlight, App Store Connect) will be documented in a future `03-ios-build-and-release-pipeline.md`.

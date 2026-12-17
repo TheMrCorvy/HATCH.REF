@@ -10,7 +10,7 @@ Care Groups (`COUPLE` and `FRIENDS`) are established through an intentional **on
 
 1. **First-Time Touch Handshake (NFC / BLE Proximity)**:
    - When a user wants to share their Kaiju with their partner (`COUPLE`) or invite a friend to their group (`FRIENDS`), **both phones must physically touch (or be held together) the first time**.
-   - Once this initial handshake completes, the group membership is permanently recorded in the backend. **From that point onwards, all members see and care for the same Kaiju remotely from anywhere as long as they have internet connectivity** — the pairing step only applies the first time and never again.
+   - Once this initial handshake completes, the group membership is recorded until departure or closure in the backend. **From that point onwards, all members see and care for the same Kaiju remotely from anywhere as long as they have internet connectivity** — the pairing step only applies the first time and never again.
    - To invite an additional friend into a `FRIENDS` group later, a member simply touches phones once with the new invitee.
 2. **Hardware Fallback — Single-Use Invite Code**:
    - If either device does not have NFC hardware (or cannot complete the touch handshake), the inviter generates a **unique, single-use invite code** (e.g., `INV-8X2F-99A` or scannable QR).
@@ -30,10 +30,10 @@ To maintain the illusion of a living digital entity, the system relies on **Supa
 
 ## 5. Action Broadcasting
 All care actions broadcast their state to online members:
-- **Action Trigger**: User A clicks `[ FEED ]`.
+- **Action Trigger**: User A clicks `[ EAT ]`.
 - **Local Response**: User A's client immediately plays the feeding animation (Optimistic UI devouring `HUMAN_SPHERE_BALL`).
 - **Broadcast**: The backend broadcasts an `action_executed` payload to the group's channel.
-- **Remote Response**: Users B and C see the devour animation and the subsequent stat update in real-time, along with a terminal log entry (e.g., `> SYSTEM LOG: USER_B DISPENSED HUMAN_SPHERE_BALL TO TITAN`).
+- **Remote Response**: Users B and C see the devour animation and the subsequent stat update in real-time, along with a terminal log entry (e.g., `> SYSTEM LOG: USER_A DISPENSED HUMAN_SPHERE_BALL TO TITAN`).
 
 ## 6. Presence System
 The terminal UI includes a "Secured Session" presence tracker.
@@ -43,7 +43,7 @@ The terminal UI includes a "Secured Session" presence tracker.
 ## 7. Conflict Resolution
 With multiple users managing one kaiju, concurrent actions are possible.
 - **Optimistic UI**: The client assumes the action will succeed and plays the local 1-bit animation.
-- **Server Reconciliation**: The server acts as the source of truth. If User A and User B feed the kaiju at the exact same millisecond and the kaiju only has capacity for one food item, the server processes the first request. The second request returns a conflict state.
+- **Server Reconciliation**: The server acts as the source of truth. If User A and User B feed the kaiju at the exact same millisecond within the configured action cooldown, the server processes the first request. The second request returns a conflict state.
 - **UI Correction**: The rejected client rolls back the state and displays a terminal error (e.g., `> ERR: ACTION CONFLICT. KAIJU STATUS ALREADY UPDATED.`).
 
 ## 8. Notification System
@@ -53,8 +53,9 @@ Push notifications are dispatched to alert members when the kaiju requires care,
 - If one member resolves the issue, the notification is dismissed for the rest of the group.
 
 ## 9. Permission Model
-- **Admin**: The group creator (or both partners in a `COUPLE` group). Can initiate physical touch pairing or generate single-use invite codes, and initiate group dissolution requests.
-- **Standard Member**: Can interact with the shared kaiju, switch the group's active kaiju, spend their personal credits to buy kaijus or furniture for the group habitat, and view logs.
+- Any member can provide care, change the shared selection, rename specimens, view logs, spend their own credits on group assets, initiate a dissolution vote or leave individually.
+- Both COUPLE members have equal ADMIN rights. Any FRIENDS member can issue a new invitation while the group has fewer than six members. The server rechecks capacity at redemption.
+- [Ownership/02](../Ownership/02-group-dissolution-and-cloning.md) governs voting, departures and cloning.
 
 ## 10. Data Architecture
 
@@ -112,11 +113,11 @@ sequenceDiagram
     participant API as Server (Supabase)
     participant Invitee as Invitee Client
     
-    Admin->>API: Request Group Creation
-    API-->>Admin: Return Group ID & Invite Code
+    Admin->>API: Initiate pairing for new group
+    API-->>Admin: Return single-use token and expiry
     Admin->>Invitee: Share Invite Code (Deep Link/QR)
     Invitee->>API: Join Group via Invite Code
-    API-->>Invitee: Confirm Join & Sync State
+    API-->>Invitee: Create group on acceptance and sync state
     API-->>Admin: Broadcast 'Member Joined' Event
 ```
 
@@ -127,10 +128,10 @@ sequenceDiagram
     participant Server as WebSocket Server
     participant UserB as User B (Client)
     
-    UserA->>UserA: Click [ FEED ] (Optimistic Human Sphere Devour)
-    UserA->>Server: Send 'feed' action payload
+    UserA->>UserA: Click [ EAT ] (Optimistic Human Sphere Devour)
+    UserA->>Server: Send 'eat' action payload
     Server->>Server: Validate & Update Kaiju State
-    Server-->>UserB: Broadcast 'action: feed'
+    Server-->>UserB: Broadcast 'action_executed' for eat
     UserB->>UserB: Trigger 1-bit human sphere devour animation
     Server-->>UserA: Ack success & State Sync
     Server-->>UserB: State Sync

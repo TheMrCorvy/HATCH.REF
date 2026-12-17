@@ -7,7 +7,7 @@ Care Groups in the Unix Tamagotchi ecosystem are divided into two multiplayer ca
 
 ### The Group Topologies
 1. **Couple (`COUPLE` — 2 members)** ⭐ *Primary marketed experience*: Designed for romantic partnerships co-managing a shared Kaiju titan.
-2. **Friends (`FRIENDS` — 2–6 members)**: Designed for friend squads sharing care of a Kaiju with flat, equal member permissions.
+2. **Friends (`FRIENDS` — 2–6 members)**: Designed for friend squads sharing care of a Kaiju with equal care permissions. Any member may invite another friend up to the six-person limit.
 3. **Solo (`SOLO` — 1 member)**: Personal group-of-1 created automatically for every user at registration.
 
 ## 2. Kaiju Personality Differentiation
@@ -35,7 +35,7 @@ The shared digital Kaiju's 1-bit dithered animations and behavioral logic shift 
 ## 4. UI Differentiation by Group Type
 The industrial terminal interface subtly reconfigures its display based on the group type.
 
-- **Boot Messages**: The initial system log adapts its greeting.
+- **Boot Messages**: The session header log adapts its greeting alongside each player’s personal boot message.
   - *Couple*: `> INITIALIZING PAIR_BOND PROTOCOL...`
   - *Friends*: `> INITIALIZING SQUAD PROTOCOL...`
   - *Solo*: `> INITIALIZING SOLO_CONTAINMENT PROTOCOL...`

@@ -25,7 +25,7 @@ Instead of ordinary domestic animals, the companions are towering **Kaijus from 
 ```mermaid
 flowchart TD
     subgraph MicroLoop["Core Action Loop (10-30 Seconds)"]
-        InspectStats["Inspect Stat Meters (Hunger / Energy / Mood)"]
+        InspectStats["Inspect Stat Meters (Hunger / Energy / Happiness)"]
         ChooseAction["Select Action (Eat / Sleep / Play)"]
         WatchAnimation["Watch Dithered Animation & Hear Retro Sound"]
         StatUpdate["Meters Update Instantly"]
@@ -35,7 +35,7 @@ flowchart TD
     subgraph MacroLoop["Daily Session Loop (1-5 Minutes)"]
         CheckIn["Check in on Active Kaiju"]
         MaintainStats["Top off Hunger & Energy"]
-        SwitchCompanion["Switch to Secondary Kaiju in Slot 2"]
+        SwitchCompanion["Switch to another owned Kaiju if available"]
         CheckIn --> MaintainStats --> SwitchCompanion
     end
 ```
@@ -46,10 +46,12 @@ flowchart TD
 
 The Kaiju's emotional state is derived dynamically from its 3 core meters ($0$ to $100$):
 
+Evaluate moods in order of precedence using the first matching condition in `KaijuInstance.mood`. The order is Exhausted, Hungry, Bored, Ecstatic, then Content. The low-energy expression is cosmetic. The persistent [Milestone 1.2 lock](02-balance-curves-and-math.md) blocks Play beyond its normal 15 Energy prerequisite. Phase 3 also checks age and sickness.
+
 | Mood State | Trigger Condition | Visual Dithered Sprite Cue | Terminal Log Message |
 | :--- | :--- | :--- | :--- |
 | **Ecstatic** | `Happiness >= 85` & `Hunger >= 70` | Dorsal plates glowing, sparkling eyes with heart stipple effect | `[MOOD] <kaiju> emits a resonant sub-bass rumble of pure affection!` |
-| **Content / OK** | Standard ranges ($40$ to $84$) | Calm rhythmic breathing, light smoke curling from nostrils | `[MOOD] Reactor stable. Kaiju is calm and observant.` |
+| **Content / OK** | All remaining combinations | Calm rhythmic breathing, light smoke curling from nostrils | `[MOOD] Reactor stable. Kaiju is calm and observant.` |
 | **Hungry** | `Hunger < 30` | Snapping jaws, stomping feet with empty stomach bubble | `[WARNING] Caloric reserves depleted! Feed <kaiju> a ball of humans soon.` |
 | **Exhausted** | `Energy < 20` | Dim dorsal plates, heavy steam exhales, resting head on floor | `[WARNING] Atomic reactor depleted. Kaiju requires rest/dormancy.` |
 | **Bored** | `Happiness < 30` | Swishing spiked tail, chipping at concrete floor | `[WARNING] Destructive restlessness detected. Play with <kaiju>!` |
@@ -60,5 +62,5 @@ The Kaiju's emotional state is derived dynamically from its 3 core meters ($0$ t
 
 - **Keystroke Click**: Sharp, subtle mechanical keyboard click on every button press.
 - **Action Success Chime**: Authentic retro chiptune rising two-tone chime when feeding or playing.
-- **Terminal Error Beep**: Low-frequency 440Hz vintage computer bell (`\a`) when an action is blocked due to low energy or full capacity.
+- **Terminal Error Beep**: Low-frequency 440Hz vintage computer bell (`\a`) when an action is blocked due to low energy or insufficient credits.
 - **Haptics**: Subtle micro-vibration on action completion (Android `HapticFeedbackConstants.KEYBOARD_TAP`).

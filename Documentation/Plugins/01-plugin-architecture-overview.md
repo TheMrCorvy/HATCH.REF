@@ -8,7 +8,7 @@ This document specifies the core architecture for the **100% Data-Driven Plugin 
 
 In traditional mobile apps, adding a new event, seasonal action, room environment, furniture piece, or Kaiju clothing item requires writing new client classes, compiling a new binary, passing app store review, and forcing users to update.
 
-In **Unix Tamagotchi**, the Flutter frontend is **100% generic and data-driven**:
+The target architecture uses a shared interpreter for supported content types.
 - A **Plugin** is a logical package/bundle (`plugins` table) managed by the product team that can contain any combination of:
   1. **Scenarios** (`scenario_plugins`): Visual room environments, background/foreground sprite layers, z-index priorities, and anchor points.
   2. **User-Triggered Actions** (`action_plugins` where `action_type = 'USER_TRIGGERED'`): Interactive terminal buttons, prerequisites (energy, age phase, required furniture), stat deltas, credit rewards, animation triggers, and target scenarios.
@@ -75,7 +75,7 @@ lib/plugins/
 └── minigames/                                  # Parameterized Flame minigame engines (Phase 5+)
 ```
 
-> **Phase 1 (Offline PoC) Note**: During the offline PoC, `PluginRegistry` loads a bundled local JSON file (`assets/manifests/poc_default_manifest.json`) containing the initial 3 actions (`eat`, `sleep`, `play`), `default_room` scenario, and palette presets. In Phase 2+, the exact same generic engine loads the manifest from Supabase!
+> **Phase 1 (Offline PoC) Note**: During the offline PoC, `PluginRegistry` loads a bundled local JSON file (`assets/manifests/poc_default_manifest.json`) containing the initial 3 actions (`eat`, `sleep`, `play`), `default_room` scenario, and palette and boot presets. Loading the room definition and rendering its layers are separate steps. See [Plugins/04](04-scenarios-and-environments.md) for integration status.
 
 ---
 
@@ -83,7 +83,7 @@ lib/plugins/
 
 ### A. Age Phase Enum (`lib/models/age_phase.dart`)
 
-All age-gate logic references this enum. During the PoC, every Kaiju starts at `AgePhase.child` as a static value; real aging computation is introduced in Phase 3 via `Features/05-kaiju-lifecycle-and-aging.md`. Starting at `child` ensures the three core PoC actions (Eat, Sleep, Play) are all unlocked from day one.
+All age-gate logic references this enum. Through Phase 2, every Kaiju starts at `AgePhase.child` as a static value; real aging computation is introduced in Phase 3 via `Features/05-kaiju-lifecycle-and-aging.md`. Starting at `child` ensures the three core PoC actions (Eat, Sleep, Play) are all unlocked from day one.
 
 ```dart
 /// Ordered by lifecycle progression — ordinal comparisons are intentional.
@@ -117,7 +117,7 @@ class ActionPluginConfig {
   final String targetScenarioId;  // e.g. 'default_room', 'metropolis_ruins'
   final AgePhase? minAgePhase;
   final AgePhase? maxAgePhase;
-  final List<String> requiredFurniture; // e.g. ['itm_desk', 'itm_chair'] for study
+  final List<String> requiredFurniture; // e.g. ['itm_desk'] for study
   final int priority;             // Lower value = higher precedence (0 overrides all)
   final List<String> blockingConditions; // e.g. ['is_sick', 'is_exhausted']
   final Map<String, dynamic> parameters; // Stat deltas, hourly rates, messages, animation key, duration
@@ -259,53 +259,6 @@ class CustomizationPluginConfig {
 
 The `PluginRegistry` stores the active data configurations loaded from the local PoC JSON manifest (Phase 1) or the Supabase backend (Phase 2+):
 
-```dart
-class PluginRegistry {
-  static final PluginRegistry _instance = PluginRegistry._internal();
-  factory PluginRegistry() => _instance;
-  PluginRegistry._internal();
+The [PoC registry](../../apps/mobile/lib/plugins/plugin_registry.dart) parses four collections, applies enabled entries, and exposes action, scenario and customization lookups. The [remote contract](05-backend-control-and-schemas.md) adds server-side schedule, bundle and dependency filtering. The registry receives all four collections together via `applyBackendManifest(activeBundles: ..., activeActions: ..., activeScenarios: ..., activeCustomizations: ...)`.
 
-  final Map<String, ActionPluginConfig> _actions = {};
-  final Map<String, ScenarioPluginConfig> _scenarios = {};
-  final Map<String, CustomizationPluginConfig> _customizations = {};
-
-  /// Syncs active configurations from local PoC JSON or backend capability manifest
-  void applyBackendManifest({
-    required List<ActionPluginConfig> activeActions,
-    required List<ScenarioPluginConfig> activeScenarios,
-    required List<CustomizationPluginConfig> activeCustomizations,
-  }) {
-    _actions
-      ..clear()
-      ..addEntries(activeActions.where((a) => a.isEnabled).map((a) => MapEntry(a.id, a)));
-
-    _scenarios
-      ..clear()
-      ..addEntries(activeScenarios.where((s) => s.isEnabled).map((s) => MapEntry(s.id, s)));
-
-    _customizations
-      ..clear()
-      ..addEntries(activeCustomizations.where((c) => c.isEnabled).map((c) => MapEntry(c.id, c)));
-  }
-
-  /// Returns user-triggered actions eligible for the Kaiju's current age and room furniture
-  List<ActionPluginConfig> getEnabledUserActions({
-    required AgePhase kaijuPhase,
-    List<String> placedFurnitureIds = const [],
-  }) {
-    return _actions.values.where((action) {
-      return action.actionType == ActionType.userTriggered &&
-          action.isAgeEligible(kaijuPhase) &&
-          action.hasRequiredFurniture(placedFurnitureIds);
-    }).toList();
-  }
-
-  ScenarioPluginConfig getScenario(String id) {
-    return _scenarios[id] ?? _scenarios['default_room']!;
-  }
-
-  List<CustomizationPluginConfig> getCustomizationsByCategory(CustomizationCategory category) {
-    return _customizations.values.where((c) => c.category == category).toList();
-  }
-}
-```
+A new event can reuse a supported interpreter and assets. A new action type, renderer or minigame template needs a client release. Backend configuration never delivers executable code.

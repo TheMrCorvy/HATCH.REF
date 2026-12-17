@@ -1,6 +1,6 @@
 # Name Generation: 01 System Overview
 
-This document defines the automated kaiju naming system for the **Unix Tamagotchi**. Every kaiju receives a unique designation at the moment of adoption. Names are **generated once and persist for the kaiju's entire lifetime** — they can only be changed manually through the post-PoC backend rename feature.
+This document defines the automated kaiju naming system for the **Unix Tamagotchi**. Every kaiju receives a generated designation at the moment of adoption. Names are **generated once and persist for the kaiju's entire lifetime** — they can only be changed manually through the post-PoC backend rename feature.
 
 ---
 
@@ -21,10 +21,10 @@ Kaiju designations in Unix Tamagotchi serve a dual purpose:
 | :--- | :---: | :---: | :---: |
 | Auto-generate name at adoption | 🟢 Client-side static pool | 🟢 Server-side flat pool | 🟢 Server-side token composition |
 | Name pool per kaiju type | 🟢 Hardcoded in Dart source | 🟢 Stored in `name_pools` DB table | 🟢 Token bank + affinity weights |
-| Combinatorial name space | ~12 names / type | ~12 names / type | 4,000+ combinations / type |
-| Global uniqueness guarantee | 🔴 Not enforced | 🔴 Not enforced | 🟢 `name_registry` collision check |
-| New kaiju type without app update | 🔴 Requires Dart change | 🔴 Requires DB migration | 🟢 Insert affinity rows only |
-| Player-initiated rename | 🔴 Not available | 🟢 Via `PATCH /kaijus/{id}/name` | 🟢 Via `PATCH /kaijus/{id}/name` |
+| Combinatorial name space | 20 Godzilla, 21 Cyber | 20 Godzilla, 21 Cyber | 4,000+ combinations / type |
+| Global uniqueness guarantee | 🔴 Not enforced | 🔴 Not enforced | Best-effort collision avoidance |
+| New kaiju type without app update | 🔴 Requires Dart change | Add catalog and pool rows | Add catalog, fallback pool and affinity rows |
+| Player-initiated rename | 🔴 Not available | 🟢 Via `PATCH /kaijus/{kaijuId}/name` | 🟢 Via `PATCH /kaijus/{kaijuId}/name` |
 | Rename UI (`[ RENAME ]` button) | 🔴 Not rendered | 🟢 Rendered in Customization screen | 🟢 Rendered in Customization screen |
 | Name validation rules | 🔴 N/A | 🟢 Server enforced (length, charset) | 🟢 Server enforced (length, charset) |
 | Group-synced nickname | 🟢 Local Hive key (solo only) | 🟢 Synced via Realtime broadcast | 🟢 Synced via Realtime broadcast |
@@ -33,12 +33,12 @@ Kaiju designations in Unix Tamagotchi serve a dual purpose:
 
 ## 3. Name Structure
 
-Names consist of **2 to 5 uppercase tokens** separated by underscores, following the terminal identifier format already established by the UI (e.g. `VITALS.ENERGY`, `STAT: IDLE_ID_004`).
+Generated names consist of **2 to 5 uppercase tokens** separated by underscores, following the terminal identifier format already established by the UI (e.g. `VITALS.ENERGY`, `STAT: IDLE_ID_004`).
 
 ```
 [TOKEN_A]_[TOKEN_B]                   → 2 words  (e.g. CRAZY_DIAMOND)
 [TOKEN_A]_[TOKEN_B]_[TOKEN_C]         → 3 words  (e.g. STAR_PLATINUM_VOID)
-[TOKEN_A]_[TOKEN_B]_[TOKEN_C]_[D]     → 4 words  (e.g. GOLD_EXPERIENCE_REQUIEM_NODE)
+[TOKEN_A]_[TOKEN_B]_[TOKEN_C]_[D]     → 4 words  (e.g. STAR_PLATINUM_VOID_ECHO)
 [A]_[B]_[C]_[D]_[E]                   → 5 words  (rarest, reserved for legendary variants)
 ```
 
@@ -54,61 +54,7 @@ Names consist of **2 to 5 uppercase tokens** separated by underscores, following
 
 In the PoC, there is **no backend call** for name generation. Each kaiju type has a pre-composed list of valid names embedded directly in the Dart source. One name is randomly selected at adoption time and persisted to Hive.
 
-```dart
-// lib/core/naming/kaiju_name_generator.dart  (PoC implementation)
-
-import 'dart:math';
-
-const Map<String, List<String>> _pocNamePools = {
-  'godzilla': [
-    'CRAZY_DIAMOND_PULSE',
-    'SILVER_CHARIOT_ECHO',
-    'HARVEST_NODE',
-    'PEARL_JAM_SIGNAL',
-    'SOFT_MACHINE_CORE',
-    'WHITE_ALBUM_TRACE',
-    'MOODY_BLUES_HUM',
-    'BEACH_BOY_DRIFT',
-    'CRAZY_DIAMOND',
-    'SILVER_CHARIOT',
-    'HARVEST_CALL',
-    'SOFT_MACHINE',
-  ],
-  'cyber_godzilla': [
-    'STAR_PLATINUM_VOID',
-    'KING_CRIMSON_LOOP',
-    'GOLD_EXPERIENCE_GLITCH',
-    'STICKY_FINGERS_HACK',
-    'AEROSMITH_BURST',
-    'EMPEROR_CIRCUIT',
-    'CREAM_VECTOR',
-    'KILLER_QUEEN_ZERO',
-    'STAR_PLATINUM',
-    'KING_CRIMSON',
-    'GOLD_EXPERIENCE',
-    'KILLER_QUEEN',
-  ],
-};
-
-/// Returns a random pre-composed name for the given [kaijuType].
-/// Falls back to the 'godzilla' pool for unknown types.
-String generateKaijuName(String kaijuType) {
-  final pool = _pocNamePools[kaijuType] ?? _pocNamePools['godzilla']!;
-  return pool[Random().nextInt(pool.length)];
-}
-```
-
-**Integration point with store:** The `processStorePurchase` function (documented in [Features/02-kaiju-store-and-credits.md](../Features/02-kaiju-store-and-credits.md)) uses `generateKaijuName(catalogItem.kaijuType)` when no `customNickname` is provided.
-
-```
-// BEFORE (legacy fallback):
-nickname = uppercase(catalogItem.kaijuType) + "_0" + (count(ownedKaijus) + 1)
-
-// AFTER (name generation):
-nickname = generateKaijuName(catalogItem.kaijuType)
-```
-
----
+[generateKaijuName](../../apps/mobile/lib/core/naming/kaiju_name_generator.dart) chooses a rarity tier, then samples uniformly within that tier. Unknown types fall back to Godzilla. See [the full pools](02-per-type-name-pools.md) for probabilities. The store calls this function at adoption. Players can change the result only through the separate Phase 2 rename operation.
 
 ## 5. Kaiju-Type Pool Assignment
 
@@ -133,11 +79,11 @@ sequenceDiagram
     participant API as Supabase Edge Function
     participant DB as PostgreSQL
 
-    Client->>API: POST /kaijus (kaiju_type: "godzilla")
-    API->>DB: SELECT name FROM name_pools WHERE kaiju_type = 'godzilla' ORDER BY RANDOM() LIMIT 1
+    Client->>API: POST /store/purchase { kaijuType: "godzilla", groupId }
+    API->>DB: Sample the configured rarity tier, then one matching godzilla name
     DB-->>API: "CRAZY_DIAMOND_PULSE"
     API->>DB: INSERT INTO kaijus (nickname = 'CRAZY_DIAMOND_PULSE', ...)
-    API-->>Client: { kaiju: { id: "...", nickname: "CRAZY_DIAMOND_PULSE", ... } }
+    API-->>Client: 201 { id: "...", nickname: "CRAZY_DIAMOND_PULSE", ... }
 ```
 
 The `name_pools` table stores the same curated entries currently hardcoded in Dart, but becomes remotely extensible — new pools for new kaiju types can be added without an app update.
@@ -160,7 +106,7 @@ CREATE TABLE name_pools (
 
 The Phase 2 backend (Section 6) migrates the static Dart pool to a PostgreSQL table but still picks from a flat list of **pre-composed** names. This is sufficient for the initial catalog of 2 kaiju types, but it does not scale: adding a new kaiju type requires manually curating a new list, and the total number of reachable names is bounded by the list size.
 
-The following system is proposed for a later phase. It replaces the flat `name_pools` table with a **token bank** from which the backend **composes** names at generation time, producing a combinatorial space large enough to guarantee uniqueness across the entire player base.
+The following system is proposed for a later phase. It augments the flat `name_pools` table with a **token bank** from which the backend **composes** names at generation time, reducing repeat names. A finite pool cannot guarantee unique names for unbounded ownership. IDs distinguish specimens, including same-name clones.
 
 ### 7.1 Core Concept
 
@@ -196,12 +142,6 @@ CREATE TABLE name_token_affinity (
     PRIMARY KEY (token_id, kaiju_type)
 );
 
--- Global registry of all names currently assigned to living kaijus (collision prevention)
-CREATE TABLE name_registry (
-    name        TEXT PRIMARY KEY,
-    kaiju_id      UUID NOT NULL REFERENCES kaijus(id) ON DELETE CASCADE,
-    assigned_at TIMESTAMPTZ DEFAULT NOW()
-);
 ```
 
 ### 7.3 Generation Algorithm
@@ -219,33 +159,25 @@ FUNCTION composeName(kaijuType, tokenCountRange = [2, 5], maxAttempts = 10):
 
     tokens = []
     FOR role IN roles:
-      candidates = SELECT token, weight
-                   FROM name_tokens
-                   JOIN name_token_affinity USING (token_id)
-                   WHERE role = role
-                     AND kaiju_type = kaijuType
-                     AND rarity <= allowedRarity(kaijuType)
-                   ORDER BY (random() * weight) DESC
-                   LIMIT 1
-      tokens.append(candidates.token)
+      candidates = tokens for this role and kaijuType with positive affinity and eligible rarity
+      tokens.append(weightedRandom(candidates, by = affinity))
 
     candidate = JOIN(tokens, '_')
 
-    IF NOT EXISTS (SELECT 1 FROM name_registry WHERE name = candidate):
-      RETURN candidate   -- unique name found
+    IF length(candidate) <= 24 AND candidate is unused:
+      RETURN candidate
 
-  -- All attempts collided; fall back to appending a hex fragment
-  RETURN candidate + '_' + HEX(RANDOM_4_BYTES)
+  RETURN sampleFromCuratedPool(kaijuType)
 ```
 
 **Key properties:**
-- **Uniqueness** is enforced by `name_registry`. A collision triggers a re-roll; after `maxAttempts` a 4-byte hex suffix is appended as a guaranteed-unique escape hatch.
+- Repeated names are permitted. Keep the curated pool as a fallback.
 - **Rarity** is derived from the rarest token in the composed name, not from a hard-coded pool position. A name containing a `legendary` token is itself legendary.
-- **Combinatorial space** for 2 token types with 20 MODIFIERs × 20 NOUNs × 10 SUFFIXes yields 20 × 20 + 20 × 20 × 10 = **4,400 unique 2-3 token combinations** per kaiju type with the initial token set — trivially extensible by adding tokens without any app update.
+- **Combinatorial space** before length and affinity filters with 20 MODIFIERs × 20 NOUNs × 10 SUFFIXes yields 20 × 20 + 20 × 20 × 10 = **4,400 unique 2-3 token combinations** per kaiju type with the initial token set — trivially extensible by adding tokens without any app update.
 
 ### 7.4 Extending the System
 
-Adding support for a new kaiju type requires only two steps — no app update needed:
+For a supported type with a catalog entry, compatible assets and a fallback pool, configure token composition in two steps.
 
 1. Insert rows into `name_token_affinity` for the new `kaiju_type` against existing tokens, setting weights that reflect the archetype.
 2. Optionally insert new token rows into `name_tokens` if the archetype demands vocabulary not yet in the bank.

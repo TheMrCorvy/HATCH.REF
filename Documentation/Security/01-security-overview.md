@@ -14,7 +14,7 @@ This document consolidates the security posture of Unix Tamagotchi across client
 |---|---|---|
 | Client | Flutter AOT obfuscation + `--split-debug-info` | PoC → Production |
 | Client | `flutter_secure_storage` for JWT tokens (Keystore / Keychain) | Phase 2 |
-| Client | Clock tamper heuristic (monotonic vs wall clock) | PoC — first-line only |
+| Client | Clock tamper heuristic (monotonic vs wall clock) | Proposed client diagnostic |
 | Infrastructure | VPS firewall — only ports 80/443 exposed | Phase 2 |
 | Infrastructure | Docker internal network — PostgreSQL never internet-facing | Phase 2 |
 | Infrastructure | Cloudflare WAF — L3/L7 DDoS absorption | Phase 2 |
@@ -32,16 +32,16 @@ This document consolidates the security posture of Unix Tamagotchi across client
 
 ## 2. Server-Side Timestamp Validation (Phase 2)
 
-The client-side `TimeIntegrityCheck` (see `Payments/04`) has a known bypass: the monotonic baseline resets on app kill + restart. Once the Supabase backend is live, **all `last_interaction_at` writes must be validated server-side**. The client anti-tamper check remains as a first-line heuristic only.
+The proposed client-side `TimeIntegrityCheck` (see `Payments/04`) has a known bypass: the monotonic baseline resets on app kill + restart. Once the Supabase backend is live, **all `last_interaction_at` writes must be validated server-side**. The client anti-tamper check is only a diagnostic. Set interaction timestamps on the server.
 
 ```sql
--- Reject writes where the client timestamp deviates more than 30 seconds from server time
+-- Reject writes where the stored timestamp deviates more than 30 seconds from server time
 CREATE OR REPLACE FUNCTION validate_interaction_timestamp()
 RETURNS TRIGGER AS $$
 BEGIN
     IF ABS(EXTRACT(EPOCH FROM (NEW.last_interaction_at - NOW()))) > 30 THEN
         RAISE EXCEPTION
-            'TIMESTAMP_TAMPER: client timestamp deviates from server time by >30s';
+            'TIMESTAMP_TAMPER: stored timestamp deviates from server time by >30s';
     END IF;
     RETURN NEW;
 END;
@@ -56,13 +56,15 @@ FOR EACH ROW EXECUTE FUNCTION validate_interaction_timestamp();
 
 ## 3. Row-Level Security (RLS) Policy Checklist
 
-All tables must have RLS enabled before Phase 2 goes live.
+Enable RLS and define explicit access policies when introducing each table. Apply minimum role grants alongside policies. Clients read their own profile and group data. Server operations authorize and commit changes. For private preferences limit access to the owner and current membership. Keep tokens, votes, clone grants, receipts and reward settlement behind server operations. Public catalog reads require an authenticated session.
+
+These excerpts cover core tables. Verify all grants and policies against [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) and [PostgreSQL privileges](https://www.postgresql.org/docs/current/sql-grant.html) before deployment.
 
 ```sql
--- profiles: each user can only read/update their own row
+-- profiles: each user can only read their own row
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "profiles_self_only" ON public.profiles
-    USING (auth.uid() = id);
+    FOR SELECT TO authenticated USING (auth.uid() = id);
 
 -- Helper function (SECURITY DEFINER with search_path locked) to avoid infinite RLS recursion on group_members
 CREATE OR REPLACE FUNCTION public.get_user_group_ids(uid UUID)
@@ -72,23 +74,23 @@ SECURITY DEFINER
 SET search_path = public
 STABLE
 AS $$
-    SELECT group_id FROM public.group_members WHERE user_id = uid;
+    SELECT group_id FROM public.group_members WHERE user_id = uid AND uid = auth.uid();
 $$;
 
--- kaijus: only members of the owning group can read/write
+-- kaijus: only members of the owning group can read
 ALTER TABLE public.kaijus ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "kaijus_group_members_only" ON public.kaijus
-    USING (group_id IN (SELECT public.get_user_group_ids(auth.uid())));
+    FOR SELECT TO authenticated USING (group_id IN (SELECT public.get_user_group_ids(auth.uid())));
 
--- active_group_kaijus: only members of the group can read/switch the group's active Kaiju
+-- active_group_kaijus: only members of the group can read the group's active Kaiju
 ALTER TABLE public.active_group_kaijus ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "active_group_kaijus_members_only" ON public.active_group_kaijus
-    USING (group_id IN (SELECT public.get_user_group_ids(auth.uid())));
+    FOR SELECT TO authenticated USING (group_id IN (SELECT public.get_user_group_ids(auth.uid())));
 
 -- group_members: users can only see members of groups they belong to
 ALTER TABLE public.group_members ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "group_members_visibility" ON public.group_members
-    USING (group_id IN (SELECT public.get_user_group_ids(auth.uid())));
+    FOR SELECT TO authenticated USING (group_id IN (SELECT public.get_user_group_ids(auth.uid())));
 
 -- plugins / scenario_plugins / action_plugins / customization_plugins: read-only for all authenticated users
 ALTER TABLE public.plugins ENABLE ROW LEVEL SECURITY;
@@ -112,46 +114,25 @@ CREATE POLICY "customization_plugins_read_only" ON public.customization_plugins
 
 ## 4. Kaiju Action Rate Limiting (Phase 2)
 
-Prevents stat manipulation through rapid repeated action calls. The cooldown window is configurable per action type via the `action_plugins.parameters` JSONB field.
-
-```sql
-CREATE OR REPLACE FUNCTION enforce_action_cooldown()
-RETURNS TRIGGER AS $$
-DECLARE
-    last_action_time TIMESTAMPTZ;
-    cooldown_seconds INTEGER := 5;
-BEGIN
-    SELECT last_interaction_at INTO last_action_time
-    FROM public.kaijus WHERE id = NEW.id;
-
-    IF last_action_time IS NOT NULL AND
-       EXTRACT(EPOCH FROM (NOW() - last_action_time)) < cooldown_seconds THEN
-        RAISE EXCEPTION
-            'ACTION_RATE_LIMIT: cooldown active. Retry in % seconds.',
-            cooldown_seconds - FLOOR(EXTRACT(EPOCH FROM (NOW() - last_action_time)));
-    END IF;
-
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-```
-
----
+During a connected action, lock the active Kaiju, verify membership, selection and eligibility and check the server’s `last_action_at` against the configured cooldown. Reject an overlapping request before applying deltas. Record acceptance and its reward in the same transaction. Keep action cooldowns separate from the elapsed-decay timestamp so background updates never initiate a player cooldown.
 
 ## 5. Pair-Bond Token Security (Phase 4)
 
 As specified in `Multiplayer/03-pair-bond-connection.md`:
 
 - **Single-use (1 user only)**: Whether exchanged via first-time physical NFC/BLE phone touch or entered as a no-NFC fallback code, a token is marked `used = true` on first acceptance and binds **only 1 user** into the target `COUPLE` or `FRIENDS` group. Re-use returns `409 CONFLICT`.
-- **First-time pairing only**: Once bonded, group membership is persisted in `group_members` and members never need to touch phones again.
+- **First-time pairing only**: Once bonded, group membership is persisted in `group_members` and reconnecting members keep access until departure or dissolution.
 - **60-second TTL**: Enforced server-side. Expired tokens return `410 GONE`.
 - **Server-generated only**: Tokens are never computed on the client.
 - **Not logged**: Excluded from analytics, crash reporting, and FCM pipelines.
 
 ```sql
 CREATE TABLE public.pair_bond_tokens (
-    token TEXT PRIMARY KEY,
+    token_hash TEXT PRIMARY KEY,
     initiator_user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    invitee_user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    kaiju_id UUID REFERENCES public.kaijus(id) ON DELETE CASCADE,
+    accepted_at TIMESTAMPTZ,
     target_group_id UUID REFERENCES public.groups(id) ON DELETE CASCADE,
     group_type TEXT NOT NULL CHECK (group_type IN ('COUPLE', 'FRIENDS')),
     used BOOLEAN NOT NULL DEFAULT false,
@@ -160,6 +141,7 @@ CREATE TABLE public.pair_bond_tokens (
     expires_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '60 seconds'
 );
 
+ALTER TABLE public.pair_bond_tokens ENABLE ROW LEVEL SECURITY;
 CREATE INDEX idx_pair_bond_tokens_expires ON public.pair_bond_tokens(expires_at);
 ```
 
@@ -176,27 +158,10 @@ The PoC uses Hive for game state persistence. The following data must never be s
 | User PII | Supabase only (post-PoC) |
 | IAP receipt data | Supabase only (post-PoC) |
 
-Hive should only contain game state: kaiju stats, credit balance, and inventory. Never authentication material.
+Hive stores local game state and personal display settings. Never authentication material.
 
 ---
 
 ## 7. Plugin Management — Admin Access Control
 
-The game operations manager who toggles `plugins.is_enabled`, `action_plugins.is_enabled`, `scenario_plugins.is_enabled`, or `customization_plugins.is_enabled` must authenticate via the Supabase `service_role` key. This key must **never** be shipped inside the Flutter client binary.
-
-```sql
--- Only service_role can mutate plugin configuration tables
-CREATE POLICY "plugin_bundles_admin_write" ON public.plugins
-    FOR ALL USING (auth.role() = 'service_role');
-
-CREATE POLICY "plugins_admin_write" ON public.action_plugins
-    FOR ALL USING (auth.role() = 'service_role');
-
-CREATE POLICY "scenario_plugins_admin_write" ON public.scenario_plugins
-    FOR ALL USING (auth.role() = 'service_role');
-
-CREATE POLICY "customization_plugins_admin_write" ON public.customization_plugins
-    FOR ALL USING (auth.role() = 'service_role');
-```
-
-The admin dashboard must be a separate server-side tool (e.g., a Supabase Studio workflow or a private Next.js admin panel), not the Flutter app itself.
+Authenticate operators individually through the private admin tool. Authorize changes on its backend. Only trusted server code may hold a service-role credential. It bypasses RLS, so RLS cannot restrict a leaked credential. Never ship it to a Flutter client or dashboard browser.

@@ -29,9 +29,9 @@ In a multiplayer group setting (`COUPLE` or `FRIENDS`):
 - **Per-User Customizations (Palettes, Boot Messages):** Each member sees their *own* terminal display preferences. For example, User A might view the specimen in 'Amber Monitor' mode, while User B simultaneously views the same specimen in 'Game Boy Green'.
 - **Shared Group Customizations (Nicknames, Habitat Furniture, Kaiju Clothing):** Kaiju nicknames, placed room furniture, and equipped Kaiju clothing/accessories are synchronized globally within the group; all members see the exact same furnished room, dressed Kaiju, and nickname.
 
-## 3. Customization Selector UI
+## 3. Customization Selector UI (Phase 2+)
 
-The customization interface maintains the industrial terminal aesthetic, utilizing VT323 monospace font and hazard caution stripes where applicable, using bracket-style buttons `[ ACTION ]`.
+Purchase of furniture or cosmetics requires a first Kaiju adoption. Free settings are available from the start. The customization interface maintains the industrial terminal aesthetic, utilizing VT323 monospace font and hazard caution stripes where applicable, using bracket-style buttons `[ ACTION ]`.
 
 ```text
 =================================================

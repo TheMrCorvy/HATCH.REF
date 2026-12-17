@@ -11,11 +11,11 @@ In the initial PoC (Milestone 1.1), each digital Kaiju specimen possesses **3 pr
 
 | Attribute | Normal Decay Rate (Active) | Standby Decay Rate (Inactive) | Replenished By | Depleted By |
 | :--- | :--- | :--- | :--- | :--- |
-| **Hunger / Saturation ($H$)** | $-5\text{ points / hour}$ | $-0.5\text{ points / hour}$ | **Eat Action** ($+25$) (Ball of humans) | Natural metabolism, Play ($-15$), Rampage |
-| **Energy ($E$)** | $-4\text{ points / hour}$ | $-0.2\text{ points / hour}$ | **Sleep Action** ($+35$) (Dormancy) | Awake time, Play ($-20$), Eat ($-5$) |
-| **Happiness / Joy ($M$)**| $-6\text{ points / hour}$ | $-0.5\text{ points / hour}$ | **Play Action** ($+30$), Eat ($+5$) | Natural boredom |
+| **Hunger / Saturation ($H$)** | $-5\text{ points / hour}$ | $-0.5\text{ points / hour}$ | **Eat Action** ($+25$) (Ball of humans) | Natural metabolism, Sleep ($-10$), Play ($-15$), Rampage |
+| **Energy ($E$)** | $-4\text{ points / hour}$ | $-0.4\text{ points / hour}$ | **Sleep Action** ($+35$) (Dormancy) | Awake time, Play ($-20$), Eat ($-5$) |
+| **Happiness / Joy ($M$)**| $-6\text{ points / hour}$ | $-0.6\text{ points / hour}$ | **Play Action** ($+30$), Eat ($+5$) | Natural boredom |
 
-> **Milestone 1.2 (Exhaustion State)**: Once Milestone 1.2 is enabled after the initial PoC, if `Energy == 0` or `Hunger == 0`, the `is_exhausted` flag is set to `true`. An exhausted Kaiju cannot execute `Play` or `Crush Tanks` until its Energy and Hunger are restored above $20$ via `Sleep` and `Eat`.
+> **Milestone 1.2 (Exhaustion State)**: Once Milestone 1.2 is enabled after the initial PoC, if `Energy == 0` or `Hunger == 0`, the `is_exhausted` flag is set to `true`. An exhausted Kaiju cannot execute `Play` or `Crush Tanks` until its Energy and Hunger are both at least $20$ via `Sleep` and `Eat`.
 
 ### 1.2 Progressive Extended Stats (Phase 3+)
 Additional stats are stored in `kaijus.extended_stats` and are introduced **only when their paired actions and furniture plugins ship**:
@@ -40,18 +40,23 @@ $$\begin{aligned}
 
 ---
 
+The first three actions ship in 1.1. `crush_tank` is a Phase 2 event with a minimum of 25 Energy. Its Young–Adult gate starts in Phase 3.
+
 ## 3. Autonomous Work Shift Formula (City Destruction)
 
-When an autonomous work plugin (e.g. `CityDestructionActionPlugin`, where the Kaiju rampages across urban centers destroying buildings and infrastructure) executes over an elapsed time $\Delta t$ (in hours):
+Phase 3 uses the same rounding as the existing Dart evaluator. For one eligible `city_destruction` shift, measure elapsed whole minutes, divide by 60 and clamp hours to [0, max_shift_hours]. Round each total to the nearest integer with ties away from zero.
 
-$$\text{Rampage Hours} = \min(\Delta t, \text{MaxShiftHours})$$
-$$\text{Credits Earned} = \lfloor \text{Rampage Hours} \times \text{BountyPerHour} \rfloor$$
-$$\Delta E = -\lfloor \text{Rampage Hours} \times 6.0 \rfloor$$
-$$\Delta H = -\lfloor \text{Rampage Hours} \times 4.0 \rfloor$$
+```text
+credits = round(hours * bounty_per_hour * (1 + intel * intel_bounty_scale))
+energyDelta = round(hours * energy_per_hour)
+hungerDelta = round(hours * hunger_per_hour)
+```
 
-### Deterministic Hydration Algorithm
+The example in [Plugins/03](../Plugins/03-non-user-triggered-actions.md) caps shifts at 8 hours. With 20 INTEL, four hours yield round(4 × 12 × 1.20) = 58 credits, −24 Energy and −16 Hunger. Apply stat changes once per Kaiju. Each eligible member receives the payout once in their own account.
 
-> **PoC Only — Scheduled for Removal in Phase 2**: This algorithm runs entirely client-side and uses `lastInteractionTimestamp` from local Hive storage as the source of truth. Once the Supabase backend is live, all stat decay and `last_interaction_at` updates will be computed server-side via PostgreSQL triggers and Supabase Edge Functions. This client-side implementation will be deleted at that point.
+## 4. Offline stat decay
+
+> Phase 1 reads `lastInteractionTimestamp` from Hive on hydration. Phase 2 uses server timestamps and server-side decay for cloud saves. Keep the offline save separate.
 
 When resuming the game, the deterministic calculation applying offline stat decay is:
 
@@ -61,7 +66,7 @@ FUNCTION computeElapsedOfflineState(kaiju, currentTime, isActive):
   elapsedHours = elapsedMinutes / 60.0
 
   IF elapsedHours < 0.02 THEN
-    RETURN kaiju // Less than 1 minute elapsed
+    RETURN kaiju // Whole-minute input skips 0 or 1 minute, and clock rollback
 
   // Standby kaijus decay at 10% rate
   multiplier = isActive ? 1.0 : 0.1

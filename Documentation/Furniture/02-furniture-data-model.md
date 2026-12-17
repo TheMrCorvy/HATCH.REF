@@ -14,7 +14,8 @@ CREATE TABLE public.furniture_instances (
     catalog_item_id TEXT NOT NULL REFERENCES public.customization_plugins(id),
     purchased_by_user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
     placed_in_group_id UUID NOT NULL REFERENCES public.groups(id) ON DELETE CASCADE,
-    position_slot INT,
+    position_slot INT CHECK (position_slot BETWEEN 1 AND 12),
+    UNIQUE (placed_in_group_id, position_slot),
     purchased_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -29,12 +30,11 @@ The Unix Tamagotchi ecosystem groups kaijus, but limits true asset ownership to 
 > [!IMPORTANT]
 > A user's `purchased_by_user_id` **never changes**. This ensures no loss of virtual property when relationships/groups change.
 
-*   **Group Sharing:** All members (`SOLO`, `COUPLE`, `FRIENDS`) in a group can see the furniture in their shared habitat. Any kaiju belonging to the group receives the passive stat modifiers and action unlocks (e.g., `itm_desk` unlocking `destruction_study`).
+*   **Group Sharing:** All members (`SOLO`, `COUPLE`, `FRIENDS`) in a group can see the furniture in their shared habitat. Only placed items (non-null slot) count toward the 12-unit limit or provide effects. Any kaiju belonging to the group receives the passive stat modifiers and action unlocks (e.g., `itm_desk` unlocking `destruction_study`).
 *   **Dissolution Protocol:** If a group is dissolved (e.g., a COUPLE breaks up):
     *   The backend triggers a re-assignment query.
-    *   `UPDATE furniture_instances SET placed_in_group_id = (user's solo group id) WHERE purchased_by_user_id = user.id`
-    *   Furniture immediately returns to the original purchaser's solo group.
-    *   If a user didn't purchase anything, they will spawn back into the default empty terminal room.
+    *   Move only instances from the closing group to each purchaser’s SOLO inventory and set `position_slot = NULL` before deleting the group.
+    *   Preserve the existing SOLO layout. Returned items grant no benefits until placed again.
 
 ## 3. Dart Data Models
 

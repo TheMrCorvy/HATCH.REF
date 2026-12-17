@@ -1,27 +1,46 @@
 # Ownership: 02 Group Dissolution & Kaiju Cloning
 
 ## 1. Dissolution Overview
-Group dissolution requires **member consensus**, not unilateral admin action:
+Any member can leave without a vote. If at least two members remain, the group continues with its original Kaijus. Only the departing member is eligible for clones and receives their own items. If a two-person group loses either member, close it and evaluate **both** players for SOLO clones. Snapshot membership before removal.
 
-- **COUPLE (2 members)**: Both partners must accept the dissolution request. Either member can initiate it, but the other must confirm.
-- **FRIENDS (2–6 members)**: A majority vote is required (50 % + 1). The initiator’s vote is cast automatically.
+A voluntary request to close the whole group follows a separate vote. Any member may initiate it. Count the initiator’s approval once. COUPLE needs both approvals. FRIENDS needs a strict majority, `floor(n / 2) + 1`.
 
-A `dissolution_requests` row is created when a member initiates the process (see `Architecture/05-database-and-auth.md` for the DDL). The request expires in 48 hours if quorum is not reached. Once all required votes are cast, `dissolve_group_and_clone_kaijus()` is executed atomically. Because kaijus are deeply invested entities, they are never deleted — every member receives a clone.
+| Members | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| Approvals | 2 | 2 | 3 | 3 | 4 |
+
+Record one response per member in `dissolution_votes`. Only approvals count toward `votes_cast`. An unresolved request expires after 48 hours. Verify membership and quorum under lock before applying a decision. A changed electorate requires a fresh vote.
 
 ## 2. Kaiju Cloning Protocol
-Upon group dissolution, **every member receives an exact clone of every shared kaiju**, placed into their personal `SOLO` group.
+Upon group dissolution, **each eligible member receives a clone of every shared Kaiju**, placed into their personal `SOLO` group.
+
+### One grant per player and group
+
+The first departure that awards clones consumes the player’s grant for that group. If the player later rejoins the same group, leaving again grants **no additional clones**, even if the roster changed. Apply the same check during closure. Personal assets still return to their owner. Leaving an empty group awards no clones.
+
+Record the grant in the same transaction as the full batch of clones. The record must survive membership removal and rejoining. A duplicate key skips the entire batch for that player.
+
+```sql
+CREATE TABLE public.group_clone_grants (
+    group_id UUID NOT NULL, -- historical identifier retained after closure
+    user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (group_id, user_id)
+);
+ALTER TABLE public.group_clone_grants ENABLE ROW LEVEL SECURITY;
+-- Only the server reconciliation operation can write grants.
+```
 
 ### Clone Properties
-- **Retained**: Kaiju type, nickname, current stats (hunger, energy, happiness), age, spritesheet data.
+- **Retained**: Kaiju type, nickname, current stats (hunger, energy, happiness), extended stats, status flags, age, `age_updated_at` and sprite references. Recompute benefits from the receiving room’s placed items.
 - **New**: The clone receives a NEW unique `UUID` and a new `last_interaction_at` timestamp.
 
 ## 3. Asset Reconciliation
 > [!NOTE]
 > Items and customizations are bound to the original purchaser to prevent duplication exploits.
 
-- **Furniture**: Returns to the user who purchased it (`furniture.purchased_by_user_id`). It is placed back in their `SOLO` group's room inventory.
-- **Customizations**: Return to the user who set them (`customization.set_by_user_id`). Applied only in their `SOLO` group.
-- Members who did not purchase specific furniture or set particular customizations will see default terminal aesthetics upon returning to their solo view.
+- **Furniture**: Returns to the user who purchased it (`furniture_instances.purchased_by_user_id`). It is placed back in their `SOLO` group's room inventory.
+- **Customizations**: Personal preferences stay with the user. Return shared clothing and skins to their owners. Cloned nicknames persist. Preserve each SOLO room’s existing settings and occupied slots.
 
 ## 4. Dissolution Sequence
 ```mermaid
@@ -29,71 +48,31 @@ sequenceDiagram
     participant MemberA
     participant API
     participant MemberB
-    participant DB Function
+    participant DB as Database function
     participant Member_Solo_X
 
-    MemberA->>API: POST /groups/{id}/dissolution-request
+    MemberA->>API: POST /groups/{groupId}/dissolution-request
     API->>API: INSERT dissolution_requests (votes_required=2, votes_cast=1)
     API-->>MemberB: Push notification — dissolution requested
-    MemberB->>API: POST /dissolution-requests/{id}/vote (accept)
+    MemberB->>API: POST /dissolution-requests/{requestId}/vote { accepted: true }
     API->>API: votes_cast=2 ≥ votes_required=2 → status=ACCEPTED
-    API->>DB Function: dissolve_group_and_clone_kaijus(group_id)
-    DB Function->>Member_Solo_X: Insert cloned kaijus (New UUIDs) for each member
-    DB Function->>Member_Solo_X: Transfer purchased furniture/customizations
-    DB Function->>API: DELETE groups CASCADE
+    API->>DB: dissolve_group_and_clone_kaijus(group_id)
+    DB->>Member_Solo_X: Insert cloned kaijus (New UUIDs) for each eligible member
+    DB->>Member_Solo_X: Transfer purchased furniture/customizations
+    DB->>API: DELETE groups CASCADE
     API-->>MemberA: Dissolution Complete
     API-->>MemberB: Dissolution Complete
 ```
 
-## 5. PostgreSQL Dissolution Function
-This function ensures atomic group dissolution, handling the cloning process seamlessly.
+## 5. Transaction boundary
 
-```sql
-CREATE OR REPLACE FUNCTION dissolve_group_and_clone_kaijus(target_group_id UUID)
-RETURNS VOID AS $$
-DECLARE
-    member_record RECORD;
-    kaiju_record RECORD;
-    member_solo_group_id UUID;
-BEGIN
-    -- 1. Loop through every member of the dissolving group
-    FOR member_record IN SELECT user_id FROM public.group_members WHERE group_id = target_group_id LOOP
-        
-        -- Get the member's SOLO group ID
-        SELECT id INTO member_solo_group_id FROM public.groups 
-        WHERE admin_id = member_record.user_id AND group_type = 'SOLO' LIMIT 1;
+Only the server calls `dissolve_group_and_clone_kaijus()`. The same reconciliation steps apply to a single departure with a smaller recipient set.
 
-        -- 2. Clone every kaiju from the target group into the member's SOLO group
-        FOR kaiju_record IN SELECT * FROM public.kaijus WHERE group_id = target_group_id LOOP
-            INSERT INTO public.kaijus (
-                group_id, kaiju_type, nickname, hunger, energy, happiness, extended_stats, status_flags, age_in_days, last_interaction_at
-            ) VALUES (
-                member_solo_group_id, 
-                kaiju_record.kaiju_type, 
-                kaiju_record.nickname, 
-                kaiju_record.hunger, 
-                kaiju_record.energy, 
-                kaiju_record.happiness, 
-                kaiju_record.extended_stats,
-                kaiju_record.status_flags,
-                kaiju_record.age_in_days,
-                NOW() -- Fresh interaction timestamp
-            );
-        END LOOP;
-        
-        -- 3. Return purchased furniture to the original purchaser's SOLO group
-        UPDATE public.furniture_instances
-        SET placed_in_group_id = member_solo_group_id
-        WHERE purchased_by_user_id = member_record.user_id AND placed_in_group_id = target_group_id;
-
-    END LOOP;
-
-    -- 4. Delete the target group (Cascades to old kaijus, active_group_kaijus, and group_members)
-    DELETE FROM public.groups WHERE id = target_group_id;
-    
-END;
-$$ LANGUAGE plpgsql;
-```
+1. Lock the group, membership and affected roster. Verify the authorized vote or departure, snapshot recipients and settle pending progress once.
+2. Resolve all destination SOLO groups. Abort the whole transaction if any destination is missing. Check `group_clone_grants` and clone each shared Kaiju once per eligible recipient. Keep existing SOLO selections and establish a selection for newly populated rooms.
+3. Move only the recipients’ items from the affected group. Clear furniture slots. Never duplicate credits, purchases, cosmetics or pending rewards.
+4. For a continuing group, remove only the departing membership and clear a departing creator reference. For a closing group, delete the group and original shared rows only after every transfer succeeds. A retry must never duplicate clones.
+5. Notify clients after commit.
 
 ## 6. Edge Cases
-- **Kicked Members**: If a member is involuntarily kicked from a group, the *exact same cloning rules apply*. They receive clones of the kaijus up to the point of their removal, deposited into their `SOLO` group.
+- **Kicked Members**: If removal is supported in a future release and a member is involuntarily removed from a group, the *exact same cloning rules apply*. Prior grants still count.

@@ -10,7 +10,7 @@ Self-hosting introduces operational security responsibilities that the managed S
 
 ## 2. Service Architecture
 
-The self-hosted Supabase stack runs the following containers. Only the **Kong gateway** is exposed to the internet; everything else communicates on an isolated internal Docker network.
+The self-hosted Supabase stack runs the following containers. Only the **reverse proxy** accepts public application traffic through the WAF; everything else communicates on an isolated internal Docker network.
 
 ```
 Internet
@@ -90,6 +90,7 @@ openssl rand -base64 32
 ```yaml
 # docker-compose.yml excerpt
 networks:
+  proxy_edge: {}
   supabase_internal:
     driver: bridge
     internal: true   # no direct internet access for internal services
@@ -105,8 +106,8 @@ services:
     image: kong:3.x.x
     networks:
       - supabase_internal
-    ports:
-      - "8000:8000"   # internal only — Nginx proxies this
+    expose:
+      - "8000"
     # Kong itself should not be internet-facing; put Nginx in front
 
   nginx:                              # the only container with a public port
@@ -115,10 +116,11 @@ services:
       - "80:80"
       - "443:443"
     networks:
+      - proxy_edge
       - supabase_internal
 ```
 
-Key rules:
+This topology excerpt omits approved outbound access for Auth and Edge Functions. Provide controlled egress for OAuth, push and store verification. Keep the database internal.
 - PostgreSQL port `5432` is **never** mapped to a host port.
 - Only Nginx/Traefik binds to host ports 80 and 443.
 - All inter-service communication uses Docker DNS names (e.g., `http://db:5432`).
@@ -221,10 +223,10 @@ deploy:
       cpus: "0.5"              # prevent CPU monopolization
 ```
 
-Pin every image to a specific digest, not `:latest`:
+Pin every image to a specific version or digest, not `:latest`:
 ```yaml
 image: supabase/postgres:15.1.0.117   # good
-image: supabase/postgres:latest        # never — unpredictable updates
+# Avoid floating tags such as latest.
 ```
 
 ---
@@ -236,29 +238,27 @@ Data loss is irreversible. Backups must be automated and tested.
 ```bash
 #!/bin/bash
 # backup.sh — run via cron every 6 hours
+set -euo pipefail
+umask 077
 
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-BACKUP_FILE="/backups/pg_dump_$TIMESTAMP.sql.gz"
+BACKUP_FILE="/backups/pg_dump_$TIMESTAMP.sql.gz.gpg"
 
 docker exec supabase_db pg_dump \
   -U supabase_admin \
   -d postgres \
   --no-password \
-  | gzip > "$BACKUP_FILE"
+  | gzip | gpg --recipient backup@yourdomain.com --encrypt --output "$BACKUP_FILE"
 
-# Encrypt before off-site upload
-gpg --recipient backup@yourdomain.com --encrypt "$BACKUP_FILE"
-
-# Upload to off-site storage (e.g., Backblaze B2 or S3-compatible)
-rclone copy "${BACKUP_FILE}.gpg" remote:tamagotchi-backups/
-
-# Keep only last 30 days locally
-find /backups -name "*.gz" -mtime +30 -delete
+rclone copy "$BACKUP_FILE" remote:tamagotchi-backups/
+# Apply the 30-day local retention policy to verified, uploaded .sql.gz.gpg files.
 ```
 
 Test restore procedure at least once before Phase 2 goes live:
 ```bash
-docker exec -i supabase_db psql -U supabase_admin -d postgres_restore < dump.sql
+# Set BACKUP_FILE to a verified encrypted backup in an isolated restore environment.
+set -o pipefail
+gpg --decrypt "$BACKUP_FILE" | gzip -dc | docker exec -i supabase_db psql -v ON_ERROR_STOP=1 -U supabase_admin -d postgres_restore
 ```
 
 ---
@@ -278,14 +278,13 @@ Rotate secrets after any suspected exposure, and on a scheduled cadence (every 9
 
 ## 10. Firewall Rules (VPS Level)
 
-Configure the host firewall (e.g., `ufw` on Ubuntu) before starting any containers:
+Configure the host firewall (e.g., `ufw` on Ubuntu) before starting containers. Verify SSH access on the configured port before enabling the firewall.
 
 ```bash
 ufw default deny incoming
 ufw default allow outgoing
-ufw allow 22/tcp comment "SSH"          # move to non-standard port in production
-ufw allow 80/tcp comment "HTTP (ACME)"
-ufw allow 443/tcp comment "HTTPS"
+ufw allow 2222/tcp comment "SSH"
+# Allow 80/443 only from the approved WAF ranges, including IPv6 if enabled.
 ufw deny 5432/tcp comment "PostgreSQL — internal only"
 ufw deny 8000/tcp comment "Kong — internal only"
 ufw enable

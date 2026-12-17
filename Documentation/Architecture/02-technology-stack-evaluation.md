@@ -55,7 +55,7 @@ To achieve the "Tactical 1-Bit Cyber-Specimen OS" look, we leverage Flutter's `F
 2. **Safe Dynamic Provider Discovery**:
    As new action plugins are loaded from the backend, Riverpod providers can dynamically adapt without rebuilding the root widget tree.
 3. **Immutability & Code Generation**:
-   Combined with `freezed`, kaiju state mutations are completely pure and deterministic.
+   The PoC uses immutable classes with `copyWith` and explicit JSON conversion. Freezed remains an option for future models.
 
 ---
 
@@ -65,7 +65,7 @@ To achieve the "Tactical 1-Bit Cyber-Specimen OS" look, we leverage Flutter's `F
 | :--- | :--- | :--- | :--- |
 | **Flutter SDK Support** | 🏆 Official `supabase_flutter` | Manual HTTP client | Official FlutterFire |
 | **Plugin Tables & RLS** | 🏆 PostgreSQL JSONB tables | PostgreSQL via custom ORM | NoSQL Firestore |
-| **Social OAuth (Google/Apple/X)** | 🏆 Built-in GoTrue OAuth | Must implement OAuth2 flow | Built-in |
+| **Social OAuth (Google/Apple)** | 🏆 Built-in GoTrue OAuth | Must implement OAuth2 flow | Built-in |
 | **Realtime WebSockets** | 🏆 PostgreSQL CDC Realtime | Custom WebSocket server | Firestore snapshots |
 | **Self-Hosting** | 🏆 Fully Dockerized | Custom Docker container | ❌ Proprietary Cloud |
 

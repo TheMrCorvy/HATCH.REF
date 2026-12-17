@@ -16,7 +16,11 @@ stateDiagram-v2
     PreflightCheck --> GhostFetch : category == PVP
     PreflightCheck --> CountdownScreen : category != PVP
     GhostFetch --> CountdownScreen : ghost payload received
-    GhostFetch --> ErrorScreen : no ghost available in pool
+    GhostFetch --> PracticeOffer : no eligible opponent
+    PracticeOffer --> Idle : decline
+    PracticeOffer --> PracticeSession : accept and count down
+    PracticeSession --> Idle : validate and submit unranked recording
+    GhostFetch --> ErrorScreen : request failed
 
     CountdownScreen --> ActiveSession : countdown expires (3-2-1-GO)
     ActiveSession --> ResultScreen : session_duration_seconds elapsed OR early completion
@@ -30,7 +34,7 @@ stateDiagram-v2
 
 | State | Duration | Description |
 | :--- | :--- | :--- |
-| **PreflightCheck** | Instant | Client verifies `min_energy_required` and `blocking_conditions` against current kaiju state. |
+| **PreflightCheck** | Instant | Server issues a session token after validating group membership, active Kaiju, action eligibility, `min_energy_required` and `blocking_conditions` against current kaiju state. |
 | **GhostFetch** | < 500ms | For PVP only: client fetches one ghost recording from `minigame_ghost_recordings` using the configured `ghost_pool_strategy`. |
 | **CountdownScreen** | 3 seconds | Full-screen 3-2-1-GO overlay rendered in 1-bit terminal style before the Flame session starts. |
 | **ActiveSession** | `session_duration_seconds` | The interactive Flame minigame runs. Input is captured, score accumulates, ghost animates (if PVP). |
@@ -98,7 +102,7 @@ Difficulty is defined in `action_plugins.parameters` and controls the PC agent's
 }
 ```
 
-The PC agent is a **scripted sequence** computed from these parameters client-side. No adaptive AI or backend compute is involved. The operator tunes difficulty entirely via the JSONB row.
+The PC agent is a **scripted sequence** computed from these parameters client-side using a reproducible session seed. The server validates results separately. The operator tunes difficulty entirely via the JSONB row.
 
 ---
 
@@ -131,7 +135,7 @@ The `ghost_pool_strategy` column on `minigame_plugins` defines how the backend s
 
 | Strategy | Behavior |
 | :--- | :--- |
-| `RANDOM` | Any recording from the pool, regardless of score. Default. |
+| `RANDOM` | Any compatible recording by another player, regardless of score. Default. |
 | `CLOSEST_SCORE` | Ghost closest in score to the player's recent average (requires score history). |
 | `RANDOM_RECENT` | Random selection from ghosts recorded in the last 7 days. |
 
@@ -146,16 +150,20 @@ The `ghost_pool_strategy` column on `minigame_plugins` defines how the backend s
     { "t": 0,     "action": "start" },
     { "t": 1240,  "action": "stomp_skyscraper" },
     { "t": 2880,  "action": "atomic_sweep", "value": 1 },
-    { "t": 59800, "action": "finish", "score": 74 }
+    { "t": 59800, "action": "finish" }
   ]
 }
 ```
 
 `events` is a sparse timeline of discrete actions. The Flame `GhostPlayerComponent` interpolates between events to produce smooth animation.
 
+### Empty pool and unranked practice
+
+When no eligible ghost exists, including when only the player’s own recording exists, offer practice or return to the room. Practice uses the same template and timeline without an opponent. Mark the run as practice on the server. It cannot count as a PVP win or a ranked score. Allow a validated practice recording to seed the pool for a different player. A network failure does not establish that the pool is empty.
+
 ### Ghost Capture Condition
 
-After completing a PVP session, the client may submit the player's own recording to the ghost pool. The backend decides whether to store it based on configurable rules (e.g., only store PASS results, only store if pool size < N).
+After completing a PVP session, the client may submit the player's own recording to the ghost pool. With score tracking off, omit numeric scores from stored events, including `finish`. Compute the replay outcome from the inputs. The backend decides whether to store it based on configurable rules (e.g., only store PASS results, only store if pool size < N).
 
 ---
 
@@ -180,7 +188,7 @@ class MinigameSessionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: GameWidget(
         game: plugin.buildGame(params: params, ghost: ghost),
         overlayBuilderMap: {
@@ -221,11 +229,10 @@ The in-session HUD maintains the terminal aesthetic:
 
 ```dart
 // lib/plugins/minigames/interfaces/minigame_plugin.dart
-import '../../interfaces/user_action_plugin.dart';
 import '../shared/ghost_recording.dart';
 import 'package:flame/game.dart';
 
-abstract class MinigamePlugin extends UserActionPlugin {
+abstract class MinigamePlugin {
   /// Minigame category: 'SOLO', 'SOLO_VS_PC', or 'PVP'.
   String get category;
 

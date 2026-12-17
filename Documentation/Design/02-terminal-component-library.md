@@ -124,7 +124,7 @@ class TerminalProgressBar extends StatelessWidget {
 
 ---
 
-## 3. `<BottomNavigationBar>` (Persistent Navigation)
+## 3. `<RetroBottomNav>` (Persistent Navigation)
 
 Monospace terminal tabs with copper accent highlighting.
 
@@ -259,32 +259,7 @@ one line. If labels do not fit, truncate them with an ellipsis; the header must
 not overflow on a 360 logical-pixel-wide phone viewport. Apply the same layout
 rule to the three-field `SystemFooterBar`.
 
-```dart
-import 'package:flutter/material.dart';
-
-class SystemHeaderBar extends StatelessWidget {
-  final String subSystem;
-  
-  const SystemHeaderBar({super.key, required this.subSystem});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8.0),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFF141512), width: 1.5)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text('SUB_SYS: $subSystem', style: const TextStyle(fontFamily: 'VT323', fontSize: 16)),
-          const Text('SECURED_SESSION', style: TextStyle(fontFamily: 'VT323', fontSize: 16)),
-        ],
-      ),
-    );
-  }
-}
-```
+Use [SystemHeaderBar and SystemFooterBar](../../apps/mobile/lib/core/widgets/system_header_bar.dart) for the current three-field implementation. Check long specimen names and diagnostic labels at narrow widths.
 
 ### `<CameraReticleOverlay>`
 Decorative camera corner marks around the kaiju viewport.

@@ -33,9 +33,9 @@ The `default_room` scenario uses a data-driven slot grid for the 12-unit capacit
 
 Furniture is not merely cosmetic; it acts as a passive aura for the Kaiju's metabolic loop.
 
-*   **Modifier Application:** A background isolate/ticker checks the room's furniture sum periodically.
+*   **Modifier Application:** The server evaluates occupied slots during stat updates. The client displays the result. A local ticker cannot grant stats.
 *   **Example Effect:** A `SLEEP_POD` providing `+40 ENERGY` modifies the base recovery rate when the Kaiju is in an idle/dormant state.
-*   Modifiers are cumulative, but capped based on maximum storage capacity (12 items) to prevent balance breaking.
+*   Sum active modifiers across at most 12 occupied slots. Ignore future stat keys until their release. Exact recovery units and tick intervals still require balance tuning before implementation.
 
 ## 4. Terminal Aesthetic Integration
 

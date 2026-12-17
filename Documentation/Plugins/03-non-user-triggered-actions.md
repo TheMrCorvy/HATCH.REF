@@ -8,7 +8,7 @@ This document specifies the data-driven architecture, furniture-gated triggers, 
 
 Unlike user actions triggered by button taps, **Non-User-Triggered Actions** trigger autonomously based on backend-configured data rules:
 1. **Circumstantial & Lifecycle Conditions**: Kaiju reaching a target age phase (e.g., `child`/`young` for study, `young`/`adult` for work), Kaiju exhaustion/sickness, or stat thresholds.
-2. **Furniture Prerequisites**: Certain autonomous actions require specific furniture customization plugins to be placed in the group's habitat room! For example, **Demolition Study (`destruction_study`)** requires a desktop workstation and chair (`required_furniture: ["itm_desk", "itm_chair"]`) in the room so the Kaiju can study.
+2. **Furniture Prerequisites**: Certain autonomous actions require specific furniture customization plugins to be placed in the group's habitat room! For example, **Demolition Study (`destruction_study`)** requires a desktop workstation and chair (`required_furniture: ["itm_desk"]`) in the room so the Kaiju can study.
 3. **Scheduled / Elapsed Time Windows**: Autonomous routines evaluate elapsed hours (up to `max_shift_hours`) to award credits or extended stats (`intel`) and apply stat decay.
 
 ```mermaid
@@ -29,9 +29,11 @@ flowchart TD
 
 ---
 
+Choose one eligible activity in increasing priority order. The clinic requires sickness and takes precedence. Among eligible activities, run paid work first, then advanced study, then basic study. The default priorities are 30, 35 and 40 respectively. Check prerequisites before selecting the winner and apply a single activity per interval.
+
 ## 2. Generic Autonomous Evaluator (`lib/plugins/executors/generic_autonomous_evaluator.dart`)
 
-Instead of hardcoding classes like `CityDestructionActionPlugin` or `DestructionStudyActionPlugin`, the frontend uses a single data-driven evaluator that interprets the JSON parameters of any `ActionPluginConfig` where `actionType == ActionType.autonomous`:
+This Dart example describes a local calculation for previews and tests. Only the server can commit a shift, change stats or grant credits.
 
 ```dart
 import '../models/action_plugin_config.dart';
@@ -153,6 +155,7 @@ When **Demolition Study (`destruction_study`)** is introduced in Phase 3 alongsi
     "plugin_id": "study_academy_pack",
     "display_name": "Demolition Academy",
     "action_type": "AUTONOMOUS",
+    "is_enabled": true,
     "target_scenario_id": "default_room",
     "min_age_phase": "child",
     "max_age_phase": "young",
@@ -176,11 +179,12 @@ When **Demolition Study (`destruction_study`)** is introduced in Phase 3 alongsi
     "plugin_id": "city_rampage_pack",
     "display_name": "City Rampage",
     "action_type": "AUTONOMOUS",
+    "is_enabled": true,
     "target_scenario_id": "metropolis_ruins",
     "min_age_phase": "young",
     "max_age_phase": "adult",
     "required_furniture": [],
-    "priority": 50,
+    "priority": 30,
     "blocking_conditions": ["is_sick", "is_exhausted"],
     "parameters": {
       "min_energy": 20,
@@ -199,9 +203,9 @@ When **Demolition Study (`destruction_study`)** is introduced in Phase 3 alongsi
 
 ## 4. Deterministic Execution in Solo vs. Multiplayer Groups
 
-1. **Offline PoC (Milestone 1.1)**: Autonomous plugins are disabled (`is_enabled: false`).
+1. **Offline PoC and Phase 2**: Autonomous plugins are disabled (`is_enabled: false`).
 2. **Connected Solo & Multiplayer Groups (Phase 3 & Phase 4)**:
    - Because a Kaiju in a `COUPLE` or `FRIENDS` group is shared by multiple players, autonomous progress is evaluated **atomically on the server** (via Supabase Edge Function / PostgreSQL function triggered on group state sync or `pg_cron`) using `kaijus.last_interaction_at`.
    - Stat deltas (`hunger`, `energy`, `happiness`, `extended_stats`) are applied **once** to the shared Kaiju row.
-   - Any `creditsEarned` from an autonomous work shift (`city_destruction`) are credited via `add_credits()` to each member of the group (since credits are per-user and never pooled).
+   - Any `creditsEarned` from an autonomous work shift (`city_destruction`) are credited via `add_credits()` in full to each member of the group. Use a distinct ledger key per shift and recipient. Manual `crush_tank` pays only the acting player.
 

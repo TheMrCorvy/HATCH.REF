@@ -9,10 +9,10 @@
 
 This folder contains the chained technical prompts for **Phase 5+ (Late Roadmap)**:
 - **Minigame Plugin Subsystem (`SOLO`, `SOLO_VS_PC`, `PVP` Async Ghost)**:
-  - `minigame_plugins`, `minigame_sessions`, and `minigame_ghost_pool` tables.
+  - `minigame_plugins` and `minigame_ghost_recordings` tables plus server-validated session tokens.
   - `MinigamePlugin` engine, deterministic `GhostRecorder` / `GhostPlayer`, and Kaiju minigames (`stomp_skyscraper`, `atomic_sweep`, `skyline_demolition_race`).
 - **Late-Stage Permanent Kaiju Death (`ERR_SYS`)**:
-  - Pushed to the latest stage of the roadmap: crimson emergency palette (`#B72828`) `ERR_SYS // CRITICAL FAILURE DETECTED` screen when unrecovered critical failure timers expire.
+  - Optional pending approval of failure and recovery rules. Proposed design includes a crimson emergency palette (`#B72828`) `ERR_SYS // CRITICAL FAILURE DETECTED` screen when unrecovered critical failure timers expire.
 
 ---
 
@@ -31,7 +31,7 @@ This folder contains the chained technical prompts for **Phase 5+ (Late Roadmap)
 Agent: Execute the technical implementation files in this folder in the exact sequential order listed below:
 
 1. **`01-minigame-schema-and-engine.md`** → Start at **Step 1** (`minigame_plugins` DDL, `MinigameSessionNotifier`, `GhostRecorder`, and `GhostPlayer`)
-2. **`02-kaiju-minigames-implementation.md`** → `stomp_skyscraper` (`SOLO`), `atomic_sweep` (`SOLO_VS_PC`), and `skyline_demolition_race` (`PVP` Ghost)
-3. **`03-err-sys-critical-failure-and-tests.md`** → `ERR_SYS` crimson emergency screen, end-to-end tests, and mandatory `Documentation/` sync check
+2. **`02-kaiju-minigames-implementation.md`** → `stomp_skyscraper` (`SOLO`), `atomic_sweep` (`SOLO_VS_PC`), and `skyline_demolition_race` (`PVP` Ghost with unranked practice when the pool is empty)
+3. **`03-err-sys-critical-failure-and-tests.md`** → check approval before enabling `ERR_SYS`, end-to-end tests, and mandatory `Documentation/` sync check
 
-> **ENTRYPOINT FOR AGENT**: Begin at **`01-err-sys-and-minigame-schema.md` / `01-minigame-schema-and-engine.md` → Step 1** once the technical implementation files are added to this folder.
+> **ENTRYPOINT FOR AGENT**: Begin at **`01-minigame-schema-and-engine.md` → Step 1** once the technical implementation files are added to this folder.

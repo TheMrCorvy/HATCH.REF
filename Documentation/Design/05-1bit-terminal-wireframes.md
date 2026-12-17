@@ -4,6 +4,8 @@ This document provides visual wireframe approximations of the core screens in th
 
 ---
 
+These mockups span releases. Use [Features/04](../Features/04-poc-scope-and-future-roadmap.md) for timing and [Furniture/01](../Furniture/01-furniture-catalog-and-store.md) for the catalog. Prototype artwork illustrates layout. Its prices, consumable bags and failure screens do not define PoC behavior.
+
 ## 1. Kaiju Habitat Room Screen
 
 The primary interaction screen, featuring the two-layer compositing (Flame viewport + UI) where the giant Kaiju resides with its room furniture (bed, chair, desk, kitchen).
@@ -45,7 +47,7 @@ Where players acquire new Kaijus using their credits.
 
 ```text
 ==================================================
-SYS: KAIJU_LAB // ACQUISITION          CR: 1,450
+SYS: KAIJU_LAB // ACQUISITION          CR:   240
 ==================================================
 
 AVAILABLE SPECIMENS:
@@ -76,7 +78,7 @@ MEMORY: 51KB/64KB  SECURED_SESSION  PID: 8832
 
 ## 3. Kaiju Switcher / Roster Screen (SWAP_MGR)
 
-Maps to `[03:SWAP]` in the persistent bottom navigation bar. Displays all Kaijus owned by the active group (`SOLO`, `COUPLE`, or `FRIENDS`) and allows switching the group's active Kaiju in the room (`active_group_kaijus`) or customizing its name (`[ RENAME ]` in Phase 2+). Note: Consumable item bags are excluded from the game design; all feeding, sleeping, and playing occur via direct action plugins in the room.
+Maps to `[03:SWAP]` in the persistent bottom navigation bar. Displays all Kaijus owned by the active group (`SOLO`, `COUPLE`, or `FRIENDS`) and allows switching the group's active Kaiju in the room (`active_group_kaijus`) or opening the static evolution preview. Rename becomes available in CONF in Phase 2. Note: Consumable item bags are excluded from the game design; all feeding, sleeping, and playing occur via direct action plugins in the room.
 
 ```text
 ==================================================
@@ -85,18 +87,18 @@ SYS: SWAP_MGR // SPECIMEN ROSTER       OWNED: 02
 
 ┌──────────────────────────────────────────────┐
 │ * ACTIVE SPECIMEN IN HABITAT                 │
-│ NAME: KRONOS-7          TYPE: GODZILLA       │
+│ NAME: CRAZY_DIAMOND     TYPE: GODZILLA       │
 │ SATUR: 80%   ENERGY: 60%   JOY: 100%         │
 │                                              │
-│ [ * DEPLOYED ]                [ > RENAME ]   │
+│ [ * DEPLOYED ]                [ > EVO_MGR ]  │
 └──────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────┐
 │ STANDBY SPECIMEN                             │
-│ NAME: MECHA-X           TYPE: CYBER_GODZILLA │
+│ NAME: KING_CRIMSON      TYPE: CYBER_GODZILLA │
 │ SATUR: 75%   ENERGY: 90%   JOY: 70%          │
 │                                              │
-│ [ > DEPLOY_TO_ROOM ]          [ > RENAME ]   │
+│ [ > DEPLOY_TO_ROOM ]          [ > EVO_MGR ]  │
 └──────────────────────────────────────────────┘
 
 > ROSTER SYNCED WITH ACTIVE GROUP.
@@ -124,7 +126,7 @@ LUMINANCE (SHADER THRESHOLD)
 [████░░░░░░] 40%
 
 REFRESH_RATE (HZ SIMULATION)
-[██████████] 100%
+[ 15 ] [ 30 ] [ *60 ]
 
 ┌──────────────────────────────────────────────┐
 │ HARDWARE_INFO                                │
@@ -144,7 +146,7 @@ MEMORY: 48KB/64KB  SECURED_SESSION  PID: 8832
 
 ## 5. Evolution Screen (EVO_MGR)
 
-Tracking kaiju growth and metrics.
+Static mock data through Phase 2. Phase 3 uses server configuration and real progression.
 
 ```text
 ==================================================
@@ -152,10 +154,9 @@ EVO_MGR // GROWTH TIMELINE
 ==================================================
 
 SPECIMEN: TITAN-01
-CURRENT STAGE: ADULT TITAN (STAGE_03)
+CURRENT STAGE: CHILD (STATIC PREVIEW)
 
-[ EGG ] ---> [ HATCHLING ] ---> [ ADULT TITAN ]
-             ( 12h )            ( 72h )
+BABY --> CHILD --> YOUNG --> ADULT --> ELDER
 
 METRICS_LOG:
 - AVG_JOY: 92%
@@ -164,7 +165,7 @@ METRICS_LOG:
 
 DNA INTEGRITY: 99.8% STABLE
 
-[ > VIEW_GENETICS ]    [ > EXPORT_DATA ]
+[ > BACK ]
 
 --------------------------------------------------
 MEMORY: 55KB/64KB  SECURED_SESSION  PID: 8832
@@ -183,7 +184,7 @@ MEMORY: 55KB/64KB  SECURED_SESSION  PID: 8832
 > - **Phase 3**: **Clinic Recovery (`hospital_recovery`)** for severe exhaustion/injury.
 > - **Phase 5+ (Late Future)**: **Permanent Death (`ERR_SYS`)** (below) is pushed as late as possible in the roadmap.
 
-Death or critical state (Rendered entirely with the Crimson emergency palette).
+Optional late concept only. A zero meter triggers exhaustion. Permanent death requires separately approved failure rules.
 
 ```text
 \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -193,7 +194,7 @@ ERR_SYS // CRITICAL FAILURE DETECTED
 FATAL ERROR: REACTOR_SHUTDOWN
 SPECIMEN: TITAN-01
 
-CAUSE: SATURATION = 0%, ENERGY = 0%
+CAUSE: UNRECOVERED CRITICAL FAILURE
 TIME_OF_FAILURE: 14:32:11
 
 ┌──────────────────────────────────────────────┐
@@ -224,18 +225,18 @@ SYS: STORE_MGR // HABITAT OUTFITTING   CR: 1,450
 ==================================================
 
 ┌──────────────────────────────────────────────┐
-│ ITEM: BASIC_BED                              │
+│ ITEM: SLEEP_POD                              │
 │ TYPE: FURNITURE                              │
-│ BOOSTS: +10% ENERGY RECOVERY                 │
-│ PRICE: 300 CR                                │
+│ BOOSTS: +40 ENERGY                           │
+│ PRICE: 800 CR                                │
 │ [ > ACQUIRE ]                                │
 └──────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────┐
-│ ITEM: CRUSHED_TANK_TOY                       │
-│ TYPE: TOY_SMASH                              │
-│ BOOSTS: +15% JOY, -5% ENERGY                 │
-│ PRICE: 450 CR                                │
+│ ITEM: NEON_LAMP                              │
+│ TYPE: FURNITURE                              │
+│ BOOSTS: +10 JOY                              │
+│ PRICE: 150 CR                                │
 │ [ > ACQUIRE ]                                │
 └──────────────────────────────────────────────┘
 

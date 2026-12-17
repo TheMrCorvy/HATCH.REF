@@ -18,8 +18,8 @@ The Furniture Store module (accessible via `STORE_MGR // FURNITURE.DAT`) adheres
 | Item ID | Display Name | ASCII Icon | Price (C) | Stat Modifiers / Action Gate | Category | Target Phase & Required Stat |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `itm_pod` | `SLEEP_POD` | `( Z )` | 800 | +40 ENERGY (Core) // +10 HP (Phase 3) | Comfort | **Phase 2** (Core `energy`) |
-| `itm_kit` | `KITCH_UNIT` | `[|O|]` | 1200 | +30 SATUR (Core) // +5 HP (Phase 3) | Utility | **Phase 2** (Core `hunger`) |
-| `itm_lamp` | `NEON_LAMP` | `  |  ` | 150 | +10 JOY (Core) // +2 LUME (Phase 3) | Decorative | **Phase 2** (Core `happiness`) |
+| `itm_kit` | `KITCH_UNIT` | `[\|O\|]` | 1200 | +30 SATUR (Core) // +5 HP (Phase 3) | Utility | **Phase 2** (Core `hunger`) |
+| `itm_lamp` | `NEON_LAMP` | `  \|  ` | 150 | +10 JOY (Core) | Decorative | **Phase 2** (Core `happiness`) |
 | `itm_desk` | `WORK_STN` (Desk & Chair) | `+---+` | 320 | Unlocks `destruction_study` // +25 INTEL // -10 JOY | Utility | **Phase 3** (Requires `intel` stat & Study plugin) |
 | `itm_couch` | `COUCH_MOD` | `[===]` | 450 | +15 COMFORT // -5 ENERGY | Comfort | **Phase 3** (Requires `comfort` stat) |
 | `itm_disp` | `HYDRA_DISP` | `[ ~ ]` | 280 | +20 HYDRA // +5 SATUR | Utility | **Phase 3** (Requires `hydration` stat) |
@@ -27,24 +27,25 @@ The Furniture Store module (accessible via `STORE_MGR // FURNITURE.DAT`) adheres
 ## 3. Storage Capacity System
 
 To balance screen density and gameplay, each group habitat (room) has a maximum storage capacity for furniture.
-*   **Base Capacity:** The prototype limits the starting room to **12 UNITS** (`STG_CAP: 04/12 UNITS`).
+*   **Base Capacity:** Phase 2 limits the starting room to **12 UNITS** (`STG_CAP: 04/12 UNITS`).
 *   **Usage Tracking:** Every item placed in the room consumes 1 unit of storage capacity, regardless of physical dimension.
 
 ## 4. Purchase Flow
 
-The purchase flow treats transactions as secure terminal data links. 
+Require the player’s first Kaiju adoption before any furniture or cosmetic purchase. This flow buys and places the item in one server transaction using the purchaser’s personal credits. Only occupied slots count. Returning an item to inventory clears its slot, so dissolution cannot overflow a full SOLO room.
 
 ```mermaid
 flowchart TD
     A[User Opens STORE_MGR] --> B[Fetch Item Catalog]
     B --> C[Display Available Credits & STG_CAP]
-    C --> D{User selects [ BUY ]}
-    D --> E{Check Credits}
+    C --> D{First Kaiju adopted?}
+    D -- Yes --> E{Check Credits}
+    D -- No --> M[Open Kaiju Store]
     E -- Sufficient --> F{Check STG_CAP}
     E -- Insufficient --> G[Show 'ERR_INSUFFICIENT_FUNDS']
     F -- Available --> H[Deduct Credits]
     F -- Full --> I[Show 'ERR_HABITAT_CAPACITY_MAX']
-    H --> J[Insert into Furniture Inventory]
+    H --> J[Insert instance in a free room slot]
     J --> K[Update STG_CAP Display]
     K --> L[Render 'PROCUREMENT_SUCCESS_SYS']
 ```
@@ -65,7 +66,7 @@ The ASCII wireframe below demonstrates the terminal rendering target.
  [2] SLEEP_POD    800C     +40 ENG, +10 HP
  [3] WORK_STN     320C     +25 INT, -10 JOY
  [4] KITCH_UNIT   1200C    +30 SAT, +5 HP
- [5] NEON_LAMP    150C     +10 JOY, +2 LUM
+ [5] NEON_LAMP    150C     +10 JOY
  [6] HYDRA_DISP   280C     +20 HYD, +5 SAT
 -------------------------------------------------
   [ BUY 1 ]  [ BUY 2 ]  [ BUY 3 ]  [ EXIT ]     

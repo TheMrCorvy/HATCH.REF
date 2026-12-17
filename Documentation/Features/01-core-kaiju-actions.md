@@ -7,7 +7,7 @@ This document specifies how the **3 core Tamagotchi actions** (**Eat**, **Sleep*
 ## 1. Action Mechanics & Plugin Architecture
 
 In accordance with the plugin engine architecture:
-- Core actions are **modular plugins** implementing a common Action interface.
+- Core actions are **modular plugins** described by `ActionPluginConfig` and interpreted by `GenericUserActionExecutor`.
 - The UI renders them dynamically by querying the registry of enabled user actions.
 - Future actions (e.g. `Crush Tanks`, `Search for Artifact`) plug into this exact same pipeline.
 
@@ -15,13 +15,13 @@ In accordance with the plugin engine architecture:
 stateDiagram-v2
     [*] --> Idle
 
-    Idle --> Eating: ActionPlugin('eat').execute()
+    Idle --> Eating: executePluginAction(eat)
     Eating --> Idle: After 3.5s duration
 
-    Idle --> Sleeping: ActionPlugin('sleep').execute()
+    Idle --> Sleeping: executePluginAction(sleep)
     Sleeping --> Idle: After 5.0s duration
 
-    Idle --> Playing: ActionPlugin('play').execute()
+    Idle --> Playing: executePluginAction(play)
     Playing --> Idle: After 3.0s duration
 ```
 
@@ -64,4 +64,5 @@ stateDiagram-v2
 - **Prerequisite Check**:
   - If `Energy < 15`, action is rejected with warning:
     `> [ALERT] <nickname> is too exhausted to play! Needs dormancy.`
+  - From Milestone 1.2, `is_exhausted` also blocks Play until Hunger and Energy are both ≥ 20. From Phase 3, sickness and the Baby age gate also block it.
 - **Duration**: $3.0\text{ seconds}$.

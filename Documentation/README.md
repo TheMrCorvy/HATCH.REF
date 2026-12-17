@@ -1,6 +1,6 @@
 # Unix Tamagotchi — Project Documentation
 
-Welcome to the comprehensive technical documentation for the **Unix Tamagotchi** project.
+Start with the [release matrix and dependencies](Features/04-poc-scope-and-future-roadmap.md). The repository currently contains the Android offline PoC. The sections below also describe future releases.
 
 This project is a multiplayer digital companion mobile game built **100% in Flutter and Flame (Dart 3.x)** with a "Tactical 1-Bit Cyber-Specimen OS" aesthetic, **primarily marketed toward couples** who share and raise a giant Kaiju specimen together, while also supporting **groups of friends** and **solo play**. Instead of conventional domestic animals, the specimens are towering Kaijus from the Godzillaverse (taking strong visual reference from `Desing References/Godzila.webp`), living inside an oversized terminal habitat furnished with their bed, chair, desktop, and kitchen. For nutrition, the Kaiju devours a compressed ball of human people; for work, it carries out shifts destroying cities; and for study, it learns urban demolition tactics. The application features a **100% Data-Driven Plugin Engine** (where plugins bundle scenarios, user actions, autonomous actions, and customizations like furniture and clothing), a unique visual style combining 1-bit dithered pixel art with an industrial terminal UI, and dynamic backend orchestration.
 
@@ -59,7 +59,7 @@ Documentation/
 ├── Payments/                              # In-App Purchases & Argentine payout compliance
 │   ├── 01-app-store-google-play-rules.md  # Google Play & Apple StoreKit digital goods compliance
 │   ├── 02-native-iap-architecture.md      # Flutter in_app_purchase integration & server verification
-│   ├── 03-argentina-payout-guide.md       # Bank SWIFT USD payouts, BCRA Com. A 8330, Factura E
+│   ├── 03-argentina-payout-guide.md       # Argentina payout planning and bank verification
 │   └── 04-security-and-anti-cheat.md      # Flutter code obfuscation, Keystore & anti-cheat
 │
 ├── Ownership/                             # Solo ↔ Group Unified Ownership Model
@@ -119,18 +119,21 @@ Documentation/
    - **Primarily designed and marketed for couples (`COUPLE`)** who co-manage and nurture a shared giant Kaiju together, with full support for **friend squads (`FRIENDS`)** and **solo play (`SOLO`)**.
    - **One-Time Physical Touch Pairing**: To share a Kaiju with a partner or invite a friend to a group, both phones touch once (via NFC/BLE proximity, with a single-use invite code fallback for devices without NFC). From that moment on, all group members see and care for the exact same active Kaiju remotely over the internet.
 4. **100% Data-Driven Plugin Architecture**:
-   - Everything in the Flutter frontend is generic and data-driven.
+   - The registry interprets supported configurations. New mechanics or minigame templates need compatible client code.
    - A **Plugin** is a backend-controlled package that can contain **scenarios, user-triggered actions, autonomous actions, and customizations (furniture, clothing/accessories, skins, palettes)**.
    - This allows the product team to dynamically create new events, scenarios, actions, or customization items from the backend without modifying the client codebase.
 5. **Dynamic Kaiju Capacity**:
    - No hardcoded 2-kaiju limit in the client!
-   - Capacity is governed by available credits and dynamic backend configurations.
+   - Adoption costs personal credits. There is no roster quota. The 12-slot limit applies only to placed furniture.
 6. **Phased Progression & PoC Scope**:
-   - **Milestone 1.1 (Initial PoC)**: Strictly client-side / offline-first with **Flutter Riverpod**, **Hive**, the **3 core stats** (`Hunger`, `Energy`, `Happiness`), a local JSON plugin manifest (`Eat`, `Sleep`, `Play`, `Default Room`), Kaiju Store/Switcher, and Palette Customization. (Furniture, Consumable Bags, and Death are excluded).
+   - **Milestone 1.1 (Initial PoC)**: Strictly client-side / offline-first with **Flutter Riverpod**, **Hive**, the **3 core stats** (`Hunger`, `Energy`, `Happiness`), a local JSON plugin manifest (`Eat`, `Sleep`, `Play`, `Default Room`), Kaiju Store/Switcher, and Palette and Boot Message customization. (Furniture, Consumable Bags, and Death are excluded).
    - **Milestone 1.2 (Late Phase 1)**: Introduces **Exhaustion** when vital stats reach 0.
-   - **Phase 2 & 3**: Adds Supabase backend, dynamic plugin sync, progressive stats (`INTEL`, `COMFORT`, `HYDRATION`, `HP`) paired with their corresponding furniture (e.g., desk & chair required for Demolition Study), autonomous City Destruction work, and Clinic Recovery. Permanent Kaiju death (`ERR_SYS`) is pushed as late as possible (Phase 5+).
+   - **Phase 2** starts a separate cloud save with 240 credits. It adds authentication, manifest sync, rename, core furniture and the Crush Tanks event. Adopt a Kaiju before buying furniture or cosmetics.
+   - **Phase 3** adds iOS, five life stages, INTEL, COMFORT, HYDRATION, HP, matched furniture, autonomous work and study, and clinic recovery.
+   - **Phase 4** adds shared care, pairing, group alerts and native credit packs.
+   - **Phase 5+** targets minigames. Permanent death remains optional and deferred.
 7. **In-App Purchases & Argentine Repatriation**:
-   - Native integration via Flutter `in_app_purchase` package with direct SWIFT international wires to an Argentine USD bank account, complying with Argentine Central Bank and ARCA/AFIP regulations.
+   - The app uses `in_app_purchase` for credit packs. Check [developer settlement](Payments/03-argentina-payout-guide.md) separately with the storefront and receiving bank.
 8. **Unified Ownership Model (Group-of-1)**:
    - Every user starts in a personal `SOLO` group. Kaijus belong to groups (`SOLO`, `COUPLE`, `FRIENDS`), not individual users, and the active Kaiju in the room is synced **per-group**.
    - This architecture enables seamless transition from solo play to multiplayer shared kaiju care.

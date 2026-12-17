@@ -4,6 +4,8 @@ This document specifies the data-driven architecture and generic execution of **
 
 ---
 
+In Phase 2, `crush_tank` has no age bounds. In Phase 3 and later apply the Young–Adult bounds shown below. The 25-credit reward goes only to the player who executed the action. The server revalidates every connected action and commits its effects once.
+
 ## 1. Architectural Concept
 
 User-triggered actions represent interactions initiated directly by the player tapping a terminal button in the UI.
@@ -33,7 +35,6 @@ Instead of hardcoding static buttons in the containment room, the screen dynamic
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../plugins/plugin_registry.dart';
-import '../../../models/age_phase.dart';
 import '../../../core/widgets/retro_button.dart';
 import '../../../state/kaiju_state_notifier.dart';
 
@@ -42,8 +43,10 @@ class DynamicActionButtonBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final kaiju = ref.watch(gameStateProvider).activeKaiju;
+    if (kaiju == null) return const SizedBox.shrink();
     final enabledActions = PluginRegistry().getEnabledUserActions(
-      kaijuPhase: AgePhase.child, // Resolved dynamically in Phase 3+
+      kaijuPhase: kaiju.agePhase,
     );
 
     return SingleChildScrollView(
@@ -148,6 +151,7 @@ class GenericUserActionExecutor {
     "plugin_id": "core_base",
     "display_name": "Eat",
     "action_type": "USER_TRIGGERED",
+    "is_enabled": true,
     "target_scenario_id": "default_room",
     "parameters": {
       "hunger_delta": 25,
@@ -163,6 +167,7 @@ class GenericUserActionExecutor {
     "plugin_id": "military_defense_event",
     "display_name": "Crush Tanks",
     "action_type": "USER_TRIGGERED",
+    "is_enabled": true,
     "target_scenario_id": "metropolis_ruins",
     "min_age_phase": "young",
     "max_age_phase": "adult",

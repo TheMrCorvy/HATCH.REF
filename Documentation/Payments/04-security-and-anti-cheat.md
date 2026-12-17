@@ -12,7 +12,7 @@ Flutter compiles to native ARM machine code (AOT), which is already significantl
 ```bash
 flutter build appbundle --release \
   --obfuscate \
-  --split-debug-info=./build/debug-info
+  --split-debug-info=./build/app/outputs/symbols
 ```
 - `--obfuscate`: Strips class names, method names, and identifiers from compiled symbols.
 - `--split-debug-info`: Extracts symbol maps out of the binary, storing them privately for crash analysis.
@@ -45,6 +45,8 @@ class SecureVault {
 
 ## 3. Anti-Clock-Tampering (Monotonic Time Tracking in Dart)
 
+This optional in-process diagnostic cannot establish elapsed time across restarts. Connected progression uses server time from Phase 2.
+
 ```dart
 class TimeIntegrityCheck {
   static int _lastKnownEpoch = DateTime.now().millisecondsSinceEpoch;
@@ -62,6 +64,7 @@ class TimeIntegrityCheck {
       return true;
     }
 
+    _stopwatch.reset();
     _lastKnownEpoch = currentEpoch;
     return false;
   }

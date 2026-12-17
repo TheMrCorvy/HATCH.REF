@@ -17,7 +17,7 @@ wss://realtime.tamagotchi.internal/socket
 │   └── Server Push  : Autonomous work rewards & clinic updates
 │
 └── Channel: playroom:{groupId} (Multiplayer Group Presence & Care Channel)
-    ├── Client Broadcast: Kaiju emote, 1-bit dithered animation triggers, live action broadcasts
+    ├── Server Broadcast: committed actions, selections and membership changes
     └── Presence State  : Live peer list (COUPLE / FRIENDS), online status
 ```
 
@@ -33,15 +33,6 @@ Emitted when a game manager toggles a plugin bundle, action plugin, scenario plu
   "event": "PLUGIN_MANIFEST_UPDATED",
   "topic": "public:plugins",
   "payload": {
-    "pluginId": "city_destruction",
-    "bundleId": "core_habitat_bundle",
-    "isEnabled": true,
-    "validUntil": "2026-10-05T23:59:59.000Z",
-    "targetScenarioId": "metropolis_ruins",
-    "parameters": {
-      "credit_reward": 50,
-      "min_energy": 25
-    },
     "timestamp": "2026-09-27T12:00:00.000Z"
   }
 }
@@ -68,3 +59,15 @@ Emitted when a Kaiju's environment scenario changes (e.g. deployed to metropolis
   }
 }
 ```
+
+### Group events (Phase 4)
+
+Only current members subscribe to `playroom:{groupId}`. The server publishes after commit. A reconnect fetches the current group snapshot. Clients discard stale optimistic updates.
+
+| Event | Payload fields |
+|---|---|
+| `action_executed` | `kaijuId`, `actionId`, `actorId`, updated Kaiju |
+| `kaiju_renamed` | `kaijuId`, `nickname` |
+| `member_bonded` | `groupId`, `userId` |
+
+Keep credit balances and purchase confirmations on private user channels. `PLUGIN_MANIFEST_UPDATED` invalidates the cached manifest and triggers a full fetch.
