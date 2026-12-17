@@ -1,15 +1,15 @@
 analyzer:
-  exclude:
-    - build/**
-    - android/**
+    exclude:
+        - build/**
+        - android/**
 
 formatter:
-  page_width: 80
+    page_width: 80
 
 include: package:flutter_lints/flutter.yaml
 
 linter:
-  rules:
-    prefer_const_constructors: true
-    prefer_const_literals_to_create_immutables: true
-    prefer_final_fields: true
+    rules:
+        prefer_const_constructors: true
+        prefer_const_literals_to_create_immutables: true
+        prefer_final_fields: true

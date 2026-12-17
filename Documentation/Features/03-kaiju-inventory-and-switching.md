@@ -45,12 +45,12 @@ In the local SOLO PoC, switching logic ensures the new kaiju is correctly loaded
 FUNCTION switchActiveKaiju(gameState, targetKaijuId):
   // Find the requested kaiju in the player's inventory
   targetKaiju = FIND kaiju IN gameState.ownedKaijus WHERE kaiju.id == targetKaijuId
-  
+
   IF targetKaiju IS NULL THEN
     THROW ERROR("Kaiju not found in memory")
-    
+
   // Update the active reference in the global state
   gameState.setActiveKaiju(targetKaiju.id)
-  
+
   LOG("> Switched active companion to " + targetKaiju.nickname)
 ```

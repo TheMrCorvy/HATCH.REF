@@ -2,12 +2,12 @@
 
 ## 1. What each player sees
 
-| Data | Owner and storage | On departure or dissolution |
-|---|---|---|
-| Palette and boot message | Personal settings, keyed by user and group in connected play | Preserve existing SOLO preferences. Retire only the departing user’s settings for the closed membership. |
-| Nickname | Shared `kaijus.nickname` | Each clone retains its name. |
-| Placed furniture | Purchaser owns the instance. The group sees the layout and shares its benefits. | Return the instance to its purchaser’s SOLO inventory with a null slot. |
-| Clothing, accessories and skins | The purchaser owns the entitlement. The equipped appearance is visible to all group members. | Return the entitlement to the owner without duplicating it across clones. |
+| Data                            | Owner and storage                                                                            | On departure or dissolution                                                                              |
+| ------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Palette and boot message        | Personal settings, keyed by user and group in connected play                                 | Preserve existing SOLO preferences. Retire only the departing user’s settings for the closed membership. |
+| Nickname                        | Shared `kaijus.nickname`                                                                     | Each clone retains its name.                                                                             |
+| Placed furniture                | Purchaser owns the instance. The group sees the layout and shares its benefits.              | Return the instance to its purchaser’s SOLO inventory with a null slot.                                  |
+| Clothing, accessories and skins | The purchaser owns the entitlement. The equipped appearance is visible to all group members. | Return the entitlement to the owner without duplicating it across clones.                                |
 
 Apply [Ownership/02](../Ownership/02-group-dissolution-and-cloning.md) before deleting group rows. Preserve unrelated groups. Personal display settings never change another member’s terminal. The group greeting can accompany the player’s own boot message.
 

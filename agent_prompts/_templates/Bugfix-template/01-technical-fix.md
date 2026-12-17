@@ -7,9 +7,11 @@
 ## Step 1: Apply Code Fix
 
 ### Target Files
+
 - `lib/<path>/<file>.dart`
 
 ### Technical Instructions & Diffs
+
 Apply the following changes:
 
 ```diff
@@ -18,7 +20,9 @@ Apply the following changes:
 ```
 
 ### Step 1 Verification
+
 Run:
+
 ```bash
 flutter analyze
 ```
@@ -30,6 +34,7 @@ flutter analyze
 ## Step 2: Add / Update Regression Tests & Sync `Documentation/`
 
 ### 1. Regression Test
+
 Add or update the corresponding test in `test/<unit|widget|integration>/<file>_test.dart`:
 
 ```dart
@@ -37,7 +42,9 @@ Add or update the corresponding test in `test/<unit|widget|integration>/<file>_t
 ```
 
 ### 2. Mandatory `Documentation/` Sync Check (Single Source of Truth)
+
 Check [`../../Documentation/`](../../Documentation/README.md):
+
 - Does this fix alter any schema, state model, API signature, balance constant, or architectural flow documented in `Documentation/`?
 - Was this bug caused by an ambiguity or error in `Documentation/`?
 - **If YES**: Update the corresponding `Documentation/<Domain>/<file>.md` file right now before finishing your task.

@@ -23,24 +23,27 @@ flowchart TD
 The default palette uses background, foreground, surface, accent, disabled and emergency tokens. Alternate palettes supply their own values. Only the dithered viewport uses a two-color output.
 
 ### Unified Terminal Palette
-| Semantic Token | Hex | Purpose |
-| :--- | :--- | :--- |
-| `background` | `#C5BEAA` | Warm khaki/cream LCD surface with subtle grid texture (matches `Desing References/Godzila.webp`) |
-| `foreground` / `ink` | `#141512` | Deep charcoal/black for text, borders, Kaiju titan sprites, atomic breath blast |
-| `accent` | `#B85E2B` | Warm copper/amber for stat values, active selections, highlights |
-| `surface` | `#D0C9B6` | Alternate panel fill |
-| `disabled` | `#7A7669` | Muted controls |
-| `emergency` | `#B72828` | Crimson red — ONLY for critical failure, reactor meltdown, and reboot states |
+
+| Semantic Token       | Hex       | Purpose                                                                                          |
+| :------------------- | :-------- | :----------------------------------------------------------------------------------------------- |
+| `background`         | `#C5BEAA` | Warm khaki/cream LCD surface with subtle grid texture (matches `Desing References/Godzila.webp`) |
+| `foreground` / `ink` | `#141512` | Deep charcoal/black for text, borders, Kaiju titan sprites, atomic breath blast                  |
+| `accent`             | `#B85E2B` | Warm copper/amber for stat values, active selections, highlights                                 |
+| `surface`            | `#D0C9B6` | Alternate panel fill                                                                             |
+| `disabled`           | `#7A7669` | Muted controls                                                                                   |
+| `emergency`          | `#B72828` | Crimson red — ONLY for critical failure, reactor meltdown, and reboot states                     |
 
 ---
 
 ## 3. Typography & UI Language
 
 ### Typography
+
 - **Font**: VT323 (Monospace)
-- **Usage**: Used universally across all UI text, labels, buttons, and system outputs. 
+- **Usage**: Used universally across all UI text, labels, buttons, and system outputs.
 
 ### Terminal UI Language
+
 - **Buttons**: Bracket-style syntax with monospace formatting, e.g., `[ EAT ]`, `[ ACQUIRE ]`, `[ CONFIG ]`.
 - **System Diagnostics**: Labels and headers use rigid diagnostic naming conventions like `SYS_DIAG`, `SUB_SYS: TITAN-01`, `SWAP_MGR // V.02`, `PID: 8832`, `SECURED_SESSION`.
 - **Visual Benchmark**: The rendering aesthetic directly mirrors `Desing References/Godzila.webp`, displaying a massive Kaiju looming over city skylines with atomic breath rendered using ordered Bayer matrix dithering.

@@ -8,12 +8,15 @@
 ## Step 1: Bayer Dither Fragment Shader (Impeller-Safe)
 
 ### Objective
+
 Write the production GLSL fragment shader `apps/mobile/assets/shaders/bayer_dither.frag` matching `Documentation/Design/06-1bit-dithering-rendering-pipeline.md`:
+
 1. Uses screen-space coordinates mapped to a 256×256 virtual grid for the 4×4 Bayer matrix modulo (`bayer4x4`), ensuring moving sprites swim through a fixed LCD dither grid.
 2. Uses conditional index resolution in `bayer4x4(ivec2 p)` so Impeller's AOT compiler on Android (Vulkan/OpenGL ES) and Skia both compile without dynamic array-indexing errors.
 3. Exposes runtime uniforms `uResolution`, `uColorLight`, `uColorDark`, `uLuminanceBias`, and `uTexture` (`sampler2D`).
 
 ### Target File: `apps/mobile/assets/shaders/bayer_dither.frag`
+
 Overwrite `apps/mobile/assets/shaders/bayer_dither.frag` with:
 
 ```glsl
@@ -83,7 +86,9 @@ void main() {
 ```
 
 ### Step 1 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze
 ```
@@ -95,12 +100,15 @@ flutter analyze
 ## Step 2: Kaiju Sprite Engine & Procedural Pixel-Art Fallback
 
 ### Objective
+
 Implement `KaijuDefinition` (`lib/core/sprite_engine/kaiju_definition.dart`) and the procedural pixel-art Flame Canvas renderer (`lib/core/sprite_engine/procedural_pixel_renderer.dart`) per `Documentation/Design/03-kaiju-dithered-sprite-engine.md`:
+
 1. Defines the two PoC store catalog Kaijus: `godzilla` (120 CR) and `cyber_godzilla` (120 CR).
 2. Attempts to load PNG sprite sheets (`assets/sprites/kaijus/<type>_spritesheet.png`) first.
 3. If PNG sprite sheets or scenario layer PNGs are not present on disk, `ProceduralPixelRenderer` renders multi-frame grayscale pixel-art directly onto the 256×256 Flame `Canvas` (including the containment room furniture props, city skyline window, Godzilla's dorsal plates, tail sway, eating a ball of humans, sleeping with smoke puffs, and atomic breath / cyber-laser cone with continuous luminance gradients that the Bayer shader turns into crisp 1-bit dithered patterns matching `Desing References/Godzila.webp` and `Desing References/Mecha+Godzila.png`).
 
 ### Target File: `apps/mobile/lib/core/sprite_engine/kaiju_definition.dart`
+
 Create `apps/mobile/lib/core/sprite_engine/kaiju_definition.dart`:
 
 ```dart
@@ -227,6 +235,7 @@ KaijuDefinition getKaijuDefinition(String kaijuType) {
 ```
 
 ### Target File: `apps/mobile/lib/core/sprite_engine/procedural_pixel_renderer.dart`
+
 Create `apps/mobile/lib/core/sprite_engine/procedural_pixel_renderer.dart`:
 
 ```dart
@@ -441,7 +450,9 @@ class ProceduralKaijuComponent extends PositionComponent {
 ```
 
 ### Step 2 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/core/sprite_engine
 ```
@@ -453,11 +464,14 @@ flutter analyze lib/core/sprite_engine
 ## Step 3: Off-Screen Render-to-Texture `KaijuGame` & `DitheredViewport`
 
 ### Objective
+
 Implement `KaijuGame` (`lib/core/dither_engine/kaiju_game.dart`) and `DitheredViewport` (`lib/core/dither_engine/dithered_viewport.dart`):
+
 1. `KaijuGame` runs at a fixed `256×256` virtual camera resolution, attempts to load the PNG spritesheet (`images.load`), and automatically falls back to `ProceduralKaijuComponent` + `ProceduralScenarioLayerComponent` if the PNG asset is not found on disk.
 2. `DitheredViewport` loads `assets/shaders/bayer_dither.frag` via `FragmentProgram.fromAsset` and uses a custom `RenderProxyBox` (`DitherShaderRenderObject`) to capture the child `RepaintBoundary` layer (`offsetLayer.toImageSync`), bind `shader.setImageSampler(0, image)`, bind `uResolution`, `uColorLight`, `uColorDark`, and `uLuminanceBias`, and draw with `FilterQuality.none`.
 
 ### Target File: `apps/mobile/lib/core/dither_engine/kaiju_game.dart`
+
 Create `apps/mobile/lib/core/dither_engine/kaiju_game.dart`:
 
 ```dart
@@ -581,6 +595,7 @@ class KaijuGame extends FlameGame {
 ```
 
 ### Target File: `apps/mobile/lib/core/dither_engine/dithered_viewport.dart`
+
 Create `apps/mobile/lib/core/dither_engine/dithered_viewport.dart`:
 
 ```dart
@@ -824,7 +839,9 @@ class DitherShaderRenderObject extends RenderProxyBox {
 ```
 
 ### Step 3 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/core
 ```

@@ -9,14 +9,14 @@ This document details the graphics rendering pipeline for the **Unix Tamagotchi*
 To achieve the "Tactical 1-Bit Cyber-Specimen OS" aesthetic without sacrificing UI legibility, the app uses a strict two-layer compositing architecture:
 
 1. **Layer 1: The Kaiju Scene (SubViewport)**
-   - Managed by Flame.
-   - Sprites (Kaijus, city ruins, habitat props) and backgrounds are rendered into an off-screen buffer at a very low virtual resolution (e.g., 256×256).
-   - A custom Fragment Shader (GLSL/FLSL) is applied to this buffer to perform Ordered Bayer Dithering. The visual standard is defined by `Desing References/Godzila.webp`, where Godzilla's saurian silhouette, dorsal plates, and atomic breath beam render crisply through the 1-bit dither matrix.
-   - The result is then upscaled to the device screen size using **Nearest-Neighbor** filtering to ensure crisp, chunky pixels.
+    - Managed by Flame.
+    - Sprites (Kaijus, city ruins, habitat props) and backgrounds are rendered into an off-screen buffer at a very low virtual resolution (e.g., 256×256).
+    - A custom Fragment Shader (GLSL/FLSL) is applied to this buffer to perform Ordered Bayer Dithering. The visual standard is defined by `Desing References/Godzila.webp`, where Godzilla's saurian silhouette, dorsal plates, and atomic breath beam render crisply through the 1-bit dither matrix.
+    - The result is then upscaled to the device screen size using **Nearest-Neighbor** filtering to ensure crisp, chunky pixels.
 2. **Layer 2: The Flutter UI Overlay**
-   - Managed by Flutter's standard widget tree.
-   - Renders exactly at native device resolution.
-   - Handles crisp monospace typography, terminal borders, and user interactions.
+    - Managed by Flutter's standard widget tree.
+    - Renders exactly at native device resolution.
+    - Handles crisp monospace typography, terminal borders, and user interactions.
 
 ```mermaid
 flowchart TD
@@ -26,7 +26,7 @@ flowchart TD
         Buffer["Off-screen capture (256x256 virtual grid)"]
         Shader["Fragment Shader (Bayer Dither + Color Mapping)"]
         Upscale["Nearest-Neighbor Upscale"]
-        
+
         Sprites --> Buffer
         BG --> Buffer
         Buffer --> Shader
@@ -51,6 +51,7 @@ flowchart TD
 Why Ordered Dithering? We chose **Ordered Bayer Matrix Dithering** over error-diffusion algorithms like Floyd-Steinberg because ordered dithering is purely a screen-space operation. It can be executed entirely in parallel within a fragment shader, making it extremely highly performant on mobile GPUs.
 
 ### The Formula
+
 For a given Bayer matrix $M$ of size $N \times N$, the normalized threshold for a pixel at screen coordinate $(x, y)$ is:
 
 $$ threshold = \frac{M_N(x \bmod N, y \bmod N)}{N^2} $$
@@ -60,6 +61,7 @@ The pixel color is then determined by comparing its bias-adjusted, clamped lumin
 $$ Color = \begin{cases} Color_{light} & \text{if } Luminance > threshold \\ Color_{dark} & \text{otherwise} \end{cases} $$
 
 ### Screen-Space vs Sprite-Space UVs
+
 Crucially, the modulo operation $(x \bmod N, y \bmod N)$ is calculated using **screen-space coordinates**, not sprite-space UVs. This ensures that as sprites move or animate across the screen, they "swim" through a fixed screen-space checkerboard pattern, maintaining the structural illusion of a physical LCD matrix.
 
 ---

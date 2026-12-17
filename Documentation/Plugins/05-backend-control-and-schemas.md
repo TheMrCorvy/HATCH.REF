@@ -7,6 +7,7 @@ This document defines the backend database schemas, remote configuration payload
 ## 1. Backend Orchestration Model
 
 The backend acts as the mission control for the generic Flutter plugin engine. Product managers and game operators can:
+
 1. **Create or toggle entire Event/Feature Plugin Bundles** (`plugins` table) or individual items (`scenario_plugins`, `action_plugins`, `customization_plugins`) in PostgreSQL / Supabase.
 2. **Schedule limited-time events** by setting `valid_from` and `valid_until` timestamps.
 3. **Rebind Scenarios & Furniture Prerequisites**: Point an action to any scenario (e.g. binding `crush_tank` to `hospital_bed`) or require specific room furniture (e.g. requiring `itm_desk` for `destruction_study`).
@@ -59,12 +60,12 @@ INSERT INTO public.action_plugins (id, plugin_id, display_name, action_type, is_
 
 `GET /v1/plugins/manifest` returns the [OpenAPI PluginManifest](../Contracts/01-openapi-spec.yaml). Use the [bundled JSON](../../apps/mobile/assets/manifests/poc_default_manifest.json) as a complete example of its shape. The gateway maps database values into the same snake_case records the client parses.
 
-| Collection | Publication checks |
-|---|---|
-| `plugins` | Enabled parent within its server-time window. |
-| `scenarios` | Enabled child of an active parent. Lift `layers` and `kaiju_anchor_point` out of stored parameters into the top-level scenario record. Preserve `supports_furniture` inside parameters. Use the 4×4 Bayer renderer. |
-| `actions` | Enabled, scheduled and supported, with an active parent and available target scenario. Emit `blocking_conditions` as flag names and `required_furniture` as catalog IDs. Age bounds are inclusive and ordered by lifecycle index. |
-| `customizations` | Enabled with active parent and an available `required_stat`, if any. Publish only active modifier keys, along with `price_credits` and `render_data`. |
+| Collection       | Publication checks                                                                                                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins`        | Enabled parent within its server-time window.                                                                                                                                                                                     |
+| `scenarios`      | Enabled child of an active parent. Lift `layers` and `kaiju_anchor_point` out of stored parameters into the top-level scenario record. Preserve `supports_furniture` inside parameters. Use the 4×4 Bayer renderer.               |
+| `actions`        | Enabled, scheduled and supported, with an active parent and available target scenario. Emit `blocking_conditions` as flag names and `required_furniture` as catalog IDs. Age bounds are inclusive and ordered by lifecycle index. |
+| `customizations` | Enabled with active parent and an available `required_stat`, if any. Publish only active modifier keys, along with `price_credits` and `render_data`.                                                                             |
 
 Validate JSON types and references before publishing. Keep `default_room` available. Apply the [direct-action parameters](02-user-triggered-actions.md) or [autonomous rates](03-non-user-triggered-actions.md) for the selected action type. The Phase 5+ minigame extension also requires its matching template and configuration. A scenario change alone never changes the action type or bypasses a health check.
 

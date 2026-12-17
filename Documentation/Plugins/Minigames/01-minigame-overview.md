@@ -16,7 +16,7 @@ Minigames are parameterized Flame game templates living in `lib/plugins/minigame
 
 ## 2. Relationship to the Existing Plugin System
 
-Minigames compose with the existing plugin engine via a **foreign key from `minigame_plugins` to `action_plugins`**. This means every minigame is *also* an action plugin and inherits:
+Minigames compose with the existing plugin engine via a **foreign key from `minigame_plugins` to `action_plugins`**. This means every minigame is _also_ an action plugin and inherits:
 
 - `is_enabled` toggle
 - `valid_from` / `valid_until` time window (event scheduling)
@@ -68,11 +68,11 @@ erDiagram
 
 ## 3. Three Minigame Categories
 
-| Category | Description | PvP Model |
-| :--- | :--- | :--- |
-| **SOLO** | Single player against no opponent. Pure skill/reaction challenge. | None |
-| **SOLO_VS_PC** | Single player against a configurable PC opponent. Difficulty set via backend JSON parameters. | Simulated |
-| **PVP** | Player competes alongside a **ghost** — a replay recording from another player's past session, selected at random from the ghost pool. The opponent is never live. If no compatible opponent exists, offer unranked practice. | Async Ghost |
+| Category       | Description                                                                                                                                                                                                                   | PvP Model   |
+| :------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------- |
+| **SOLO**       | Single player against no opponent. Pure skill/reaction challenge.                                                                                                                                                             | None        |
+| **SOLO_VS_PC** | Single player against a configurable PC opponent. Difficulty set via backend JSON parameters.                                                                                                                                 | Simulated   |
+| **PVP**        | Player competes alongside a **ghost** — a replay recording from another player's past session, selected at random from the ghost pool. The opponent is never live. If no compatible opponent exists, offer unranked practice. | Async Ghost |
 
 > **PVP Ghost Design Rationale**: Real-time PVP requires both users online simultaneously and introduces complex concurrency. The ghost model allows PVP-flavored competition without those constraints. The player sees the ghost kaiju performing actions in real-time alongside their own kaiju. The ghost session was captured from an actual past run by another user.
 
@@ -82,16 +82,16 @@ erDiagram
 
 The first templates are `stomp_skyscraper` (SOLO), `atomic_sweep` (SOLO_VS_PC) and, once a ghost pool exists, `skyline_demolition_race` (PVP). The other entries below are ideas outside the initial lineup.
 
-| Minigame ID | Display Name | Category | Concept |
-| :--- | :--- | :--- | :--- |
-| `stomp_skyscraper` | Stomp Skyscraper | SOLO | Time stomps to meet the score threshold. |
-| `atomic_sweep` | Atomic Sweep | SOLO_VS_PC | Compete against a scripted opponent. |
-| `tank_toss` | Tank Toss | SOLO | Tap rhythm to fling military tanks at defense bunkers. |
-| `orbital_reentry` | Atmospheric Drop | SOLO | Guide Kaiju descent through missile interceptor clouds. |
-| `deep_sea_trench` | Trench Hunter | SOLO_VS_PC | Race against military AI submersibles while dodging depth charges. |
-| `missile_barrage_dodge` | Missile Barrage | SOLO_VS_PC | Evade incoming military surface-to-air missile waves. |
-| `skyline_demolition_race` | Demolition Race | PVP | Compete against a ghost Titan to level skyscrapers within time limit. |
-| `reactor_core_harvest` | Reactor Harvest | PVP | Race against a ghost Titan to crack open nuclear reactor silos. |
+| Minigame ID               | Display Name     | Category   | Concept                                                               |
+| :------------------------ | :--------------- | :--------- | :-------------------------------------------------------------------- |
+| `stomp_skyscraper`        | Stomp Skyscraper | SOLO       | Time stomps to meet the score threshold.                              |
+| `atomic_sweep`            | Atomic Sweep     | SOLO_VS_PC | Compete against a scripted opponent.                                  |
+| `tank_toss`               | Tank Toss        | SOLO       | Tap rhythm to fling military tanks at defense bunkers.                |
+| `orbital_reentry`         | Atmospheric Drop | SOLO       | Guide Kaiju descent through missile interceptor clouds.               |
+| `deep_sea_trench`         | Trench Hunter    | SOLO_VS_PC | Race against military AI submersibles while dodging depth charges.    |
+| `missile_barrage_dodge`   | Missile Barrage  | SOLO_VS_PC | Evade incoming military surface-to-air missile waves.                 |
+| `skyline_demolition_race` | Demolition Race  | PVP        | Compete against a ghost Titan to level skyscrapers within time limit. |
+| `reactor_core_harvest`    | Reactor Harvest  | PVP        | Race against a ghost Titan to crack open nuclear reactor silos.       |
 
 ---
 
@@ -121,10 +121,10 @@ lib/plugins/
 
 Minigames are deliberately **low-priority** and excluded through Phase 4. The table below records where they fit relative to the existing roadmap:
 
-| Phase | Minigame Relevance |
-| :--- | :--- |
-| Phase 1 — PoC | **Not included.** The action enum reserves MINIGAME. No template ships. |
-| Phase 2 — Cloud & Dynamic Plugins | **Not included.** However, the `action_plugins` schema extended in this phase must leave room for `minigame_plugins` FK. |
-| Phase 3 — iOS & Autonomous Actions | **Not included.** |
-| Phase 4 — Couple Mode & IAP | **Not included.** PVP ghost system could conceptually leverage Couple Mode infrastructure but is not tied to it. |
-| **Phase 5+ — Post-Launch** | **Target phase.** SOLO and SOLO_VS_PC minigames ship first. PVP matches follow once a ghost pool exists. If no opponent is available, offer an unranked practice run to seed the pool. Leaderboards deferred further. |
+| Phase                              | Minigame Relevance                                                                                                                                                                                                    |
+| :--------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 1 — PoC                      | **Not included.** The action enum reserves MINIGAME. No template ships.                                                                                                                                               |
+| Phase 2 — Cloud & Dynamic Plugins  | **Not included.** However, the `action_plugins` schema extended in this phase must leave room for `minigame_plugins` FK.                                                                                              |
+| Phase 3 — iOS & Autonomous Actions | **Not included.**                                                                                                                                                                                                     |
+| Phase 4 — Couple Mode & IAP        | **Not included.** PVP ghost system could conceptually leverage Couple Mode infrastructure but is not tied to it.                                                                                                      |
+| **Phase 5+ — Post-Launch**         | **Target phase.** SOLO and SOLO_VS_PC minigames ship first. PVP matches follow once a ghost pool exists. If no opponent is available, offer an unranked practice run to seed the pool. Leaderboards deferred further. |

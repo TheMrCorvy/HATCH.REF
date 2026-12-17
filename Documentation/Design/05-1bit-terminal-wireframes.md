@@ -1,6 +1,6 @@
 # Design: 05 1-Bit Terminal Wireframes
 
-This document provides visual wireframe approximations of the core screens in the **Unix Tamagotchi** app, adhering strictly to the industrial terminal UI and 1-bit dithered pixel art aesthetic. 
+This document provides visual wireframe approximations of the core screens in the **Unix Tamagotchi** app, adhering strictly to the industrial terminal UI and 1-bit dithered pixel art aesthetic.
 
 ---
 
@@ -20,13 +20,13 @@ VITALS.ENERGY  [██████░░░░] 60%
 VITALS.JOY     [██████████] 100%
 
       ┌                              ┐
-      
+
          ( Flame GameWidget )
          ( 1-Bit Dithered   )
          ( Godzilla Sprite  )
          ( Dithered Breath  )
          ( Ref: Godzila.webp)
-         
+
       └                              ┘
 
 [ > EAT ]    [ > SLEEP ]    [ > PLAY ]
@@ -179,6 +179,7 @@ MEMORY: 55KB/64KB  SECURED_SESSION  PID: 8832
 
 > [!NOTE]
 > **Progressive Failure Roadmap**:
+>
 > - **Milestone 1.1 (Initial PoC)**: No failure states; stats clamp at `0`.
 > - **Milestone 1.2 (Late Phase 1)**: **Kaiju Exhaustion** when vital stats reach `0` (Kaiju enters a non-destructive exhausted state until cared for).
 > - **Phase 3**: **Clinic Recovery (`hospital_recovery`)** for severe exhaustion/injury.

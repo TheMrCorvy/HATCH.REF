@@ -6,15 +6,15 @@ This document specifies the manual kaiju rename feature: its UX behavior, valida
 
 ## 1. Feature Summary
 
-| Attribute | Value |
-| :--- | :--- |
-| **PoC availability** | 🔴 Not available — `[ RENAME ]` button is not rendered |
-| **Phase introduced** | Phase 2 (Supabase backend) |
-| **Who can rename** | Any member of the Kaiju's owning group (`SOLO`, `COUPLE`, `FRIENDS`) |
-| **Rename frequency** | Unlimited (no cooldown in base design) |
-| **Auto-generated name** | Assigned at adoption; persists until player renames |
-| **Group sync** | 🟢 Synced globally — all group members see the updated name in real-time |
-| **Name persistence** | `KAIJUS.nickname` column in PostgreSQL |
+| Attribute               | Value                                                                    |
+| :---------------------- | :----------------------------------------------------------------------- |
+| **PoC availability**    | 🔴 Not available — `[ RENAME ]` button is not rendered                   |
+| **Phase introduced**    | Phase 2 (Supabase backend)                                               |
+| **Who can rename**      | Any member of the Kaiju's owning group (`SOLO`, `COUPLE`, `FRIENDS`)     |
+| **Rename frequency**    | Unlimited (no cooldown in base design)                                   |
+| **Auto-generated name** | Assigned at adoption; persists until player renames                      |
+| **Group sync**          | 🟢 Synced globally — all group members see the updated name in real-time |
+| **Name persistence**    | `KAIJUS.nickname` column in PostgreSQL                                   |
 
 For the auto-generation logic that produces the initial default name, see [NameGeneration/01-name-generation-overview.md](../NameGeneration/01-name-generation-overview.md).
 
@@ -27,6 +27,7 @@ In the PoC, the kaiju's designation is **read-only**. The name is auto-generated
 The `[ RENAME ]` button is **not rendered** in the Customization screen during the PoC. There is no greyed-out placeholder — the read-only designation remains visible to avoid user confusion.
 
 Terminal log message at adoption (PoC):
+
 ```text
 > SPECIMEN_DESIGNATION: CRAZY_DIAMOND_PULSE
 > DESIGNATION_STATUS: LOCKED [BACKEND_REQUIRED]
@@ -86,6 +87,7 @@ Pressing `[ RENAME ]` opens a modal dialog in the terminal aesthetic. The dialog
 ```
 
 **Input handling:**
+
 - Input is automatically converted to uppercase in real-time as the player types.
 - Spaces are silently converted to underscores.
 - Disallowed characters are silently rejected (not typed).
@@ -94,14 +96,14 @@ Pressing `[ RENAME ]` opens a modal dialog in the terminal aesthetic. The dialog
 
 Validation is enforced on **both the client** (immediate feedback) and **the server** (source of truth).
 
-| Rule | Constraint | Error Message |
-| :--- | :--- | :--- |
-| Minimum length | ≥ 3 characters | `> ERR: DESIGNATION TOO SHORT. MIN 3 CHARS.` |
-| Maximum length | ≤ 24 characters | `> ERR: DESIGNATION TOO LONG. MAX 24 CHARS.` |
-| Character set | `[A-Z0-9_]` only | `> ERR: INVALID CHARS DETECTED. USE A-Z, 0-9, _.` |
-| Not empty/whitespace-only | Must contain at least one non-underscore character | `> ERR: DESIGNATION CANNOT BE BLANK.` |
-| Leading/trailing underscores | Not allowed | `> ERR: UNDERSCORES CANNOT BE AT START OR END.` |
-| Consecutive underscores | Max 1 consecutive `_` | `> ERR: CONSECUTIVE UNDERSCORES NOT ALLOWED.` |
+| Rule                         | Constraint                                         | Error Message                                     |
+| :--------------------------- | :------------------------------------------------- | :------------------------------------------------ |
+| Minimum length               | ≥ 3 characters                                     | `> ERR: DESIGNATION TOO SHORT. MIN 3 CHARS.`      |
+| Maximum length               | ≤ 24 characters                                    | `> ERR: DESIGNATION TOO LONG. MAX 24 CHARS.`      |
+| Character set                | `[A-Z0-9_]` only                                   | `> ERR: INVALID CHARS DETECTED. USE A-Z, 0-9, _.` |
+| Not empty/whitespace-only    | Must contain at least one non-underscore character | `> ERR: DESIGNATION CANNOT BE BLANK.`             |
+| Leading/trailing underscores | Not allowed                                        | `> ERR: UNDERSCORES CANNOT BE AT START OR END.`   |
+| Consecutive underscores      | Max 1 consecutive `_`                              | `> ERR: CONSECUTIVE UNDERSCORES NOT ALLOWED.`     |
 
 ---
 
@@ -121,12 +123,12 @@ Content-Type: application/json
 
 **Responses:**
 
-| Status | Body | Condition |
-| :--- | :--- | :--- |
-| `200 OK` | `{ "nickname": "STEEL_BALL_RUNNER" }` | Rename successful |
-| `400 Bad Request` | `{ "error": "VALIDATION_FAILED", "detail": "..." }` | Validation rule violated |
-| `403 Forbidden` | `{ "error": "NOT_GROUP_MEMBER" }` | Authenticated user is not a member of the kaiju's owning group |
-| `404 Not Found` | `{ "error": "KAIJU_NOT_FOUND" }` | `kaiju_id` does not exist |
+| Status            | Body                                                | Condition                                                      |
+| :---------------- | :-------------------------------------------------- | :------------------------------------------------------------- |
+| `200 OK`          | `{ "nickname": "STEEL_BALL_RUNNER" }`               | Rename successful                                              |
+| `400 Bad Request` | `{ "error": "VALIDATION_FAILED", "detail": "..." }` | Validation rule violated                                       |
+| `403 Forbidden`   | `{ "error": "NOT_GROUP_MEMBER" }`                   | Authenticated user is not a member of the kaiju's owning group |
+| `404 Not Found`   | `{ "error": "KAIJU_NOT_FOUND" }`                    | `kaiju_id` does not exist                                      |
 
 **Authorization** — The server checks `public.get_user_group_ids(auth.uid())`, validates the requested nickname and updates only that field. The client receives no arbitrary UPDATE privilege on `kaijus`. See [Security/01](../Security/01-security-overview.md).
 
@@ -171,6 +173,7 @@ sequenceDiagram
 ```
 
 **Terminal log broadcast (all clients):**
+
 ```text
 > SYS: SPECIMEN_DESIGNATION UPDATED
 > OLD_ID: CRAZY_DIAMOND_PULSE → NEW_ID: STEEL_BALL_RUNNER

@@ -9,12 +9,13 @@
 Instead of ordinary domestic animals, the companions are towering **Kaijus from the Godzillaverse** rendered in hand-crafted **1-bit dithered pixel art sprites** (taking direct visual inspiration from `Desing References/Godzila.webp`, featuring Godzilla looming over city skylines and unleashing dithered atomic breath). In a delightful retro-surreal contrast, the giant Kaiju lives inside an authentic monospace terminal habitat equipped with an oversized bed, chair/couch, desktop workstation, and kitchen. Its daily routine includes devouring compressed balls of human people for sustenance, going to work to destroy cities, and sitting at its desktop workstation to master urban demolition techniques.
 
 ### Key Pillars
+
 1. **Authentic Hacker Aesthetic**: Monospace typography (`VT323`), ANSI block characters (`█ ▓ ▒ ░`), prompt syntax (`[ > ACTION ]`), and retro hardware audio beeps.
 2. **Progressive Stakes (No Early Permadeath)**:
-   - **Milestone 1.1 (Initial PoC)**: Stress-free companion where stats clamp at 0 and the Kaiju never dies.
-   - **Milestone 1.2 (Late Phase 1)**: Introduces **Exhaustion** when vital stats reach 0 (requiring rest/feeding to recover).
-   - **Phase 3**: Introduces **Clinic Recovery (`hospital_recovery`)** when a Kaiju suffers prolonged exhaustion or rampage injury.
-   - **Phase 5+ (Late Future)**: Permanent Kaiju death (`ERR_SYS`) is pushed as late as possible.
+    - **Milestone 1.1 (Initial PoC)**: Stress-free companion where stats clamp at 0 and the Kaiju never dies.
+    - **Milestone 1.2 (Late Phase 1)**: Introduces **Exhaustion** when vital stats reach 0 (requiring rest/feeding to recover).
+    - **Phase 3**: Introduces **Clinic Recovery (`hospital_recovery`)** when a Kaiju suffers prolonged exhaustion or rampage injury.
+    - **Phase 5+ (Late Future)**: Permanent Kaiju death (`ERR_SYS`) is pushed as late as possible.
 3. **Unified 1-Bit Dithered Aesthetic**: A cohesive visual language combining the tactile Game Boy DMG style with a Macintosh-inspired industrial diagnostic terminal layout, shaded dynamically with Bayer matrix dithering as exemplified in `Desing References/Godzila.webp`.
 4. **Collaborative Kaiju Care (Couples & Friends)**: Support for online multiplayer group mechanics where a romantic couple (`COUPLE`) or a squad of friends (`FRIENDS`) touch phones once to bond and from then on share responsibility for the exact same giant Kaiju online.
 
@@ -48,13 +49,13 @@ The Kaiju's emotional state is derived dynamically from its 3 core meters ($0$ t
 
 Evaluate moods in order of precedence using the first matching condition in `KaijuInstance.mood`. The order is Exhausted, Hungry, Bored, Ecstatic, then Content. The low-energy expression is cosmetic. The persistent [Milestone 1.2 lock](02-balance-curves-and-math.md) blocks Play beyond its normal 15 Energy prerequisite. Phase 3 also checks age and sickness.
 
-| Mood State | Trigger Condition | Visual Dithered Sprite Cue | Terminal Log Message |
-| :--- | :--- | :--- | :--- |
-| **Ecstatic** | `Happiness >= 85` & `Hunger >= 70` | Dorsal plates glowing, sparkling eyes with heart stipple effect | `[MOOD] <kaiju> emits a resonant sub-bass rumble of pure affection!` |
-| **Content / OK** | All remaining combinations | Calm rhythmic breathing, light smoke curling from nostrils | `[MOOD] Reactor stable. Kaiju is calm and observant.` |
-| **Hungry** | `Hunger < 30` | Snapping jaws, stomping feet with empty stomach bubble | `[WARNING] Caloric reserves depleted! Feed <kaiju> a ball of humans soon.` |
-| **Exhausted** | `Energy < 20` | Dim dorsal plates, heavy steam exhales, resting head on floor | `[WARNING] Atomic reactor depleted. Kaiju requires rest/dormancy.` |
-| **Bored** | `Happiness < 30` | Swishing spiked tail, chipping at concrete floor | `[WARNING] Destructive restlessness detected. Play with <kaiju>!` |
+| Mood State       | Trigger Condition                  | Visual Dithered Sprite Cue                                      | Terminal Log Message                                                       |
+| :--------------- | :--------------------------------- | :-------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| **Ecstatic**     | `Happiness >= 85` & `Hunger >= 70` | Dorsal plates glowing, sparkling eyes with heart stipple effect | `[MOOD] <kaiju> emits a resonant sub-bass rumble of pure affection!`       |
+| **Content / OK** | All remaining combinations         | Calm rhythmic breathing, light smoke curling from nostrils      | `[MOOD] Reactor stable. Kaiju is calm and observant.`                      |
+| **Hungry**       | `Hunger < 30`                      | Snapping jaws, stomping feet with empty stomach bubble          | `[WARNING] Caloric reserves depleted! Feed <kaiju> a ball of humans soon.` |
+| **Exhausted**    | `Energy < 20`                      | Dim dorsal plates, heavy steam exhales, resting head on floor   | `[WARNING] Atomic reactor depleted. Kaiju requires rest/dormancy.`         |
+| **Bored**        | `Happiness < 30`                   | Swishing spiked tail, chipping at concrete floor                | `[WARNING] Destructive restlessness detected. Play with <kaiju>!`          |
 
 ---
 

@@ -47,68 +47,68 @@ flowchart LR
 name: Flutter + Flame CI Pipeline
 
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
+    push:
+        branches: [main, develop]
+    pull_request:
+        branches: [main, develop]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Lint, Analyze & Test
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/mobile
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+    validate:
+        name: Lint, Analyze & Test
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: apps/mobile
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
 
-      - name: Setup Java (Required for Android Toolchain)
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
+            - name: Setup Java (Required for Android Toolchain)
+              uses: actions/setup-java@v4
+              with:
+                  distribution: "zulu"
+                  java-version: "17"
 
-      - name: Setup Flutter SDK
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.41.0'
-          channel: 'stable'
-          cache: true
+            - name: Setup Flutter SDK
+              uses: subosito/flutter-action@v2
+              with:
+                  flutter-version: "3.41.0"
+                  channel: "stable"
+                  cache: true
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'pnpm'
-          cache-dependency-path: pnpm-lock.yaml
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: "pnpm"
+                  cache-dependency-path: pnpm-lock.yaml
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 11.1.1
-          run_install: false
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v6
+              with:
+                  version: 11.1.1
+                  run_install: false
 
-      - name: Install Formatter Dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: ${{ github.workspace }}
+            - name: Install Formatter Dependencies
+              run: pnpm install --frozen-lockfile
+              working-directory: ${{ github.workspace }}
 
-      - name: Install Dependencies
-        run: flutter pub get
+            - name: Install Dependencies
+              run: flutter pub get
 
-      - name: Check Code Formatting
-        run: pnpm run format:check
-        working-directory: ${{ github.workspace }}
+            - name: Check Code Formatting
+              run: pnpm run format:check
+              working-directory: ${{ github.workspace }}
 
-      - name: Run Static Analysis (Lints)
-        run: flutter analyze
+            - name: Run Static Analysis (Lints)
+              run: flutter analyze
 
-      - name: Run Unit & Widget Tests
-        run: flutter test --coverage
+            - name: Run Unit & Widget Tests
+              run: flutter test --coverage
 ```
 
 ## 3. iOS Platform Note

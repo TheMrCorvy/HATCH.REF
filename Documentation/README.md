@@ -107,36 +107,36 @@ Documentation/
 ## Core Principles & Decisions
 
 1. **Framework: 100% Flutter + Flame (Dart 3.x)**:
-   - The game is developed directly in Flutter, utilizing the **Flame** 2D game engine for the kaiju viewport.
-   - Built to target **Android and iOS** exclusively.
-   - Core packages include:
-     - `flame` — 2D game engine for kaiju viewport, sprite animation, fragment shader pipeline.
-     - `flutter_riverpod` — Reactive state management.
-     - `hive_flutter` — Zero-latency local binary storage.
+    - The game is developed directly in Flutter, utilizing the **Flame** 2D game engine for the kaiju viewport.
+    - Built to target **Android and iOS** exclusively.
+    - Core packages include:
+        - `flame` — 2D game engine for kaiju viewport, sprite animation, fragment shader pipeline.
+        - `flutter_riverpod` — Reactive state management.
+        - `hive_flutter` — Zero-latency local binary storage.
 2. **Unified Visual Style: Tactical 1-Bit Cyber-Specimen OS**:
-   - A singular, cohesive aesthetic combining a low-resolution Flame viewport with 1-bit dithered bitmap sprites (using Bayer matrix shaders, with `Desing References/Godzila.webp` as the prime visual standard for Godzilla looming over skylines and breathing dithered atomic breath) and a native-resolution Flutter UI mimicking an industrial diagnostic terminal.
+    - A singular, cohesive aesthetic combining a low-resolution Flame viewport with 1-bit dithered bitmap sprites (using Bayer matrix shaders, with `Desing References/Godzila.webp` as the prime visual standard for Godzilla looming over skylines and breathing dithered atomic breath) and a native-resolution Flutter UI mimicking an industrial diagnostic terminal.
 3. **Multiplayer Shared Kaiju Care (Couples & Friends)**:
-   - **Primarily designed and marketed for couples (`COUPLE`)** who co-manage and nurture a shared giant Kaiju together, with full support for **friend squads (`FRIENDS`)** and **solo play (`SOLO`)**.
-   - **One-Time Physical Touch Pairing**: To share a Kaiju with a partner or invite a friend to a group, both phones touch once (via NFC/BLE proximity, with a single-use invite code fallback for devices without NFC). From that moment on, all group members see and care for the exact same active Kaiju remotely over the internet.
+    - **Primarily designed and marketed for couples (`COUPLE`)** who co-manage and nurture a shared giant Kaiju together, with full support for **friend squads (`FRIENDS`)** and **solo play (`SOLO`)**.
+    - **One-Time Physical Touch Pairing**: To share a Kaiju with a partner or invite a friend to a group, both phones touch once (via NFC/BLE proximity, with a single-use invite code fallback for devices without NFC). From that moment on, all group members see and care for the exact same active Kaiju remotely over the internet.
 4. **100% Data-Driven Plugin Architecture**:
-   - The registry interprets supported configurations. New mechanics or minigame templates need compatible client code.
-   - A **Plugin** is a backend-controlled package that can contain **scenarios, user-triggered actions, autonomous actions, and customizations (furniture, clothing/accessories, skins, palettes)**.
-   - This allows the product team to dynamically create new events, scenarios, actions, or customization items from the backend without modifying the client codebase.
+    - The registry interprets supported configurations. New mechanics or minigame templates need compatible client code.
+    - A **Plugin** is a backend-controlled package that can contain **scenarios, user-triggered actions, autonomous actions, and customizations (furniture, clothing/accessories, skins, palettes)**.
+    - This allows the product team to dynamically create new events, scenarios, actions, or customization items from the backend without modifying the client codebase.
 5. **Dynamic Kaiju Capacity**:
-   - No hardcoded 2-kaiju limit in the client!
-   - Adoption costs personal credits. There is no roster quota. The 12-slot limit applies only to placed furniture.
+    - No hardcoded 2-kaiju limit in the client!
+    - Adoption costs personal credits. There is no roster quota. The 12-slot limit applies only to placed furniture.
 6. **Phased Progression & PoC Scope**:
-   - **Milestone 1.1 (Initial PoC)**: Strictly client-side / offline-first with **Flutter Riverpod**, **Hive**, the **3 core stats** (`Hunger`, `Energy`, `Happiness`), a local JSON plugin manifest (`Eat`, `Sleep`, `Play`, `Default Room`), Kaiju Store/Switcher, and Palette and Boot Message customization. (Furniture, Consumable Bags, and Death are excluded).
-   - **Milestone 1.2 (Late Phase 1)**: Introduces **Exhaustion** when vital stats reach 0.
-   - **Phase 2** starts a separate cloud save with 240 credits. It adds authentication, manifest sync, rename, core furniture and the Crush Tanks event. Adopt a Kaiju before buying furniture or cosmetics.
-   - **Phase 3** adds iOS, five life stages, INTEL, COMFORT, HYDRATION, HP, matched furniture, autonomous work and study, and clinic recovery.
-   - **Phase 4** adds shared care, pairing, group alerts and native credit packs.
-   - **Phase 5+** targets minigames. Permanent death remains optional and deferred.
+    - **Milestone 1.1 (Initial PoC)**: Strictly client-side / offline-first with **Flutter Riverpod**, **Hive**, the **3 core stats** (`Hunger`, `Energy`, `Happiness`), a local JSON plugin manifest (`Eat`, `Sleep`, `Play`, `Default Room`), Kaiju Store/Switcher, and Palette and Boot Message customization. (Furniture, Consumable Bags, and Death are excluded).
+    - **Milestone 1.2 (Late Phase 1)**: Introduces **Exhaustion** when vital stats reach 0.
+    - **Phase 2** starts a separate cloud save with 240 credits. It adds authentication, manifest sync, rename, core furniture and the Crush Tanks event. Adopt a Kaiju before buying furniture or cosmetics.
+    - **Phase 3** adds iOS, five life stages, INTEL, COMFORT, HYDRATION, HP, matched furniture, autonomous work and study, and clinic recovery.
+    - **Phase 4** adds shared care, pairing, group alerts and native credit packs.
+    - **Phase 5+** targets minigames. Permanent death remains optional and deferred.
 7. **In-App Purchases & Argentine Repatriation**:
-   - The app uses `in_app_purchase` for credit packs. Check [developer settlement](Payments/03-argentina-payout-guide.md) separately with the storefront and receiving bank.
+    - The app uses `in_app_purchase` for credit packs. Check [developer settlement](Payments/03-argentina-payout-guide.md) separately with the storefront and receiving bank.
 8. **Unified Ownership Model (Group-of-1)**:
-   - Every user starts in a personal `SOLO` group. Kaijus belong to groups (`SOLO`, `COUPLE`, `FRIENDS`), not individual users, and the active Kaiju in the room is synced **per-group**.
-   - This architecture enables seamless transition from solo play to multiplayer shared kaiju care.
+    - Every user starts in a personal `SOLO` group. Kaijus belong to groups (`SOLO`, `COUPLE`, `FRIENDS`), not individual users, and the active Kaiju in the room is synced **per-group**.
+    - This architecture enables seamless transition from solo play to multiplayer shared kaiju care.
 9. **Furniture & Habitat Customization (Plugin-Driven)**:
-   - Furniture items (oversized beds, chairs, desktop workstations, kitchens, lamps) and Kaiju clothing are delivered as customization plugins, purchased by users, and placed in group habitat rooms. Furniture that modifies or gates a specific stat/action is released in the same phase as that stat/action.
-   - Personal terminal cosmetics (palette themes, boot messages) are per-user preferences.
+    - Furniture items (oversized beds, chairs, desktop workstations, kitchens, lamps) and Kaiju clothing are delivered as customization plugins, purchased by users, and placed in group habitat rooms. Furniture that modifies or gates a specific stat/action is released in the same phase as that stat/action.
+    - Personal terminal cosmetics (palette themes, boot messages) are per-user preferences.

@@ -30,12 +30,12 @@ class RetroButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = disabled 
-        ? const Color(0xFF888888) 
+    final textColor = disabled
+        ? const Color(0xFF888888)
         : (isActive ? const Color(0xFFB85E2B) : const Color(0xFF141512));
-    
-    final borderColor = disabled 
-        ? const Color(0xFF888888) 
+
+    final borderColor = disabled
+        ? const Color(0xFF888888)
         : const Color(0xFF141512);
 
     return InkWell(
@@ -90,7 +90,7 @@ class TerminalProgressBar extends StatelessWidget {
 
     // Approximating the dithered shading via text characters for the terminal UI
     final bar = '█' * filled + '░' * empty;
-    
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3.0),
       child: Row(
@@ -190,6 +190,7 @@ class RetroBottomNav extends StatelessWidget {
 ## 4. New Terminal Widgets
 
 ### `<HazardStripeDecoration>`
+
 Adds diagonal black/cream stripes for borders and warnings.
 
 ```dart
@@ -197,7 +198,7 @@ import 'package:flutter/material.dart';
 
 class HazardStripeDecoration extends StatelessWidget {
   final double height;
-  
+
   const HazardStripeDecoration({super.key, this.height = 10.0});
 
   @override
@@ -208,7 +209,7 @@ class HazardStripeDecoration extends StatelessWidget {
       height: height,
       color: const Color(0xFF141512), // Placeholder for actual stripe implementation
       child: const Text(
-        '\\\\\\\\\\\\\\\\', 
+        '\\\\\\\\\\\\\\\\',
         style: TextStyle(color: Color(0xFFC5BEAA), fontSize: 10, letterSpacing: 2)
       ),
     );
@@ -217,6 +218,7 @@ class HazardStripeDecoration extends StatelessWidget {
 ```
 
 ### `<TerminalLogPanel>`
+
 A rolling log of system and game events.
 
 ```dart
@@ -252,6 +254,7 @@ class TerminalLogPanel extends StatelessWidget {
 ```
 
 ### `<SystemHeaderBar>`
+
 Top diagnostic header showing system status.
 
 The three diagnostic fields share the available width proportionally and stay on
@@ -262,6 +265,7 @@ rule to the three-field `SystemFooterBar`.
 Use [SystemHeaderBar and SystemFooterBar](../../apps/mobile/lib/core/widgets/system_header_bar.dart) for the current three-field implementation. Check long specimen names and diagnostic labels at narrow widths.
 
 ### `<CameraReticleOverlay>`
+
 Decorative camera corner marks around the kaiju viewport.
 
 ```dart

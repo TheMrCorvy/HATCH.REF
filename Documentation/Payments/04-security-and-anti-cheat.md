@@ -9,11 +9,13 @@ This document specifies the defense-in-depth mechanisms for protecting credit ba
 Flutter compiles to native ARM machine code (AOT), which is already significantly harder to decompile than Java/Kotlin bytecode or JavaScript bundles. To further thwart reverse engineers using tools like Ghidra:
 
 ### Enabling Obfuscation in Flutter Builds:
+
 ```bash
 flutter build appbundle --release \
   --obfuscate \
   --split-debug-info=./build/app/outputs/symbols
 ```
+
 - `--obfuscate`: Strips class names, method names, and identifiers from compiled symbols.
 - `--split-debug-info`: Extracts symbol maps out of the binary, storing them privately for crash analysis.
 

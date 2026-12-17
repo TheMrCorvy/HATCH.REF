@@ -7,6 +7,7 @@ This document specifies the data-driven architecture, furniture-gated triggers, 
 ## 1. Architectural Concept
 
 Unlike user actions triggered by button taps, **Non-User-Triggered Actions** trigger autonomously based on backend-configured data rules:
+
 1. **Circumstantial & Lifecycle Conditions**: Kaiju reaching a target age phase (e.g., `child`/`young` for study, `young`/`adult` for work), Kaiju exhaustion/sickness, or stat thresholds.
 2. **Furniture Prerequisites**: Certain autonomous actions require specific furniture customization plugins to be placed in the group's habitat room! For example, **Demolition Study (`destruction_study`)** requires a desktop workstation and chair (`required_furniture: ["itm_desk"]`) in the room so the Kaiju can study.
 3. **Scheduled / Elapsed Time Windows**: Autonomous routines evaluate elapsed hours (up to `max_shift_hours`) to award credits or extended stats (`intel`) and apply stat decay.
@@ -150,52 +151,52 @@ When **Demolition Study (`destruction_study`)** is introduced in Phase 3 alongsi
 
 ```json
 [
-  {
-    "id": "destruction_study",
-    "plugin_id": "study_academy_pack",
-    "display_name": "Demolition Academy",
-    "action_type": "AUTONOMOUS",
-    "is_enabled": true,
-    "target_scenario_id": "default_room",
-    "min_age_phase": "child",
-    "max_age_phase": "young",
-    "required_furniture": ["itm_desk"],
-    "priority": 40,
-    "blocking_conditions": ["is_sick", "is_exhausted"],
-    "parameters": {
-      "min_energy": 15,
-      "max_shift_hours": 6.0,
-      "hunger_per_hour": -3.0,
-      "energy_per_hour": -4.0,
-      "happiness_per_hour": 2.0,
-      "extended_stat_rates_per_hour": {
-        "intel": 5.0
-      },
-      "summary_template": "> [ACADEMY] {nickname} studied {hours}h of urban demolition tactics at WORK_STN."
+    {
+        "id": "destruction_study",
+        "plugin_id": "study_academy_pack",
+        "display_name": "Demolition Academy",
+        "action_type": "AUTONOMOUS",
+        "is_enabled": true,
+        "target_scenario_id": "default_room",
+        "min_age_phase": "child",
+        "max_age_phase": "young",
+        "required_furniture": ["itm_desk"],
+        "priority": 40,
+        "blocking_conditions": ["is_sick", "is_exhausted"],
+        "parameters": {
+            "min_energy": 15,
+            "max_shift_hours": 6.0,
+            "hunger_per_hour": -3.0,
+            "energy_per_hour": -4.0,
+            "happiness_per_hour": 2.0,
+            "extended_stat_rates_per_hour": {
+                "intel": 5.0
+            },
+            "summary_template": "> [ACADEMY] {nickname} studied {hours}h of urban demolition tactics at WORK_STN."
+        }
+    },
+    {
+        "id": "city_destruction",
+        "plugin_id": "city_rampage_pack",
+        "display_name": "City Rampage",
+        "action_type": "AUTONOMOUS",
+        "is_enabled": true,
+        "target_scenario_id": "metropolis_ruins",
+        "min_age_phase": "young",
+        "max_age_phase": "adult",
+        "required_furniture": [],
+        "priority": 30,
+        "blocking_conditions": ["is_sick", "is_exhausted"],
+        "parameters": {
+            "min_energy": 20,
+            "max_shift_hours": 8.0,
+            "bounty_per_hour": 12.0,
+            "intel_bounty_scale": 0.01,
+            "hunger_per_hour": -4.0,
+            "energy_per_hour": -6.0,
+            "summary_template": "> [RAMPAGE] {nickname} leveled urban sectors over {hours}h and earned {credits} credits!"
+        }
     }
-  },
-  {
-    "id": "city_destruction",
-    "plugin_id": "city_rampage_pack",
-    "display_name": "City Rampage",
-    "action_type": "AUTONOMOUS",
-    "is_enabled": true,
-    "target_scenario_id": "metropolis_ruins",
-    "min_age_phase": "young",
-    "max_age_phase": "adult",
-    "required_furniture": [],
-    "priority": 30,
-    "blocking_conditions": ["is_sick", "is_exhausted"],
-    "parameters": {
-      "min_energy": 20,
-      "max_shift_hours": 8.0,
-      "bounty_per_hour": 12.0,
-      "intel_bounty_scale": 0.01,
-      "hunger_per_hour": -4.0,
-      "energy_per_hour": -6.0,
-      "summary_template": "> [RAMPAGE] {nickname} leveled urban sectors over {hours}h and earned {credits} credits!"
-    }
-  }
 ]
 ```
 
@@ -205,7 +206,6 @@ When **Demolition Study (`destruction_study`)** is introduced in Phase 3 alongsi
 
 1. **Offline PoC and Phase 2**: Autonomous plugins are disabled (`is_enabled: false`).
 2. **Connected Solo & Multiplayer Groups (Phase 3 & Phase 4)**:
-   - Because a Kaiju in a `COUPLE` or `FRIENDS` group is shared by multiple players, autonomous progress is evaluated **atomically on the server** (via Supabase Edge Function / PostgreSQL function triggered on group state sync or `pg_cron`) using `kaijus.last_interaction_at`.
-   - Stat deltas (`hunger`, `energy`, `happiness`, `extended_stats`) are applied **once** to the shared Kaiju row.
-   - Any `creditsEarned` from an autonomous work shift (`city_destruction`) are credited via `add_credits()` in full to each member of the group. Use a distinct ledger key per shift and recipient. Manual `crush_tank` pays only the acting player.
-
+    - Because a Kaiju in a `COUPLE` or `FRIENDS` group is shared by multiple players, autonomous progress is evaluated **atomically on the server** (via Supabase Edge Function / PostgreSQL function triggered on group state sync or `pg_cron`) using `kaijus.last_interaction_at`.
+    - Stat deltas (`hunger`, `energy`, `happiness`, `extended_stats`) are applied **once** to the shared Kaiju row.
+    - Any `creditsEarned` from an autonomous work shift (`city_destruction`) are credited via `add_credits()` in full to each member of the group. Use a distinct ledger key per shift and recipient. Manual `crush_tank` pays only the acting player.

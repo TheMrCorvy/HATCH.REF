@@ -8,13 +8,16 @@
 ## Step 1: Core Terminal Chrome & Decorations
 
 ### Objective
+
 Implement the decorative terminal chrome widgets in `lib/core/widgets/`:
+
 1. `LcdGridBackground` — Renders the subtle 1-bit pixel matrix grid over `AppPalette.background` (matching `Desing References/Prototipes/*.png`) and frames the screen with a double-line industrial terminal border.
 2. `HazardStripeDecoration` — Draws crisp 45° diagonal alternating caution stripes using `CustomPainter` and `AppPalette` tokens.
 3. `CameraReticleOverlay` — Draws corner camera reticles (`┌ ┐ └ ┘`) and optional top-left (`[LOC: CH-04]`, `[FRM: 60HZ]`) and bottom-right (`TYPE`, `STAT`) viewport telemetry labels.
 4. `DottedDivider` & `TerminalSectionHeader` — Industrial dividers for diagnostic tables and sections.
 
 ### Target File: `apps/mobile/lib/core/widgets/lcd_grid_background.dart`
+
 Create `apps/mobile/lib/core/widgets/lcd_grid_background.dart`:
 
 ```dart
@@ -90,6 +93,7 @@ class _LcdGridPainter extends CustomPainter {
 ```
 
 ### Target File: `apps/mobile/lib/core/widgets/hazard_stripe_decoration.dart`
+
 Create `apps/mobile/lib/core/widgets/hazard_stripe_decoration.dart`:
 
 ```dart
@@ -169,6 +173,7 @@ class _HazardStripePainter extends CustomPainter {
 ```
 
 ### Target File: `apps/mobile/lib/core/widgets/camera_reticle_overlay.dart`
+
 Create `apps/mobile/lib/core/widgets/camera_reticle_overlay.dart`:
 
 ```dart
@@ -259,6 +264,7 @@ class CameraReticleOverlay extends StatelessWidget {
 ```
 
 ### Target File: `apps/mobile/lib/core/widgets/dotted_divider.dart`
+
 Create `apps/mobile/lib/core/widgets/dotted_divider.dart`:
 
 ```dart
@@ -342,7 +348,9 @@ class TerminalSectionHeader extends StatelessWidget {
 ```
 
 ### Step 1 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/core/widgets
 ```
@@ -354,7 +362,9 @@ flutter analyze lib/core/widgets
 ## Step 2: Interactive Terminal Controls, Bars & Navigation
 
 ### Objective
+
 Implement the interactive terminal widgets in `lib/core/widgets/`:
+
 1. `RetroButton` (`lib/core/widgets/retro_button.dart`) — Bracket-styled button (`[ > LABEL ]` or `[ LABEL ]`) with optional top icon, active copper state, inverted dark state, and disabled state.
 2. `TerminalProgressBar` (`lib/core/widgets/terminal_progress_bar.dart`) — Supports both the 3-column framed vital card (`VitalMeterCard` for `VITALS.ENERGY`, `VITALS.SATUR`, `VITALS.JOY` matching `Desing References/Prototipes/Captura de pantalla 2026-09-29 185328.png`) and the horizontal segmented block bar (`[████████░░] 80%`).
 3. `TerminalLogPanel` (`lib/core/widgets/terminal_log_panel.dart`) — Rolling diagnostic log box with `| > ` prefix lines.
@@ -363,6 +373,7 @@ Implement the interactive terminal widgets in `lib/core/widgets/`:
 6. `TerminalSubTabBar` (`lib/core/widgets/terminal_sub_tab_bar.dart`) — Top 2-tab switcher (`[ SYS_DIAG ]` / `[ CUSTOMIZE ]`) used in `04:CONF`.
 
 ### Target File: `apps/mobile/lib/core/widgets/retro_button.dart`
+
 Create `apps/mobile/lib/core/widgets/retro_button.dart`:
 
 ```dart
@@ -459,6 +470,7 @@ class RetroButton extends StatelessWidget {
 ```
 
 ### Target File: `apps/mobile/lib/core/widgets/terminal_progress_bar.dart`
+
 Create `apps/mobile/lib/core/widgets/terminal_progress_bar.dart`:
 
 ```dart
@@ -595,6 +607,7 @@ class VitalMeterCard extends StatelessWidget {
 ```
 
 ### Target File: `apps/mobile/lib/core/widgets/terminal_log_panel.dart`
+
 Create `apps/mobile/lib/core/widgets/terminal_log_panel.dart`:
 
 ```dart
@@ -662,6 +675,7 @@ class TerminalLogPanel extends StatelessWidget {
 ```
 
 ### Target File: `apps/mobile/lib/core/widgets/system_header_bar.dart`
+
 Create `apps/mobile/lib/core/widgets/system_header_bar.dart`:
 
 ```dart
@@ -769,6 +783,7 @@ class SystemFooterBar extends StatelessWidget {
 ```
 
 ### Target File: `apps/mobile/lib/core/widgets/retro_bottom_nav.dart`
+
 Create `apps/mobile/lib/core/widgets/retro_bottom_nav.dart`:
 
 ```dart
@@ -835,6 +850,7 @@ class RetroBottomNav extends StatelessWidget {
 ```
 
 ### Target File: `apps/mobile/lib/core/widgets/terminal_sub_tab_bar.dart`
+
 Create `apps/mobile/lib/core/widgets/terminal_sub_tab_bar.dart`:
 
 ```dart
@@ -895,7 +911,9 @@ class TerminalSubTabBar extends StatelessWidget {
 ```
 
 ### Step 2 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/core
 ```

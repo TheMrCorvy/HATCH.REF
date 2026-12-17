@@ -14,11 +14,11 @@ This folder contains the complete, chained technical prompts for implementing **
 - **Offline Riverpod + Hive State (No Codegen / No `build_runner`)**: Hand-written `@immutable` models (`KaijuInstance`, `GameState`, `SettingsState`) with `copyWith` and manual JSON/Hive serialization (`OfflineStorageService`), `KaijuStateNotifier`, `InventoryNotifier`, `SettingsNotifier`, deterministic offline stat decay (`-5/hr` hunger, `-4/hr` energy, `-6/hr` happiness active; `0.1x` standby), and JoJo-inspired `generateKaijuName` (`lib/models/`, `lib/core/naming/`, `lib/state/`).
 - **100% Generic Data-Driven Plugin Engine**: `PluginRegistry`, `GenericUserActionExecutor`, `GenericAutonomousEvaluator`, `GenericScenarioBuilder`, and `GenericCustomizationRenderer` reading from `assets/manifests/poc_default_manifest.json` (`eat`, `sleep`, `play` user actions; `default_room` scenario; 4 palette plugins; 3 boot-message presets) (`lib/plugins/`).
 - **Core PoC Screens & Navigation**:
-  1. `[01:ROOM]` Kaiju Containment Room (`RoomScreen` + `DynamicActionButtonBar`)
-  2. `[02:SHOP]` Kaiju Acquisition Store (`KaijuStoreScreen` — 240 starting CR, unbounded credit-gated capacity, strictly auto-generated JoJo designations at adoption)
-  3. `[03:SWAP]` Kaiju Switcher / Specimen Roster (`SwapScreen` — active vs standby companions + `[ > EVO_MGR ]` button)
-  4. `[04:CONF]` System Diagnostics & Customization (`SettingsScreen` with `[ SYS_DIAG ]` and `[ CUSTOMIZE ]` terminal sub-tabs + `[ > EVO_MGR ]` button)
-  5. `EVO_MGR` Static Evolution History Teaser (`EvoTeaserScreen` opened from `03:SWAP` or `04:CONF`)
+    1. `[01:ROOM]` Kaiju Containment Room (`RoomScreen` + `DynamicActionButtonBar`)
+    2. `[02:SHOP]` Kaiju Acquisition Store (`KaijuStoreScreen` — 240 starting CR, unbounded credit-gated capacity, strictly auto-generated JoJo designations at adoption)
+    3. `[03:SWAP]` Kaiju Switcher / Specimen Roster (`SwapScreen` — active vs standby companions + `[ > EVO_MGR ]` button)
+    4. `[04:CONF]` System Diagnostics & Customization (`SettingsScreen` with `[ SYS_DIAG ]` and `[ CUSTOMIZE ]` terminal sub-tabs + `[ > EVO_MGR ]` button)
+    5. `EVO_MGR` Static Evolution History Teaser (`EvoTeaserScreen` opened from `03:SWAP` or `04:CONF`)
 
 > **Excluded from `PoC/`**: Furniture Store & placement (`Phase-2`), Manual Kaiju Rename (`Phase-2`), Consumable Item Bags (excluded), Kaiju Exhaustion (`Phase-1` / Milestone 1.2), Clinic Recovery (`Phase-3`), Multiplayer (`Phase-4`), and Permanent Death (`Phase-5`).
 

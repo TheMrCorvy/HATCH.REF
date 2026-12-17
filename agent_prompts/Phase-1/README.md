@@ -8,10 +8,11 @@
 ## 1. General Explanation & Scope
 
 This folder contains the chained technical prompts for **Milestone 1.2 (Late Phase 1)**, immediately following the initial PoC:
+
 - **Kaiju Exhaustion State (`statusFlags['is_exhausted']`)**:
-  - When `hunger == 0` or `energy == 0`, the Kaiju transitions into a non-destructive **Exhausted** state (`is_exhausted = true`).
-  - While exhausted, energy-consuming actions (`play`, work shifts) are disabled in `GenericUserActionExecutor`, the Kaiju renders its exhausted sprite/animation, and a terminal warning banner appears in `RoomScreen`.
-  - Feeding (`eat`) and resting (`sleep`) until both `hunger >= 20` and `energy >= 20` clears `is_exhausted` back to `false`.
+    - When `hunger == 0` or `energy == 0`, the Kaiju transitions into a non-destructive **Exhausted** state (`is_exhausted = true`).
+    - While exhausted, energy-consuming actions (`play`, work shifts) are disabled in `GenericUserActionExecutor`, the Kaiju renders its exhausted sprite/animation, and a terminal warning banner appears in `RoomScreen`.
+    - Feeding (`eat`) and resting (`sleep`) until both `hunger >= 20` and `energy >= 20` clears `is_exhausted` back to `false`.
 
 ---
 

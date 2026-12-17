@@ -11,6 +11,7 @@ This document specifies the data-driven architecture, generic Flame scene builde
 **Phase 2.** Connect the selected `ScenarioPluginConfig` to `GenericScenarioBuilder` with the remote manifest rollout. Pass the configured layers, anchor point and placed furniture to the active Flame scene. Keep the procedural renderer for missing assets. Verify a manifest change moves the anchor without a client rebuild and that disabling the target scenario removes dependent actions.
 
 Scenarios are **completely decoupled from actions**:
+
 - An action (e.g., "City Rampage" or "Crush Tanks") specifies which `target_scenario_id` to load (e.g., `"metropolis_ruins"` or `"hospital_bed"`).
 - Crucially, the product team can **create brand-new scenarios or rebind actions to different scenarios dynamically** via backend JSON parameters. For example, if a seasonal event features city destruction in a futuristic skyline or containment inside an arctic silo, the backend defines the new scenario's sprite layers and overrides the action's `target_scenario_id` without modifying a single line of Flutter code.
 
@@ -32,6 +33,7 @@ Scenario availability follows the release plan. The PoC only renders `default_ro
 ## 2. Unified 1-Bit Dithered Scene Rendering
 
 Every scenario configuration generates a scene for the Flame engine viewport via `GenericScenarioBuilder`. The rendering pipeline operates in two stages:
+
 1. **Low-Resolution Compositing**: `GenericScenarioBuilder` constructs a scene graph of `SpriteComponent` and `PositionComponent` objects from the scenario's JSON `layers` array (background, environment props, placed group furniture, the Kaiju + any equipped clothing layers, and foreground effects) at a low virtual resolution (e.g., 256×256). When layer PNG assets are not yet present in `assets/sprites/` during the PoC, `GenericScenarioBuilder` falls back to procedural pixel-art layer components (`ProceduralScenarioLayerComponent`) drawn directly on the Flame `Canvas`.
 2. **Post-Processing Pipeline**: A global Fragment Shader is applied to the viewport, processing the scene using an ordered Bayer matrix to achieve the signature 1-bit dithered shading. The final output is upscaled using nearest-neighbor filtering to provide crisp, chunky pixels underneath the Flutter native-resolution UI layer.
 
@@ -114,39 +116,88 @@ class GenericScenarioBuilder {
 
 ```json
 [
-  {
-    "id": "hospital_bed",
-    "plugin_id": "clinic_recovery_pack",
-    "display_name": "Clinic Recovery Ward",
-    "is_enabled": true,
-    "kaiju_anchor_point": { "x": 128, "y": 160 },
-    "parameters": {
-      "supports_furniture": false,
-      "vital_monitor": true,
-      "iv_drip_level": "FULL"
+    {
+        "id": "hospital_bed",
+        "plugin_id": "clinic_recovery_pack",
+        "display_name": "Clinic Recovery Ward",
+        "is_enabled": true,
+        "kaiju_anchor_point": { "x": 128, "y": 160 },
+        "parameters": {
+            "supports_furniture": false,
+            "vital_monitor": true,
+            "iv_drip_level": "FULL"
+        },
+        "layers": [
+            {
+                "sprite": "scenarios/clinic_wall.png",
+                "x": 0,
+                "y": 0,
+                "w": 256,
+                "h": 256,
+                "priority": 0
+            },
+            {
+                "sprite": "scenarios/vital_monitor.png",
+                "x": 20,
+                "y": 100,
+                "w": 32,
+                "h": 32,
+                "priority": 5
+            },
+            {
+                "sprite": "scenarios/bed.png",
+                "x": 64,
+                "y": 140,
+                "w": 128,
+                "h": 64,
+                "priority": 10
+            },
+            {
+                "sprite": "scenarios/iv_drip_full.png",
+                "x": 160,
+                "y": 120,
+                "w": 16,
+                "h": 64,
+                "priority": 60
+            }
+        ]
     },
-    "layers": [
-      { "sprite": "scenarios/clinic_wall.png", "x": 0, "y": 0, "w": 256, "h": 256, "priority": 0 },
-      { "sprite": "scenarios/vital_monitor.png", "x": 20, "y": 100, "w": 32, "h": 32, "priority": 5 },
-      { "sprite": "scenarios/bed.png", "x": 64, "y": 140, "w": 128, "h": 64, "priority": 10 },
-      { "sprite": "scenarios/iv_drip_full.png", "x": 160, "y": 120, "w": 16, "h": 64, "priority": 60 }
-    ]
-  },
-  {
-    "id": "metropolis_ruins",
-    "plugin_id": "city_rampage_pack",
-    "display_name": "Metropolis Ruins Destruction Zone",
-    "is_enabled": true,
-    "kaiju_anchor_point": { "x": 128, "y": 160 },
-    "parameters": {
-      "supports_furniture": false,
-      "skyline_theme": "TOKYO_1954"
-    },
-    "layers": [
-      { "sprite": "scenarios/metropolis_skyline.png", "x": 0, "y": 0, "w": 256, "h": 256, "priority": 0 },
-      { "sprite": "scenarios/crumbling_skyscraper.png", "x": 30, "y": 80, "w": 80, "h": 160, "priority": 15 },
-      { "sprite": "scenarios/rubble_smoke_foreground.png", "x": 0, "y": 180, "w": 256, "h": 76, "priority": 65 }
-    ]
-  }
+    {
+        "id": "metropolis_ruins",
+        "plugin_id": "city_rampage_pack",
+        "display_name": "Metropolis Ruins Destruction Zone",
+        "is_enabled": true,
+        "kaiju_anchor_point": { "x": 128, "y": 160 },
+        "parameters": {
+            "supports_furniture": false,
+            "skyline_theme": "TOKYO_1954"
+        },
+        "layers": [
+            {
+                "sprite": "scenarios/metropolis_skyline.png",
+                "x": 0,
+                "y": 0,
+                "w": 256,
+                "h": 256,
+                "priority": 0
+            },
+            {
+                "sprite": "scenarios/crumbling_skyscraper.png",
+                "x": 30,
+                "y": 80,
+                "w": 80,
+                "h": 160,
+                "priority": 15
+            },
+            {
+                "sprite": "scenarios/rubble_smoke_foreground.png",
+                "x": 0,
+                "y": 180,
+                "w": 256,
+                "h": 76,
+                "priority": 65
+            }
+        ]
+    }
 ]
 ```

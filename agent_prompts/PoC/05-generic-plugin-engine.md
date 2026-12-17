@@ -8,210 +8,213 @@
 ## Step 1: Plugin Data Models & Bundled PoC Manifest
 
 ### Objective
+
 1. Populate `apps/mobile/assets/manifests/poc_default_manifest.json` with the complete Milestone 1.1 capability manifest:
-   - `core_base` plugin bundle
-   - `default_room` scenario
-   - 3 user-triggered actions (`eat`, `sleep`, `play` with exact deltas and durations from `Features/01-core-kaiju-actions.md` and `GameDesign/02-balance-curves-and-math.md`)
-   - 4 `PALETTE` customization plugins (`palette_classic_khaki`, `palette_amber_monitor`, `palette_game_boy_green`, `palette_blue_terminal`)
-   - 3 `BOOT_MESSAGE` customization presets
+    - `core_base` plugin bundle
+    - `default_room` scenario
+    - 3 user-triggered actions (`eat`, `sleep`, `play` with exact deltas and durations from `Features/01-core-kaiju-actions.md` and `GameDesign/02-balance-curves-and-math.md`)
+    - 4 `PALETTE` customization plugins (`palette_classic_khaki`, `palette_amber_monitor`, `palette_game_boy_green`, `palette_blue_terminal`)
+    - 3 `BOOT_MESSAGE` customization presets
 2. Implement the immutable JSON-serializable plugin data models in `lib/plugins/models/`.
 
 ### Target File: `apps/mobile/assets/manifests/poc_default_manifest.json`
+
 Overwrite `apps/mobile/assets/manifests/poc_default_manifest.json` with:
 
 ```json
 {
-  "timestamp": "2026-10-31T00:00:00.000Z",
-  "plugins": [
-    {
-      "id": "core_base",
-      "display_name": "Core Habitat & Care Pack",
-      "description": "Bundled offline PoC plugin bundle for habitat room, core care actions, and terminal customizations.",
-      "is_enabled": true
-    }
-  ],
-  "scenarios": [
-    {
-      "id": "default_room",
-      "plugin_id": "core_base",
-      "display_name": "Terminal Habitat Room",
-      "is_enabled": true,
-      "kaiju_anchor_point": { "x": 128, "y": 148 },
-      "parameters": {
-        "supports_furniture": true,
-        "ambient_fog": true,
-        "dither_pattern": "bayer4x4"
-      },
-      "layers": [
+    "timestamp": "2026-10-31T00:00:00.000Z",
+    "plugins": [
         {
-          "sprite": "scenarios/default_room_wall.png",
-          "x": 0,
-          "y": 0,
-          "w": 256,
-          "h": 256,
-          "priority": 0
+            "id": "core_base",
+            "display_name": "Core Habitat & Care Pack",
+            "description": "Bundled offline PoC plugin bundle for habitat room, core care actions, and terminal customizations.",
+            "is_enabled": true
         }
-      ]
-    }
-  ],
-  "actions": [
-    {
-      "id": "eat",
-      "plugin_id": "core_base",
-      "display_name": "EAT",
-      "action_type": "USER_TRIGGERED",
-      "is_enabled": true,
-      "target_scenario_id": "default_room",
-      "priority": 50,
-      "blocking_conditions": [],
-      "parameters": {
-        "hunger_delta": 25,
-        "energy_delta": -5,
-        "happiness_delta": 5,
-        "animation_sequence": "eating",
-        "duration_ms": 3500,
-        "success_message": "> Fed {nickname} a compressed ball of human people. SATUR +25%, JOY +5%, ENERGY -5%."
-      }
-    },
-    {
-      "id": "sleep",
-      "plugin_id": "core_base",
-      "display_name": "SLEEP",
-      "action_type": "USER_TRIGGERED",
-      "is_enabled": true,
-      "target_scenario_id": "default_room",
-      "priority": 50,
-      "blocking_conditions": [],
-      "parameters": {
-        "hunger_delta": -10,
-        "energy_delta": 35,
-        "happiness_delta": 0,
-        "animation_sequence": "sleeping",
-        "duration_ms": 5000,
-        "success_message": "> {nickname} entered deep reactor dormancy. ENERGY +35%, SATUR -10%."
-      }
-    },
-    {
-      "id": "play",
-      "plugin_id": "core_base",
-      "display_name": "PLAY",
-      "action_type": "USER_TRIGGERED",
-      "is_enabled": true,
-      "target_scenario_id": "default_room",
-      "min_age_phase": "child",
-      "priority": 50,
-      "blocking_conditions": ["is_sick", "is_exhausted"],
-      "parameters": {
-        "min_energy": 15,
-        "hunger_delta": -15,
-        "energy_delta": -20,
-        "happiness_delta": 30,
-        "animation_sequence": "playing",
-        "duration_ms": 3000,
-        "low_energy_message": "> [ALERT] {nickname} is too exhausted to play! Needs dormancy.",
-        "success_message": "> {nickname} smashed toy tanks with atomic sparks! JOY +30%, SATUR -15%, ENERGY -20%."
-      }
-    }
-  ],
-  "customizations": [
-    {
-      "id": "palette_classic_khaki",
-      "plugin_id": "core_base",
-      "category": "PALETTE",
-      "display_name": "CLASSIC_KHAKI (DEFAULT)",
-      "price_credits": 0,
-      "is_enabled": true,
-      "render_data": {
-        "uColorLight": "#C5BEAA",
-        "uColorDark": "#141512",
-        "surface": "#D0C9B6",
-        "accent": "#B85E2B",
-        "emergency": "#B72828"
-      }
-    },
-    {
-      "id": "palette_amber_monitor",
-      "plugin_id": "core_base",
-      "category": "PALETTE",
-      "display_name": "AMBER_MONITOR",
-      "price_credits": 0,
-      "is_enabled": true,
-      "render_data": {
-        "uColorLight": "#1E160C",
-        "uColorDark": "#FFB000",
-        "surface": "#2B1F11",
-        "accent": "#FFD066",
-        "emergency": "#FF4444"
-      }
-    },
-    {
-      "id": "palette_game_boy_green",
-      "plugin_id": "core_base",
-      "category": "PALETTE",
-      "display_name": "GAME_BOY_GREEN",
-      "price_credits": 0,
-      "is_enabled": true,
-      "render_data": {
-        "uColorLight": "#9BBC0F",
-        "uColorDark": "#0F380F",
-        "surface": "#8BAC0F",
-        "accent": "#306230",
-        "emergency": "#9B0F0F"
-      }
-    },
-    {
-      "id": "palette_blue_terminal",
-      "plugin_id": "core_base",
-      "category": "PALETTE",
-      "display_name": "BLUE_TERMINAL",
-      "price_credits": 0,
-      "is_enabled": true,
-      "render_data": {
-        "uColorLight": "#B8C8D8",
-        "uColorDark": "#0E1A24",
-        "surface": "#C8D8E8",
-        "accent": "#2B6CB0",
-        "emergency": "#B72828"
-      }
-    },
-    {
-      "id": "boot_default",
-      "plugin_id": "core_base",
-      "category": "BOOT_MESSAGE",
-      "display_name": "DEFAULT HABITAT BOOT",
-      "price_credits": 0,
-      "is_enabled": true,
-      "render_data": {
-        "message": "INITIALIZING VIRTUAL HABITAT... TITAN SPECIMEN OBSERVED."
-      }
-    },
-    {
-      "id": "boot_neo",
-      "plugin_id": "core_base",
-      "category": "BOOT_MESSAGE",
-      "display_name": "MATRIX TERMINAL",
-      "price_credits": 0,
-      "is_enabled": true,
-      "render_data": {
-        "message": "WAKE UP, OPERATOR... CONTAINMENT LINK ESTABLISHED."
-      }
-    },
-    {
-      "id": "boot_monarch",
-      "plugin_id": "core_base",
-      "category": "BOOT_MESSAGE",
-      "display_name": "OUTPOST 54 PROTOCOL",
-      "price_credits": 0,
-      "is_enabled": true,
-      "render_data": {
-        "message": "OUTPOST_54 ONLINE. RADIATION LEVELS NOMINAL."
-      }
-    }
-  ]
+    ],
+    "scenarios": [
+        {
+            "id": "default_room",
+            "plugin_id": "core_base",
+            "display_name": "Terminal Habitat Room",
+            "is_enabled": true,
+            "kaiju_anchor_point": { "x": 128, "y": 148 },
+            "parameters": {
+                "supports_furniture": true,
+                "ambient_fog": true,
+                "dither_pattern": "bayer4x4"
+            },
+            "layers": [
+                {
+                    "sprite": "scenarios/default_room_wall.png",
+                    "x": 0,
+                    "y": 0,
+                    "w": 256,
+                    "h": 256,
+                    "priority": 0
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "id": "eat",
+            "plugin_id": "core_base",
+            "display_name": "EAT",
+            "action_type": "USER_TRIGGERED",
+            "is_enabled": true,
+            "target_scenario_id": "default_room",
+            "priority": 50,
+            "blocking_conditions": [],
+            "parameters": {
+                "hunger_delta": 25,
+                "energy_delta": -5,
+                "happiness_delta": 5,
+                "animation_sequence": "eating",
+                "duration_ms": 3500,
+                "success_message": "> Fed {nickname} a compressed ball of human people. SATUR +25%, JOY +5%, ENERGY -5%."
+            }
+        },
+        {
+            "id": "sleep",
+            "plugin_id": "core_base",
+            "display_name": "SLEEP",
+            "action_type": "USER_TRIGGERED",
+            "is_enabled": true,
+            "target_scenario_id": "default_room",
+            "priority": 50,
+            "blocking_conditions": [],
+            "parameters": {
+                "hunger_delta": -10,
+                "energy_delta": 35,
+                "happiness_delta": 0,
+                "animation_sequence": "sleeping",
+                "duration_ms": 5000,
+                "success_message": "> {nickname} entered deep reactor dormancy. ENERGY +35%, SATUR -10%."
+            }
+        },
+        {
+            "id": "play",
+            "plugin_id": "core_base",
+            "display_name": "PLAY",
+            "action_type": "USER_TRIGGERED",
+            "is_enabled": true,
+            "target_scenario_id": "default_room",
+            "min_age_phase": "child",
+            "priority": 50,
+            "blocking_conditions": ["is_sick", "is_exhausted"],
+            "parameters": {
+                "min_energy": 15,
+                "hunger_delta": -15,
+                "energy_delta": -20,
+                "happiness_delta": 30,
+                "animation_sequence": "playing",
+                "duration_ms": 3000,
+                "low_energy_message": "> [ALERT] {nickname} is too exhausted to play! Needs dormancy.",
+                "success_message": "> {nickname} smashed toy tanks with atomic sparks! JOY +30%, SATUR -15%, ENERGY -20%."
+            }
+        }
+    ],
+    "customizations": [
+        {
+            "id": "palette_classic_khaki",
+            "plugin_id": "core_base",
+            "category": "PALETTE",
+            "display_name": "CLASSIC_KHAKI (DEFAULT)",
+            "price_credits": 0,
+            "is_enabled": true,
+            "render_data": {
+                "uColorLight": "#C5BEAA",
+                "uColorDark": "#141512",
+                "surface": "#D0C9B6",
+                "accent": "#B85E2B",
+                "emergency": "#B72828"
+            }
+        },
+        {
+            "id": "palette_amber_monitor",
+            "plugin_id": "core_base",
+            "category": "PALETTE",
+            "display_name": "AMBER_MONITOR",
+            "price_credits": 0,
+            "is_enabled": true,
+            "render_data": {
+                "uColorLight": "#1E160C",
+                "uColorDark": "#FFB000",
+                "surface": "#2B1F11",
+                "accent": "#FFD066",
+                "emergency": "#FF4444"
+            }
+        },
+        {
+            "id": "palette_game_boy_green",
+            "plugin_id": "core_base",
+            "category": "PALETTE",
+            "display_name": "GAME_BOY_GREEN",
+            "price_credits": 0,
+            "is_enabled": true,
+            "render_data": {
+                "uColorLight": "#9BBC0F",
+                "uColorDark": "#0F380F",
+                "surface": "#8BAC0F",
+                "accent": "#306230",
+                "emergency": "#9B0F0F"
+            }
+        },
+        {
+            "id": "palette_blue_terminal",
+            "plugin_id": "core_base",
+            "category": "PALETTE",
+            "display_name": "BLUE_TERMINAL",
+            "price_credits": 0,
+            "is_enabled": true,
+            "render_data": {
+                "uColorLight": "#B8C8D8",
+                "uColorDark": "#0E1A24",
+                "surface": "#C8D8E8",
+                "accent": "#2B6CB0",
+                "emergency": "#B72828"
+            }
+        },
+        {
+            "id": "boot_default",
+            "plugin_id": "core_base",
+            "category": "BOOT_MESSAGE",
+            "display_name": "DEFAULT HABITAT BOOT",
+            "price_credits": 0,
+            "is_enabled": true,
+            "render_data": {
+                "message": "INITIALIZING VIRTUAL HABITAT... TITAN SPECIMEN OBSERVED."
+            }
+        },
+        {
+            "id": "boot_neo",
+            "plugin_id": "core_base",
+            "category": "BOOT_MESSAGE",
+            "display_name": "MATRIX TERMINAL",
+            "price_credits": 0,
+            "is_enabled": true,
+            "render_data": {
+                "message": "WAKE UP, OPERATOR... CONTAINMENT LINK ESTABLISHED."
+            }
+        },
+        {
+            "id": "boot_monarch",
+            "plugin_id": "core_base",
+            "category": "BOOT_MESSAGE",
+            "display_name": "OUTPOST 54 PROTOCOL",
+            "price_credits": 0,
+            "is_enabled": true,
+            "render_data": {
+                "message": "OUTPOST_54 ONLINE. RADIATION LEVELS NOMINAL."
+            }
+        }
+    ]
 }
 ```
 
 ### Target File: `apps/mobile/lib/plugins/models/plugin_bundle_config.dart`
+
 Create `apps/mobile/lib/plugins/models/plugin_bundle_config.dart`:
 
 ```dart
@@ -258,6 +261,7 @@ class PluginBundleConfig {
 ```
 
 ### Target File: `apps/mobile/lib/plugins/models/action_plugin_config.dart`
+
 Create `apps/mobile/lib/plugins/models/action_plugin_config.dart`:
 
 ```dart
@@ -395,6 +399,7 @@ class ActionResult {
 ```
 
 ### Target File: `apps/mobile/lib/plugins/models/scenario_plugin_config.dart`
+
 Create `apps/mobile/lib/plugins/models/scenario_plugin_config.dart`:
 
 ```dart
@@ -479,6 +484,7 @@ class ScenarioPluginConfig {
 ```
 
 ### Target File: `apps/mobile/lib/plugins/models/customization_plugin_config.dart`
+
 Create `apps/mobile/lib/plugins/models/customization_plugin_config.dart`:
 
 ```dart
@@ -548,7 +554,9 @@ class CustomizationPluginConfig {
 ```
 
 ### Step 1 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/plugins/models
 ```
@@ -560,7 +568,9 @@ flutter analyze lib/plugins/models
 ## Step 2: Generic Plugin Executors & `PluginRegistry`
 
 ### Objective
+
 Implement the 4 generic data-driven executors and `PluginRegistry` in `lib/plugins/`:
+
 1. `GenericUserActionExecutor` (`lib/plugins/executors/generic_user_action_executor.dart`)
 2. `GenericAutonomousEvaluator` (`lib/plugins/executors/generic_autonomous_evaluator.dart`)
 3. `GenericScenarioBuilder` (`lib/plugins/executors/generic_scenario_builder.dart`)
@@ -568,6 +578,7 @@ Implement the 4 generic data-driven executors and `PluginRegistry` in `lib/plugi
 5. `PluginRegistry` (`lib/plugins/plugin_registry.dart`)
 
 ### Target File: `apps/mobile/lib/plugins/executors/generic_user_action_executor.dart`
+
 Create `apps/mobile/lib/plugins/executors/generic_user_action_executor.dart`:
 
 ```dart
@@ -639,6 +650,7 @@ class GenericUserActionExecutor {
 ```
 
 ### Target File: `apps/mobile/lib/plugins/executors/generic_autonomous_evaluator.dart`
+
 Create `apps/mobile/lib/plugins/executors/generic_autonomous_evaluator.dart`:
 
 ```dart
@@ -752,6 +764,7 @@ class GenericAutonomousEvaluator {
 ```
 
 ### Target File: `apps/mobile/lib/plugins/executors/generic_scenario_builder.dart`
+
 Create `apps/mobile/lib/plugins/executors/generic_scenario_builder.dart`:
 
 ```dart
@@ -828,6 +841,7 @@ class GenericScenarioBuilder {
 ```
 
 ### Target File: `apps/mobile/lib/plugins/executors/generic_customization_renderer.dart`
+
 Create `apps/mobile/lib/plugins/executors/generic_customization_renderer.dart`:
 
 ```dart
@@ -868,6 +882,7 @@ class GenericCustomizationRenderer {
 ```
 
 ### Target File: `apps/mobile/lib/plugins/plugin_registry.dart`
+
 Create `apps/mobile/lib/plugins/plugin_registry.dart`:
 
 ```dart
@@ -991,7 +1006,9 @@ final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
 ```
 
 ### Step 2 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/plugins
 ```
@@ -1003,7 +1020,9 @@ flutter analyze lib/plugins
 ## Step 3: Complete `KaijuStateNotifier` & `InventoryNotifier`
 
 ### Objective
+
 Implement `KaijuStateNotifier` (`lib/state/kaiju_state_notifier.dart`) and `InventoryNotifier` (`lib/state/inventory_notifier.dart`):
+
 1. Starts with **240 credits**, an empty `ownedKaijus` list, and `solo_local` group context.
 2. Hydrates persisted state from `OfflineStorageService` on boot and applies `computeElapsedOfflineState` to all owned Kaijus (1.0× decay for active Kaiju, 0.1× decay for standby Kaijus).
 3. `buyKaiju`: Checks `credits >= priceCredits`, auto-generates a JoJo-inspired designation via `generateKaijuName(kaijuType)`, deducts credits, appends the new `KaijuInstance`, sets it as `activeKaijuId` if none is active, logs the acquisition, and persists to Hive.
@@ -1011,6 +1030,7 @@ Implement `KaijuStateNotifier` (`lib/state/kaiju_state_notifier.dart`) and `Inve
 5. `executePluginAction`: Runs `GenericUserActionExecutor.execute`, applies clamped `[0, 100]` stat deltas (`hunger`, `energy`, `happiness`) and any `creditsEarned`, sets `currentActionState` to `result.animationSequence` for `result.duration`, appends `result.message` to `terminalLogs`, and resets `currentActionState` back to `'idle'` after `result.duration`.
 
 ### Target File: `apps/mobile/lib/state/kaiju_state_notifier.dart`
+
 Create `apps/mobile/lib/state/kaiju_state_notifier.dart`:
 
 ```dart
@@ -1295,6 +1315,7 @@ final gameStateProvider =
 ```
 
 ### Target File: `apps/mobile/lib/state/inventory_notifier.dart`
+
 Create `apps/mobile/lib/state/inventory_notifier.dart`:
 
 ```dart
@@ -1317,7 +1338,9 @@ final activeKaijuProvider = Provider<KaijuInstance?>((ref) {
 ```
 
 ### Step 3 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/state lib/plugins
 ```

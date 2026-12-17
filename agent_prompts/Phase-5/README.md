@@ -8,11 +8,12 @@
 ## 1. General Explanation & Scope
 
 This folder contains the chained technical prompts for **Phase 5+ (Late Roadmap)**:
+
 - **Minigame Plugin Subsystem (`SOLO`, `SOLO_VS_PC`, `PVP` Async Ghost)**:
-  - `minigame_plugins` and `minigame_ghost_recordings` tables plus server-validated session tokens.
-  - `MinigamePlugin` engine, deterministic `GhostRecorder` / `GhostPlayer`, and Kaiju minigames (`stomp_skyscraper`, `atomic_sweep`, `skyline_demolition_race`).
+    - `minigame_plugins` and `minigame_ghost_recordings` tables plus server-validated session tokens.
+    - `MinigamePlugin` engine, deterministic `GhostRecorder` / `GhostPlayer`, and Kaiju minigames (`stomp_skyscraper`, `atomic_sweep`, `skyline_demolition_race`).
 - **Late-Stage Permanent Kaiju Death (`ERR_SYS`)**:
-  - Optional pending approval of failure and recovery rules. Proposed design includes a crimson emergency palette (`#B72828`) `ERR_SYS // CRITICAL FAILURE DETECTED` screen when unrecovered critical failure timers expire.
+    - Optional pending approval of failure and recovery rules. Proposed design includes a crimson emergency palette (`#B72828`) `ERR_SYS // CRITICAL FAILURE DETECTED` screen when unrecovered critical failure timers expire.
 
 ---
 

@@ -12,16 +12,17 @@ The **Physical Touch Connection** is the onboarding ritual for sharing a Kaiju i
 
 ## 2. Connection Methods (First-Time Onboarding Only)
 
-| Method | Trigger | Range | Usage Rule | Flutter Package |
-|---|---|---|---|---|
-| **NFC / Proximity Touch** | Physical touch of both phones | ~4–10 cm | First-time group join only | `flutter_nfc_kit` / `flutter_blue_plus` |
-| **Single-Use Invite Code / QR** | Fallback when device lacks NFC | N/A | **1 use only** — invites 1 specific user into the group | Native text input / `mobile_scanner` |
+| Method                          | Trigger                        | Range    | Usage Rule                                              | Flutter Package                         |
+| ------------------------------- | ------------------------------ | -------- | ------------------------------------------------------- | --------------------------------------- |
+| **NFC / Proximity Touch**       | Physical touch of both phones  | ~4–10 cm | First-time group join only                              | `flutter_nfc_kit` / `flutter_blue_plus` |
+| **Single-Use Invite Code / QR** | Fallback when device lacks NFC | N/A      | **1 use only** — invites 1 specific user into the group | Native text input / `mobile_scanner`    |
 
 ---
 
 ## 3. First-Time Touch & Single-Use Token Flow
 
 ### Sequence
+
 ```mermaid
 sequenceDiagram
     participant Inviter as Inviter Phone (Admin / Member)
@@ -42,6 +43,7 @@ sequenceDiagram
 ```
 
 ### Terminal UI Copy
+
 ```text
 [ INVITER SCREEN ]
 > GENERATING PAIR_BOND TOKEN (COUPLE | FRIENDS)...
@@ -61,13 +63,13 @@ sequenceDiagram
 ## 4. BLE Proximity & Single-Use Invite Code Fallbacks
 
 1. **BLE Proximity Pairing**:
-   - Inviter phone starts a BLE advertisement broadcasting a hashed pairing beacon.
-   - Invitee phone scans for nearby pairing beacons and selects the inviter's device.
-   - A 4-digit PIN is shown on the Inviter screen and entered on the Invitee screen to confirm physical proximity before completing the server token exchange.
+    - Inviter phone starts a BLE advertisement broadcasting a hashed pairing beacon.
+    - Invitee phone scans for nearby pairing beacons and selects the inviter's device.
+    - A 4-digit PIN is shown on the Inviter screen and entered on the Invitee screen to confirm physical proximity before completing the server token exchange.
 2. **No-NFC / Hardware Fallback (Unique Single-Use Invite Code)**:
-   - If a device lacks NFC/BLE support, the Inviter screen displays a **unique single-use invite code** (`PB-XXXX-XXXX`).
-   - This code is strictly **1 use only** and can invite **only 1 specific user** into the `COUPLE` or `FRIENDS` group. As soon as that 1 user redeems it via `POST /pair-bond/accept`, the server marks `used = true` and invalidates the code permanently.
-   - To invite another friend into a `FRIENDS` group (up to 6 members), a new touch handshake or a new single-use token must be generated for that individual.
+    - If a device lacks NFC/BLE support, the Inviter screen displays a **unique single-use invite code** (`PB-XXXX-XXXX`).
+    - This code is strictly **1 use only** and can invite **only 1 specific user** into the `COUPLE` or `FRIENDS` group. As soon as that 1 user redeems it via `POST /pair-bond/accept`, the server marks `used = true` and invalidates the code permanently.
+    - To invite another friend into a `FRIENDS` group (up to 6 members), a new touch handshake or a new single-use token must be generated for that individual.
 
 ---
 
@@ -94,9 +96,9 @@ See [Security/01-security-overview.md](../Security/01-security-overview.md) for 
 
 ## 7. Required Permissions
 
-| Platform | Permission | Reason |
-|---|---|---|
-| Android | `android.permission.NFC` | NFC read/write |
-| Android | `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | BLE pairing |
-| iOS | `NFCReaderUsageDescription` (Info.plist) | NFC read |
-| iOS | `NSBluetoothAlwaysUsageDescription` | BLE pairing |
+| Platform | Permission                                                   | Reason         |
+| -------- | ------------------------------------------------------------ | -------------- |
+| Android  | `android.permission.NFC`                                     | NFC read/write |
+| Android  | `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | BLE pairing    |
+| iOS      | `NFCReaderUsageDescription` (Info.plist)                     | NFC read       |
+| iOS      | `NSBluetoothAlwaysUsageDescription`                          | BLE pairing    |

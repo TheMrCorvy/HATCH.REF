@@ -32,14 +32,14 @@ stateDiagram-v2
 
 ### State Descriptions
 
-| State | Duration | Description |
-| :--- | :--- | :--- |
-| **PreflightCheck** | Instant | Server issues a session token after validating group membership, active Kaiju, action eligibility, `min_energy_required` and `blocking_conditions` against current kaiju state. |
-| **GhostFetch** | < 500ms | For PVP only: client fetches one ghost recording from `minigame_ghost_recordings` using the configured `ghost_pool_strategy`. |
-| **CountdownScreen** | 3 seconds | Full-screen 3-2-1-GO overlay rendered in 1-bit terminal style before the Flame session starts. |
-| **ActiveSession** | `session_duration_seconds` | The interactive Flame minigame runs. Input is captured, score accumulates, ghost animates (if PVP). |
-| **ResultScreen** | ~3 seconds | Pass/fail verdict displayed with final score (if `score_tracking_enabled`), reward preview, and terminal log. |
-| **RewardDispatch** | Instant | Backend applies rewards to the player's account and kaiju stats. |
+| State               | Duration                   | Description                                                                                                                                                                     |
+| :------------------ | :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **PreflightCheck**  | Instant                    | Server issues a session token after validating group membership, active Kaiju, action eligibility, `min_energy_required` and `blocking_conditions` against current kaiju state. |
+| **GhostFetch**      | < 500ms                    | For PVP only: client fetches one ghost recording from `minigame_ghost_recordings` using the configured `ghost_pool_strategy`.                                                   |
+| **CountdownScreen** | 3 seconds                  | Full-screen 3-2-1-GO overlay rendered in 1-bit terminal style before the Flame session starts.                                                                                  |
+| **ActiveSession**   | `session_duration_seconds` | The interactive Flame minigame runs. Input is captured, score accumulates, ghost animates (if PVP).                                                                             |
+| **ResultScreen**    | ~3 seconds                 | Pass/fail verdict displayed with final score (if `score_tracking_enabled`), reward preview, and terminal log.                                                                   |
+| **RewardDispatch**  | Instant                    | Backend applies rewards to the player's account and kaiju stats.                                                                                                                |
 
 ---
 
@@ -60,16 +60,17 @@ flowchart LR
 
 ```jsonc
 {
-  "score_threshold": 50,         // Minimum score to PASS
-  "lives": 3,                    // Attempts before FAIL
-  "obstacle_density": "medium",  // Drives Flame scene config
-  "kaiju_sprite_override": null  // null = use active kaiju sprite
+    "score_threshold": 50, // Minimum score to PASS
+    "lives": 3, // Attempts before FAIL
+    "obstacle_density": "medium", // Drives Flame scene config
+    "kaiju_sprite_override": null, // null = use active kaiju sprite
 }
 ```
 
 ### Pass/Fail Logic
 
 The backend defines a `score_threshold` in the parameters JSONB. At session end:
+
 - `score >= score_threshold` → **PASS** → full reward applied
 - `score < score_threshold` → **FAIL** → fail reward applied (may be zero or a partial stat penalty)
 
@@ -95,10 +96,10 @@ Difficulty is defined in `action_plugins.parameters` and controls the PC agent's
 
 ```jsonc
 {
-  "difficulty": "medium",       // "easy" | "medium" | "hard"
-  "pc_speed_multiplier": 1.0,   // 0.5 (easy) → 1.0 (medium) → 1.5 (hard)
-  "pc_error_rate": 0.15,        // Probability of PC making a suboptimal move per tick
-  "pc_sprite_id": "rival_bot"   // Sprite rendered for the PC opponent
+    "difficulty": "medium", // "easy" | "medium" | "hard"
+    "pc_speed_multiplier": 1.0, // 0.5 (easy) → 1.0 (medium) → 1.5 (hard)
+    "pc_error_rate": 0.15, // Probability of PC making a suboptimal move per tick
+    "pc_sprite_id": "rival_bot", // Sprite rendered for the PC opponent
 }
 ```
 
@@ -133,25 +134,25 @@ sequenceDiagram
 
 The `ghost_pool_strategy` column on `minigame_plugins` defines how the backend selects a ghost:
 
-| Strategy | Behavior |
-| :--- | :--- |
-| `RANDOM` | Any compatible recording by another player, regardless of score. Default. |
+| Strategy        | Behavior                                                                        |
+| :-------------- | :------------------------------------------------------------------------------ |
+| `RANDOM`        | Any compatible recording by another player, regardless of score. Default.       |
 | `CLOSEST_SCORE` | Ghost closest in score to the player's recent average (requires score history). |
-| `RANDOM_RECENT` | Random selection from ghosts recorded in the last 7 days. |
+| `RANDOM_RECENT` | Random selection from ghosts recorded in the last 7 days.                       |
 
 ### Ghost Recording Payload Schema
 
 ```jsonc
 {
-  "schema_version": 1,
-  "minigame_id": "skyline_demolition_race",
-  "total_duration_ms": 60000,
-  "events": [
-    { "t": 0,     "action": "start" },
-    { "t": 1240,  "action": "stomp_skyscraper" },
-    { "t": 2880,  "action": "atomic_sweep", "value": 1 },
-    { "t": 59800, "action": "finish" }
-  ]
+    "schema_version": 1,
+    "minigame_id": "skyline_demolition_race",
+    "total_duration_ms": 60000,
+    "events": [
+        { "t": 0, "action": "start" },
+        { "t": 1240, "action": "stomp_skyscraper" },
+        { "t": 2880, "action": "atomic_sweep", "value": 1 },
+        { "t": 59800, "action": "finish" },
+    ],
 }
 ```
 

@@ -1,16 +1,16 @@
 {
-  "name": "unix-tamagotchi-formatting",
-  "private": true,
-  "packageManager": "pnpm@11.1.1",
-  "scripts": {
-    "format": "pnpm run format:dart && pnpm run format:prettier",
-    "format:dart": "dart format apps/mobile",
-    "format:prettier": "prettier --write \"**/*.{md,json,yaml,yml}\"",
-    "format:check": "pnpm run format:dart:check && pnpm run format:prettier:check",
-    "format:dart:check": "dart format --output=none --set-exit-if-changed apps/mobile",
-    "format:prettier:check": "prettier --check \"**/*.{md,json,yaml,yml}\""
-  },
-  "devDependencies": {
-    "prettier": "3.10.3"
-  }
+    "name": "unix-tamagotchi-formatting",
+    "private": true,
+    "packageManager": "pnpm@11.1.1",
+    "scripts": {
+        "format": "pnpm run format:dart && pnpm run format:prettier",
+        "format:dart": "dart format apps/mobile",
+        "format:prettier": "prettier --write \"**/*.{md,json,yaml,yml}\"",
+        "format:check": "pnpm run format:dart:check && pnpm run format:prettier:check",
+        "format:dart:check": "dart format --output=none --set-exit-if-changed apps/mobile",
+        "format:prettier:check": "prettier --check \"**/*.{md,json,yaml,yml}\""
+    },
+    "devDependencies": {
+        "prettier": "3.10.3"
+    }
 }

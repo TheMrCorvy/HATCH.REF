@@ -8,14 +8,14 @@
 ## 1. Golden Rules for Every Agent
 
 1. **`Documentation/` is the Single Source of Truth**:
-   - Everything built in the codebase must strictly mirror `Documentation/`.
-   - **Mandatory Sync Rule**: At any moment that something has to be fixed, adjusted, or implemented in a way that differs from or is not yet covered by `Documentation/`, **you MUST update the relevant Markdown file(s) inside `Documentation/` alongside the code change**. Never allow the codebase and `Documentation/` to drift apart.
+    - Everything built in the codebase must strictly mirror `Documentation/`.
+    - **Mandatory Sync Rule**: At any moment that something has to be fixed, adjusted, or implemented in a way that differs from or is not yet covered by `Documentation/`, **you MUST update the relevant Markdown file(s) inside `Documentation/` alongside the code change**. Never allow the codebase and `Documentation/` to drift apart.
 2. **Follow the `agent_prompts/` Chained Execution Protocol**:
-   - All implementation prompts for features, phases, and bugfixes live in [`agent_prompts/`](agent_prompts/README.md).
-   - Each subfolder (`PoC/`, `Phase-1/`, `Phase-2/`, `Phase-3/`, `Phase-4/`, `Phase-5/`, `Bugfix-<feature-name>/`) contains one `README.md` entrypoint guide and one or more technical `.md` files.
-   - Always begin by reading the subfolder's `README.md`, which points to **Implementation File 1, Step 1**, and follow the explicit step-by-step chain (`README.md` → `File 1, Step 1` → `File 1, Step 2` → `File 2, Step 1` → ... → `Final Verification & Documentation Sync`).
+    - All implementation prompts for features, phases, and bugfixes live in [`agent_prompts/`](agent_prompts/README.md).
+    - Each subfolder (`PoC/`, `Phase-1/`, `Phase-2/`, `Phase-3/`, `Phase-4/`, `Phase-5/`, `Bugfix-<feature-name>/`) contains one `README.md` entrypoint guide and one or more technical `.md` files.
+    - Always begin by reading the subfolder's `README.md`, which points to **Implementation File 1, Step 1**, and follow the explicit step-by-step chain (`README.md` → `File 1, Step 1` → `File 1, Step 2` → `File 2, Step 1` → ... → `Final Verification & Documentation Sync`).
 3. **Human-in-the-Loop Clarity**:
-   - Keep all documentation, prompt chains, and architectural decisions clean, explicit, and well-structured so the human operator can inspect, steer, and hand off tasks across different AI models effortlessly.
+    - Keep all documentation, prompt chains, and architectural decisions clean, explicit, and well-structured so the human operator can inspect, steer, and hand off tasks across different AI models effortlessly.
 
 ---
 
@@ -58,23 +58,23 @@ tamagotchi/
 
 Every specification document must live in the `Documentation/` subfolder that matches the game domain it describes. No cross-domain catch-all files. When a new spec is needed or an existing behavior changes, update the matching folder before or alongside implementation:
 
-| Folder | Covers |
-| :--- | :--- |
-| `Architecture/` | System topology, framework choices, monorepo layout, backend design, state architecture |
-| `Design/` | Visual system, widget library, screen flows, wireframes, shader/rendering pipeline |
-| `Features/` | Functional specs for player-facing features and PoC/Phase scope boundaries |
-| `Plugins/` | Data-driven plugin engine contracts (bundles, scenarios, user actions, autonomous actions, customizations, minigames) |
-| `GameDesign/` | Game balance, stat curves, economy math, progression rules, progressive failure states |
-| `Furniture/` | Furniture catalog, data model, placement rules, progressive stat modifiers |
-| `Multiplayer/` | Shared kaiju care architecture (Couples & Friends), group types, one-time touch pairing, real-time sync |
-| `Ownership/` | Unified group ownership model (`SOLO`, `COUPLE`, `FRIENDS`), dissolution, solo ↔ group transitions |
-| `Payments/` | IAP architecture, store compliance, payout rules, anti-cheat |
-| `DevOps/` | CI/CD pipelines, build and release process |
-| `Contracts/` | OpenAPI spec, WebSocket AsyncAPI events |
-| `Customization/` | Per-user and group-scoped customizations (palettes, boot messages, clothing, rename) |
-| `NameGeneration/` | Automated JoJo-inspired kaiju naming pools and token-bank composition |
-| `Notifications/` | FCM/APNs push notification architecture and partner/group alerts |
-| `Security/` | Client/backend security hardening, self-hosted Supabase Docker setup, attack prevention |
+| Folder            | Covers                                                                                                                |
+| :---------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `Architecture/`   | System topology, framework choices, monorepo layout, backend design, state architecture                               |
+| `Design/`         | Visual system, widget library, screen flows, wireframes, shader/rendering pipeline                                    |
+| `Features/`       | Functional specs for player-facing features and PoC/Phase scope boundaries                                            |
+| `Plugins/`        | Data-driven plugin engine contracts (bundles, scenarios, user actions, autonomous actions, customizations, minigames) |
+| `GameDesign/`     | Game balance, stat curves, economy math, progression rules, progressive failure states                                |
+| `Furniture/`      | Furniture catalog, data model, placement rules, progressive stat modifiers                                            |
+| `Multiplayer/`    | Shared kaiju care architecture (Couples & Friends), group types, one-time touch pairing, real-time sync               |
+| `Ownership/`      | Unified group ownership model (`SOLO`, `COUPLE`, `FRIENDS`), dissolution, solo ↔ group transitions                    |
+| `Payments/`       | IAP architecture, store compliance, payout rules, anti-cheat                                                          |
+| `DevOps/`         | CI/CD pipelines, build and release process                                                                            |
+| `Contracts/`      | OpenAPI spec, WebSocket AsyncAPI events                                                                               |
+| `Customization/`  | Per-user and group-scoped customizations (palettes, boot messages, clothing, rename)                                  |
+| `NameGeneration/` | Automated JoJo-inspired kaiju naming pools and token-bank composition                                                 |
+| `Notifications/`  | FCM/APNs push notification architecture and partner/group alerts                                                      |
+| `Security/`       | Client/backend security hardening, self-hosted Supabase Docker setup, attack prevention                               |
 
 > **If a document spans two domains, split it.** Create one file per domain and cross-reference with a relative link.
 
@@ -108,20 +108,20 @@ Follow this order for each feature module or phase prompt chain:
 
 These decisions are final. Do not re-open them without explicit human approval.
 
-| Constraint | Value | Source |
-| :--- | :--- | :--- |
-| UI framework | Flutter 3.x + Dart 3 | `Architecture/02` |
-| Game engine | Flame 1.x (`flame` pub.dev) | `Architecture/02` |
-| State management | Riverpod 2.5+ (`flutter_riverpod`) | `Architecture/02` |
-| Local storage | Hive (`hive_flutter`) | `Architecture/02` |
-| Backend (Phase 2+) | Self-hosted Supabase (`supabase_flutter`) | `Architecture/02`, `Security/02` |
-| Font | VT323 via `google_fonts` | `Design/01` |
-| Dithering algorithm | Ordered 4×4 Bayer matrix (screen-space) | `Design/06` |
-| Shader registration | Must declare in `pubspec.yaml` under `flutter.shaders` | `Design/06` |
-| Upscaling | `FilterQuality.none` (nearest-neighbor) | `Design/06` |
-| Shader texture binding | `shader.setImageSampler(index, image)` | `Design/06` |
-| PoC platform | Android-only (`PoC` & `Phase-1`); iOS in `Phase-3` | `Features/04` |
-| PoC backend | 100% offline (Hive + local JSON manifest); Supabase in `Phase-2` | `Features/04` |
+| Constraint             | Value                                                            | Source                           |
+| :--------------------- | :--------------------------------------------------------------- | :------------------------------- |
+| UI framework           | Flutter 3.x + Dart 3                                             | `Architecture/02`                |
+| Game engine            | Flame 1.x (`flame` pub.dev)                                      | `Architecture/02`                |
+| State management       | Riverpod 2.5+ (`flutter_riverpod`)                               | `Architecture/02`                |
+| Local storage          | Hive (`hive_flutter`)                                            | `Architecture/02`                |
+| Backend (Phase 2+)     | Self-hosted Supabase (`supabase_flutter`)                        | `Architecture/02`, `Security/02` |
+| Font                   | VT323 via `google_fonts`                                         | `Design/01`                      |
+| Dithering algorithm    | Ordered 4×4 Bayer matrix (screen-space)                          | `Design/06`                      |
+| Shader registration    | Must declare in `pubspec.yaml` under `flutter.shaders`           | `Design/06`                      |
+| Upscaling              | `FilterQuality.none` (nearest-neighbor)                          | `Design/06`                      |
+| Shader texture binding | `shader.setImageSampler(index, image)`                           | `Design/06`                      |
+| PoC platform           | Android-only (`PoC` & `Phase-1`); iOS in `Phase-3`               | `Features/04`                    |
+| PoC backend            | 100% offline (Hive + local JSON manifest); Supabase in `Phase-2` | `Features/04`                    |
 
 ---
 
@@ -138,7 +138,9 @@ These gaps are flagged in `Design/06` and must be resolved and documented in `Do
 ## 7. Phase & Milestone Checklist Overview
 
 ### `agent_prompts/PoC/` — Milestone 1.1 (Initial Offline PoC)
+
 Everything in the frontend plugin layer must be **100% generic and data-driven**, reading from `assets/manifests/poc_default_manifest.json`.
+
 - [ ] Design system & dynamic palette theme (`lib/core/theme/`)
 - [ ] Terminal widget library (`lib/core/widgets/`)
 - [ ] Bayer dither shader + Flame integration (`lib/core/dither_engine/`)
@@ -153,6 +155,7 @@ Everything in the frontend plugin layer must be **100% generic and data-driven**
 - [ ] Full test suite (unit + widget + integration)
 
 ### Subsequent Phases in `agent_prompts/`
+
 - **`agent_prompts/Phase-1/` (Milestone 1.2)**: Kaiju Exhaustion state when vital stats hit `0` + offline polish.
 - **`agent_prompts/Phase-2/`**: Self-hosted Supabase backend, Auth, dynamic plugin manifest sync, base Furniture Store (core stats), Kaiju rename.
 - **`agent_prompts/Phase-3/`**: iOS build, Kaiju Aging, Extended Stats (`INTEL`, `COMFORT`, `HYDRATION`, `HP`) + gated furniture (`WORK_STN` / `itm_desk`), Clinic Recovery (`hospital_recovery`).

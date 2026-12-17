@@ -8,11 +8,12 @@
 ## 1. General Explanation & Scope
 
 This folder contains the chained technical prompts for **Phase 3**:
+
 - **iOS Build & Impeller Validation**: iOS target configuration, Metal/Impeller shader verification, and APNs setup.
 - **Kaiju Lifecycle & Aging (`EVO_MGR`)**: `kaiju_lifecycle_config`, `age_in_days` progression, stage transitions (`baby` → `child` → `young` → `adult` → `elder`), and dynamic sprite/decay scaling. Start existing cloud specimens at the configured Child threshold and new adoptions at Baby. Gate `crush_tank` to Young and Adult.
 - **Extended Stats (`extended_stats`) + Gated Furniture (`WORK_STN` / `itm_desk`)**:
-  - Introduces `intel`, `comfort`, `hydration`, and `hp` in `kaijus.extended_stats`.
-  - Ships the furniture items that modify or unlock those exact stats/actions alongside them — specifically **`WORK_STN` (`itm_desk`, Desktop & Chair)** which unlocks the `destruction_study` (`required_furniture: ["itm_desk"]`) plugin to raise `intel`.
+    - Introduces `intel`, `comfort`, `hydration`, and `hp` in `kaijus.extended_stats`.
+    - Ships the furniture items that modify or unlock those exact stats/actions alongside them — specifically **`WORK_STN` (`itm_desk`, Desktop & Chair)** which unlocks the `destruction_study` (`required_furniture: ["itm_desk"]`) plugin to raise `intel`.
 - **Autonomous activities** follow [Plugins/03](../../Documentation/Plugins/03-non-user-triggered-actions.md). Choose clinic recovery, paid work, advanced study or basic study in that order among eligible activities.
 - **Clinic Recovery (`hospital_recovery` / `hospital_bed`)**: Autonomous medical containment scenario triggered on severe exhaustion or low `hp`.
 

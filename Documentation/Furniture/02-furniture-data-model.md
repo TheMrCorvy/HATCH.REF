@@ -30,11 +30,11 @@ The Unix Tamagotchi ecosystem groups kaijus, but limits true asset ownership to 
 > [!IMPORTANT]
 > A user's `purchased_by_user_id` **never changes**. This ensures no loss of virtual property when relationships/groups change.
 
-*   **Group Sharing:** All members (`SOLO`, `COUPLE`, `FRIENDS`) in a group can see the furniture in their shared habitat. Only placed items (non-null slot) count toward the 12-unit limit or provide effects. Any kaiju belonging to the group receives the passive stat modifiers and action unlocks (e.g., `itm_desk` unlocking `destruction_study`).
-*   **Dissolution Protocol:** If a group is dissolved (e.g., a COUPLE breaks up):
-    *   The backend triggers a re-assignment query.
-    *   Move only instances from the closing group to each purchaser’s SOLO inventory and set `position_slot = NULL` before deleting the group.
-    *   Preserve the existing SOLO layout. Returned items grant no benefits until placed again.
+- **Group Sharing:** All members (`SOLO`, `COUPLE`, `FRIENDS`) in a group can see the furniture in their shared habitat. Only placed items (non-null slot) count toward the 12-unit limit or provide effects. Any kaiju belonging to the group receives the passive stat modifiers and action unlocks (e.g., `itm_desk` unlocking `destruction_study`).
+- **Dissolution Protocol:** If a group is dissolved (e.g., a COUPLE breaks up):
+    - The backend triggers a re-assignment query.
+    - Move only instances from the closing group to each purchaser’s SOLO inventory and set `position_slot = NULL` before deleting the group.
+    - Preserve the existing SOLO layout. Returned items grant no benefits until placed again.
 
 ## 3. Dart Data Models
 
@@ -63,7 +63,7 @@ class FurnitureItem with _$FurnitureItem {
 
 ## 4. State Management (Riverpod)
 
-The Riverpod layer monitors the active group ID and fetches the respective furniture subset. 
+The Riverpod layer monitors the active group ID and fetches the respective furniture subset.
 
 ```dart
 // lib/providers/furniture_provider.dart
@@ -71,9 +71,9 @@ The Riverpod layer monitors the active group ID and fetches the respective furni
 final activeGroupFurnitureProvider = FutureProvider<List<FurnitureItem>>((ref) async {
   final currentGroupId = ref.watch(currentGroupIdProvider);
   final repository = ref.read(furnitureRepositoryProvider);
-  
+
   if (currentGroupId == null) return [];
-  
+
   return await repository.fetchFurnitureForGroup(currentGroupId);
 });
 ```

@@ -1,17 +1,19 @@
 # Ownership: 02 Group Dissolution & Kaiju Cloning
 
 ## 1. Dissolution Overview
+
 Any member can leave without a vote. If at least two members remain, the group continues with its original Kaijus. Only the departing member is eligible for clones and receives their own items. If a two-person group loses either member, close it and evaluate **both** players for SOLO clones. Snapshot membership before removal.
 
 A voluntary request to close the whole group follows a separate vote. Any member may initiate it. Count the initiator’s approval once. COUPLE needs both approvals. FRIENDS needs a strict majority, `floor(n / 2) + 1`.
 
-| Members | 2 | 3 | 4 | 5 | 6 |
-|---|---|---|---|---|---|
-| Approvals | 2 | 2 | 3 | 3 | 4 |
+| Members   | 2   | 3   | 4   | 5   | 6   |
+| --------- | --- | --- | --- | --- | --- |
+| Approvals | 2   | 2   | 3   | 3   | 4   |
 
 Record one response per member in `dissolution_votes`. Only approvals count toward `votes_cast`. An unresolved request expires after 48 hours. Verify membership and quorum under lock before applying a decision. A changed electorate requires a fresh vote.
 
 ## 2. Kaiju Cloning Protocol
+
 Upon group dissolution, **each eligible member receives a clone of every shared Kaiju**, placed into their personal `SOLO` group.
 
 ### One grant per player and group
@@ -32,10 +34,12 @@ ALTER TABLE public.group_clone_grants ENABLE ROW LEVEL SECURITY;
 ```
 
 ### Clone Properties
+
 - **Retained**: Kaiju type, nickname, current stats (hunger, energy, happiness), extended stats, status flags, age, `age_updated_at` and sprite references. Recompute benefits from the receiving room’s placed items.
 - **New**: The clone receives a NEW unique `UUID` and a new `last_interaction_at` timestamp.
 
 ## 3. Asset Reconciliation
+
 > [!NOTE]
 > Items and customizations are bound to the original purchaser to prevent duplication exploits.
 
@@ -43,6 +47,7 @@ ALTER TABLE public.group_clone_grants ENABLE ROW LEVEL SECURITY;
 - **Customizations**: Personal preferences stay with the user. Return shared clothing and skins to their owners. Cloned nicknames persist. Preserve each SOLO room’s existing settings and occupied slots.
 
 ## 4. Dissolution Sequence
+
 ```mermaid
 sequenceDiagram
     participant MemberA
@@ -75,4 +80,5 @@ Only the server calls `dissolve_group_and_clone_kaijus()`. The same reconciliati
 5. Notify clients after commit.
 
 ## 6. Edge Cases
-- **Kicked Members**: If removal is supported in a future release and a member is involuntarily removed from a group, the *exact same cloning rules apply*. Prior grants still count.
+
+- **Kicked Members**: If removal is supported in a future release and a member is involuntarily removed from a group, the _exact same cloning rules apply_. Prior grants still count.

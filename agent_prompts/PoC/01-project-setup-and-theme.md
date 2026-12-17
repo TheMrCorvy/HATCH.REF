@@ -8,9 +8,11 @@
 ## Step 1: Bootstrap `apps/mobile` & Configure `pubspec.yaml`
 
 ### Objective
+
 Create the Android-first Flutter project inside `apps/mobile/`, initialize the required asset directories (`assets/manifests/`, `assets/shaders/`, `assets/sprites/kaijus/`, `assets/sprites/scenarios/`), and configure `pubspec.yaml` with the locked PoC dependency stack (no `build_runner` required).
 
 ### Commands to Run
+
 From the repository root:
 
 ```bash
@@ -18,6 +20,7 @@ flutter create --platforms=android --org com.unixtamagotchi --project-name tamag
 ```
 
 Create the asset and source subdirectories inside `apps/mobile/`:
+
 - `apps/mobile/assets/manifests/`
 - `apps/mobile/assets/shaders/`
 - `apps/mobile/assets/sprites/kaijus/`
@@ -39,6 +42,7 @@ Create the asset and source subdirectories inside `apps/mobile/`:
 - `apps/mobile/lib/features/evolution/view/`
 
 ### Target File: `apps/mobile/pubspec.yaml`
+
 Replace `apps/mobile/pubspec.yaml` with:
 
 ```yaml
@@ -48,65 +52,67 @@ publish_to: "none"
 version: 1.0.4+1
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
-  flutter: ">=3.19.0"
+    sdk: ">=3.3.0 <4.0.0"
+    flutter: ">=3.19.0"
 
 dependencies:
-  flutter:
-    sdk: flutter
+    flutter:
+        sdk: flutter
 
-  # Reactive State Management
-  flutter_riverpod: ^2.5.1
+    # Reactive State Management
+    flutter_riverpod: ^2.5.1
 
-  # 2D Game Engine (Viewport & Sprite Animation)
-  flame: ^1.18.0
+    # 2D Game Engine (Viewport & Sprite Animation)
+    flame: ^1.18.0
 
-  # Local Offline Binary Storage (PoC)
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
+    # Local Offline Binary Storage (PoC)
+    hive: ^2.2.3
+    hive_flutter: ^1.1.0
 
-  # Terminal Monospace Typography (VT323)
-  google_fonts: ^6.2.1
+    # Terminal Monospace Typography (VT323)
+    google_fonts: ^6.2.1
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^3.0.0
-  flame_test: ^1.16.0
+    flutter_test:
+        sdk: flutter
+    flutter_lints: ^3.0.0
+    flame_test: ^1.16.0
 
 flutter:
-  uses-material-design: true
-  assets:
-    - assets/manifests/poc_default_manifest.json
-    - assets/sprites/kaijus/
-    - assets/sprites/scenarios/
-  shaders:
-    - assets/shaders/bayer_dither.frag
+    uses-material-design: true
+    assets:
+        - assets/manifests/poc_default_manifest.json
+        - assets/sprites/kaijus/
+        - assets/sprites/scenarios/
+    shaders:
+        - assets/shaders/bayer_dither.frag
 ```
 
 ### Target File: `apps/mobile/analysis_options.yaml`
+
 Ensure `apps/mobile/analysis_options.yaml` contains clean lint rules:
 
 ```yaml
 include: package:flutter_lints/flutter.yaml
 
 linter:
-  rules:
-    prefer_const_constructors: true
-    prefer_const_literals_to_create_immutables: true
-    prefer_final_fields: true
+    rules:
+        prefer_const_constructors: true
+        prefer_const_literals_to_create_immutables: true
+        prefer_final_fields: true
 ```
 
 ### Bootstrap Placeholders (Required Before Running `flutter pub get`)
+
 Create a temporary minimal `apps/mobile/assets/manifests/poc_default_manifest.json` (this will be populated with the full manifest in File 05):
 
 ```json
 {
-  "timestamp": "2026-10-31T00:00:00.000Z",
-  "plugins": [],
-  "scenarios": [],
-  "actions": [],
-  "customizations": []
+    "timestamp": "2026-10-31T00:00:00.000Z",
+    "plugins": [],
+    "scenarios": [],
+    "actions": [],
+    "customizations": []
 }
 ```
 
@@ -132,7 +138,9 @@ void main() {
 ```
 
 ### Step 1 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter pub get
 ```
@@ -144,12 +152,15 @@ flutter pub get
 ## Step 2: Implement Dynamic `AppPalette` & Industrial Terminal `AppTheme`
 
 ### Objective
+
 Implement the semantic palette token extension (`AppPalette`) and `AppTheme` in `lib/core/theme/` so that:
+
 1. No widget ever hardcodes color hex literals.
 2. Selecting any `PALETTE` customization plugin dynamically updates both the Flutter widget tree (`Theme.of(context).extension<AppPalette>()!`) and the `bayer_dither.frag` shader uniforms (`uColorLight`, `uColorDark`).
 3. Typography uses `VT323` via `google_fonts` across the entire app.
 
 ### Target File: `apps/mobile/lib/core/theme/app_palette.dart`
+
 Create `apps/mobile/lib/core/theme/app_palette.dart`:
 
 ```dart
@@ -310,6 +321,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
 ```
 
 ### Target File: `apps/mobile/lib/core/theme/app_theme.dart`
+
 Create `apps/mobile/lib/core/theme/app_theme.dart`:
 
 ```dart
@@ -407,7 +419,9 @@ class AppTheme {
 ```
 
 ### Step 2 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/core/theme
 ```

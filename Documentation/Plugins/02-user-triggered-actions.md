@@ -11,6 +11,7 @@ In Phase 2, `crush_tank` has no age bounds. In Phase 3 and later apply the Young
 User-triggered actions represent interactions initiated directly by the player tapping a terminal button in the UI.
 
 Everything is **data-driven**:
+
 - In the initial PoC (Milestone 1.1), **Eat**, **Sleep**, and **Play** are defined in the bundled JSON manifest (`poc_default_manifest.json`) and executed by `GenericUserActionExecutor`.
 - In Phase 2+, seasonal events or special abilities (such as **Crush Tanks** or **Search for Relic**) are created and enabled in the backend `action_plugins` table by the product team. They automatically appear as interactive buttons in the UI without any client code changes.
 
@@ -146,42 +147,42 @@ class GenericUserActionExecutor {
 
 ```json
 [
-  {
-    "id": "eat",
-    "plugin_id": "core_base",
-    "display_name": "Eat",
-    "action_type": "USER_TRIGGERED",
-    "is_enabled": true,
-    "target_scenario_id": "default_room",
-    "parameters": {
-      "hunger_delta": 25,
-      "energy_delta": -5,
-      "happiness_delta": 5,
-      "animation_sequence": "eating",
-      "duration_ms": 3500,
-      "success_message": "Fed {nickname} a ball of human people. Hunger +25%"
+    {
+        "id": "eat",
+        "plugin_id": "core_base",
+        "display_name": "Eat",
+        "action_type": "USER_TRIGGERED",
+        "is_enabled": true,
+        "target_scenario_id": "default_room",
+        "parameters": {
+            "hunger_delta": 25,
+            "energy_delta": -5,
+            "happiness_delta": 5,
+            "animation_sequence": "eating",
+            "duration_ms": 3500,
+            "success_message": "Fed {nickname} a ball of human people. Hunger +25%"
+        }
+    },
+    {
+        "id": "crush_tank",
+        "plugin_id": "military_defense_event",
+        "display_name": "Crush Tanks",
+        "action_type": "USER_TRIGGERED",
+        "is_enabled": true,
+        "target_scenario_id": "metropolis_ruins",
+        "min_age_phase": "young",
+        "max_age_phase": "adult",
+        "blocking_conditions": ["is_sick", "is_exhausted"],
+        "parameters": {
+            "min_energy": 25,
+            "hunger_delta": -20,
+            "energy_delta": -25,
+            "happiness_delta": 40,
+            "credit_reward": 25,
+            "animation_sequence": "tank_crush_stomp",
+            "duration_ms": 4000,
+            "success_message": "{nickname} pulverized incoming military tanks! Joy +40%, Salvaged 25 credits!"
+        }
     }
-  },
-  {
-    "id": "crush_tank",
-    "plugin_id": "military_defense_event",
-    "display_name": "Crush Tanks",
-    "action_type": "USER_TRIGGERED",
-    "is_enabled": true,
-    "target_scenario_id": "metropolis_ruins",
-    "min_age_phase": "young",
-    "max_age_phase": "adult",
-    "blocking_conditions": ["is_sick", "is_exhausted"],
-    "parameters": {
-      "min_energy": 25,
-      "hunger_delta": -20,
-      "energy_delta": -25,
-      "happiness_delta": 40,
-      "credit_reward": 25,
-      "animation_sequence": "tank_crush_stomp",
-      "duration_ms": 4000,
-      "success_message": "{nickname} pulverized incoming military tanks! Joy +40%, Salvaged 25 credits!"
-    }
-  }
 ]
 ```

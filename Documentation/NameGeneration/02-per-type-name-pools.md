@@ -13,28 +13,29 @@ The naming system draws explicit structural and thematic inspiration from **Stan
 ```
 
 Examples from the source material:
-| Stand Name | Part | Band / Album Origin |
-| :--- | :--- | :--- |
-| **Star Platinum** | Part 3 | — |
-| **Crazy Diamond** | Part 4 | Pink Floyd — *Shine On You Crazy Diamond* |
-| **King Crimson** | Part 5 | King Crimson (band) |
-| **Gold Experience** | Part 5 | Prince — *Gold Experience* |
-| **Silver Chariot** | Part 3 | — |
-| **Killer Queen** | Part 4 | Queen — *Killer Queen* |
-| **Soft Machine** | Part 5 | Soft Machine (band) |
-| **White Album** | Part 5 | The Beatles — *The White Album* |
-| **Moody Blues** | Part 4 | The Moody Blues (band) |
-| **Sticky Fingers** | Part 5 | The Rolling Stones — *Sticky Fingers* |
-| **Harvest** | Part 4 | Neil Young — *Harvest* |
-| **Aerosmith** | Part 5 | Aerosmith (band) |
-| **Cream** | Part 3 | Cream (band) |
-| **Pearl Jam** | Part 4 | Pearl Jam (band) |
-| **Beach Boy** | Part 4 | The Beach Boys (band) |
-| **Emperor** | Part 3 | — |
-| **Made in Heaven** | Part 6 | Queen — *Made in Heaven* |
-| **Stone Free** | Part 6 | Jimi Hendrix — *Stone Free* |
-| **Tusk** | Part 7 | Fleetwood Mac — *Tusk* |
-| **Dirty Deeds Done Dirt Cheap** | Part 7 | AC/DC — *Dirty Deeds Done Dirt Cheap* |
+
+| Stand Name                      | Part   | Band / Album Origin                       |
+| :------------------------------ | :----- | :---------------------------------------- |
+| **Star Platinum**               | Part 3 | —                                         |
+| **Crazy Diamond**               | Part 4 | Pink Floyd — _Shine On You Crazy Diamond_ |
+| **King Crimson**                | Part 5 | King Crimson (band)                       |
+| **Gold Experience**             | Part 5 | Prince — _Gold Experience_                |
+| **Silver Chariot**              | Part 3 | —                                         |
+| **Killer Queen**                | Part 4 | Queen — _Killer Queen_                    |
+| **Soft Machine**                | Part 5 | Soft Machine (band)                       |
+| **White Album**                 | Part 5 | The Beatles — _The White Album_           |
+| **Moody Blues**                 | Part 4 | The Moody Blues (band)                    |
+| **Sticky Fingers**              | Part 5 | The Rolling Stones — _Sticky Fingers_     |
+| **Harvest**                     | Part 4 | Neil Young — _Harvest_                    |
+| **Aerosmith**                   | Part 5 | Aerosmith (band)                          |
+| **Cream**                       | Part 3 | Cream (band)                              |
+| **Pearl Jam**                   | Part 4 | Pearl Jam (band)                          |
+| **Beach Boy**                   | Part 4 | The Beach Boys (band)                     |
+| **Emperor**                     | Part 3 | —                                         |
+| **Made in Heaven**              | Part 6 | Queen — _Made in Heaven_                  |
+| **Stone Free**                  | Part 6 | Jimi Hendrix — _Stone Free_               |
+| **Tusk**                        | Part 7 | Fleetwood Mac — _Tusk_                    |
+| **Dirty Deeds Done Dirt Cheap** | Part 7 | AC/DC — _Dirty Deeds Done Dirt Cheap_     |
 
 The kaiju designation pools mirror this structure: expressive tokens that stand on their own as cool system identifiers, but carry an additional layer of meaning for JoJo fans.
 
@@ -73,11 +74,11 @@ BEACH_BOY_CURRENT
 
 ### Rarity Tiers
 
-| Rarity | Names | Probability |
-| :--- | :--- | :--- |
-| `common` | All 2-token names (e.g. `CRAZY_DIAMOND`, `SOFT_MACHINE`) | 60% |
-| `rare` | All 3-token names (e.g. `CRAZY_DIAMOND_PULSE`) | 40% |
-| `legendary` | — *(empty tier, its 5% falls through to rare)* | 0% |
+| Rarity      | Names                                                    | Probability |
+| :---------- | :------------------------------------------------------- | :---------- |
+| `common`    | All 2-token names (e.g. `CRAZY_DIAMOND`, `SOFT_MACHINE`) | 60%         |
+| `rare`      | All 3-token names (e.g. `CRAZY_DIAMOND_PULSE`)           | 40%         |
+| `legendary` | — _(empty tier, its 5% falls through to rare)_           | 0%          |
 
 ### Examples in UI
 
@@ -124,11 +125,11 @@ KILLER_QUEEN_CASCADE
 
 ### Rarity Tiers
 
-| Rarity | Names | Probability |
-| :--- | :--- | :--- |
-| `common` | All 2-token names (e.g. `KING_CRIMSON`, `KILLER_QUEEN`) | 60% |
-| `rare` | 3-token names except the legendary entry (e.g. `STAR_PLATINUM_VOID`) | 35% |
-| `legendary` | `GOLD_EXPERIENCE_REQUIEM` | 5% |
+| Rarity      | Names                                                                | Probability |
+| :---------- | :------------------------------------------------------------------- | :---------- |
+| `common`    | All 2-token names (e.g. `KING_CRIMSON`, `KILLER_QUEEN`)              | 60%         |
+| `rare`      | 3-token names except the legendary entry (e.g. `STAR_PLATINUM_VOID`) | 35%         |
+| `legendary` | `GOLD_EXPERIENCE_REQUIEM`                                            | 5%          |
 
 > `GOLD_EXPERIENCE_REQUIEM` is the legendary-tier name for `cyber_godzilla` (Cybernetic Titan) specimens. In JoJo's Bizarre Adventure, Requiem is the transcendent evolution of a Stand — fitting for the rarest designation a specimen can receive.
 
@@ -148,6 +149,7 @@ SUB_SYS: KING_CRIMSON_LOOP    0X4F92 // 1.0.4-BETA    18:53:19
 The following types are reserved for future Titan catalog expansions. Their name pools are pre-designed here to accelerate future inclusion.
 
 ### `titan_rodan` (TITAN_RODAN)
+
 **Archetype:** High-velocity volcanic saurian Titan. Supersonic aerial shockwaves, geothermal heat, volcanic embers.
 
 **Thematic Stand sources:** Magician's Red (flame manipulation), Aerosmith (high-speed aerial bombardment), Tower of Gray (hypersonic velocity), The Sun (radiant thermal emission).
@@ -166,6 +168,7 @@ SOLAR_NODE
 ```
 
 ### `titan_ghidorah` (TITAN_GHIDORAH)
+
 **Archetype:** Three-headed golden apex bio-terror. Gravity beams, cosmic storm generation, planetary extinction.
 
 **Thematic Stand sources:** Gold Experience Requiem (golden supremacy), Made in Heaven (cosmic acceleration), Weather Report / Heavy Weather (storm generation), Wonder of U (inevitable catastrophe).
@@ -184,6 +187,7 @@ TRI_CORE_EXTINCTION
 ```
 
 ### `titan_mothra` (TITAN_MOTHRA)
+
 **Archetype:** Divine lepidopteran titan. Bioluminescent scales, reflective aura, rebirth lifecycle.
 
 **Thematic Stand sources:** Hierophant Green (reflective emerald scales), Hermit Purple (ancient psychic resonance), Pearl Jam (restorative vitality), Cinderella (aesthetic metamorphosis).
@@ -208,27 +212,27 @@ When a new `kaiju_type` is registered in `kaiju_catalog`, a matching name pool m
 
 1. **Define the archetype** — 2-3 sentences describing the kaiju's personality and power theme.
 2. **Select 3–5 source Stands** from JoJo's Bizarre Adventure that match the archetype. Prefer Stands with:
-   - Evocative band/album origin names.
-   - Thematic alignment with the kaiju's stats profile (e.g., a high-energy kaiju → aggressive Stand names).
+    - Evocative band/album origin names.
+    - Thematic alignment with the kaiju's stats profile (e.g., a high-energy kaiju → aggressive Stand names).
 3. **Compose the pool** following the token structure rules (Section 3 of [01-name-generation-overview.md](./01-name-generation-overview.md)):
-   - Minimum 8 names per pool.
-   - At least 4 common (2-token) names.
-   - At least 3 rare (3-token) names.
-   - 0–1 legendary (3–5-token) names.
+    - Minimum 8 names per pool.
+    - At least 4 common (2-token) names.
+    - At least 3 rare (3-token) names.
+    - 0–1 legendary (3–5-token) names.
 4. **Add synthetic lore suffixes** where needed to reach the required count: `_VOID`, `_CORE`, `_PULSE`, `_LOOP`, `_NODE`, `_SIGNAL`, `_TRACE`, `_ECHO`, `_VECTOR`, `_GLITCH`, `_HACK`, `_CASCADE`, `_NULL`, `_PIERCE`, `_LOCK`, `_BURST`, `_DRIFT`, `_FROST`, `_HUM`, `_BLOOM`.
 5. For bundled PoC types, update `lib/core/naming/kaiju_name_generator.dart`. From Phase 2, populate `name_pools` for each supported catalog type.
 
 ### Suffix Reference Table
 
-| Suffix | Connotation | Best Paired With |
-| :--- | :--- | :--- |
-| `_VOID` | Absence, dissolution | Dark/speed Stands |
-| `_REQUIEM` | Transcendence, apex form | Gold/legendary names only |
-| `_LOOP` | Time disruption, cyclical | Crimson/temporal Stands |
-| `_ECHO` | Memory, resonance | Moody/precision Stands |
-| `_PULSE` | Vital energy, heartbeat | Repair/growth Stands |
-| `_GLITCH` | Digital corruption, chaos | Hacker archetypes |
-| `_CORE` | Fundamental essence | Universal |
-| `_NODE` | Network endpoint, organic growth | Swarm/root Stands |
-| `_CASCADE` | Chain reaction, explosion | Explosive Stands |
-| `_NULL` | Negation, zero-state | Void/darkness Stands |
+| Suffix     | Connotation                      | Best Paired With          |
+| :--------- | :------------------------------- | :------------------------ |
+| `_VOID`    | Absence, dissolution             | Dark/speed Stands         |
+| `_REQUIEM` | Transcendence, apex form         | Gold/legendary names only |
+| `_LOOP`    | Time disruption, cyclical        | Crimson/temporal Stands   |
+| `_ECHO`    | Memory, resonance                | Moody/precision Stands    |
+| `_PULSE`   | Vital energy, heartbeat          | Repair/growth Stands      |
+| `_GLITCH`  | Digital corruption, chaos        | Hacker archetypes         |
+| `_CORE`    | Fundamental essence              | Universal                 |
+| `_NODE`    | Network endpoint, organic growth | Swarm/root Stands         |
+| `_CASCADE` | Chain reaction, explosion        | Explosive Stands          |
+| `_NULL`    | Negation, zero-state             | Void/darkness Stands      |

@@ -8,12 +8,15 @@
 ## Step 1: Immutable Domain Models & JoJo Name Generator
 
 ### Objective
+
 Implement:
+
 1. `AgePhase` enum (`lib/models/age_phase.dart`) — Starts at `AgePhase.child` in the PoC so `eat`, `sleep`, and `play` are all unlocked from adoption.
 2. `KaijuInstance` & `MoodState` (`lib/models/kaiju_state.dart`) — Hand-written `@immutable` model with `copyWith`, manual `toJson`/`fromJson`, 3 core stats (`hunger`, `energy`, `happiness`), `solo_local` group ownership, and derived mood state (`GameDesign/01 § 3`).
 3. `generateKaijuName` (`lib/core/naming/kaiju_name_generator.dart`) — Curated JoJo's Bizarre Adventure Stand-inspired per-type name pools (`godzilla` & `cyber_godzilla`) with rarity weighting (`60%` common 2-token, `35%` rare 3-token, `5%` legendary `GOLD_EXPERIENCE_REQUIEM`).
 
 ### Target File: `apps/mobile/lib/models/age_phase.dart`
+
 Create `apps/mobile/lib/models/age_phase.dart`:
 
 ```dart
@@ -35,6 +38,7 @@ extension AgePhaseName on AgePhase {
 ```
 
 ### Target File: `apps/mobile/lib/models/kaiju_state.dart`
+
 Create `apps/mobile/lib/models/kaiju_state.dart`:
 
 ```dart
@@ -193,6 +197,7 @@ class KaijuInstance {
 ```
 
 ### Target File: `apps/mobile/lib/core/naming/kaiju_name_generator.dart`
+
 Create `apps/mobile/lib/core/naming/kaiju_name_generator.dart`:
 
 ```dart
@@ -296,7 +301,9 @@ String generateKaijuName(String kaijuType, {Random? random}) {
 ```
 
 ### Step 1 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/models lib/core/naming
 ```
@@ -308,15 +315,18 @@ flutter analyze lib/models lib/core/naming
 ## Step 2: Offline Hive Storage & Deterministic Stat Decay
 
 ### Objective
+
 Implement:
+
 1. `computeElapsedOfflineState` (`lib/state/stat_decay_calculator.dart`) — Exact mathematical formula from `Documentation/GameDesign/02-balance-curves-and-math.md § 3`:
-   - Active Kaiju: `-5.0/hr` hunger, `-4.0/hr` energy, `-6.0/hr` happiness.
-   - Standby Kaiju: `0.1x` multiplier (`-0.5/hr` hunger, `-0.4/hr` energy, `-0.6/hr` happiness).
-   - Ignores intervals `< 0.02` hours (`< 1.2` minutes).
-   - Clamps strictly to `[0, 100]`.
+    - Active Kaiju: `-5.0/hr` hunger, `-4.0/hr` energy, `-6.0/hr` happiness.
+    - Standby Kaiju: `0.1x` multiplier (`-0.5/hr` hunger, `-0.4/hr` energy, `-0.6/hr` happiness).
+    - Ignores intervals `< 0.02` hours (`< 1.2` minutes).
+    - Clamps strictly to `[0, 100]`.
 2. `OfflineStorageService` (`lib/state/offline_storage_service.dart`) — Persists and hydrates `GameState` and `SettingsState` to/from a local Hive box (`tamagotchi_poc_box`), with an in-memory fallback for unit tests that don't initialize Hive on disk.
 
 ### Target File: `apps/mobile/lib/state/stat_decay_calculator.dart`
+
 Create `apps/mobile/lib/state/stat_decay_calculator.dart`:
 
 ```dart
@@ -353,6 +363,7 @@ KaijuInstance computeElapsedOfflineState({
 ```
 
 ### Target File: `apps/mobile/lib/state/offline_storage_service.dart`
+
 Create `apps/mobile/lib/state/offline_storage_service.dart`:
 
 ```dart
@@ -398,7 +409,9 @@ class OfflineStorageService {
 ```
 
 ### Step 2 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/state
 ```
@@ -410,7 +423,9 @@ flutter analyze lib/state
 ## Step 3: Implement Settings Notifier (`SettingsNotifier`)
 
 ### Objective
+
 Implement `SettingsState` and `SettingsNotifier` (`lib/state/settings_notifier.dart`) to manage:
+
 - Hardware diagnostic controls in `04:CONF` (`[ SYS_DIAG ]`): `audioGain` (`0..100`), `isMuted`, `osLuminance` (`0..100` mapped to shader `uLuminanceBias`), and `refreshRateHz` (`15`, `30`, or `60`).
 - Per-user customization preferences in `04:CONF` (`[ CUSTOMIZE ]`): `activePaletteId` (defaulting to `'palette_classic_khaki'`) and `bootMessage` (defaulting to `'INITIALIZING VIRTUAL HABITAT... TITAN SPECIMEN OBSERVED.'`).
 - Keystroke click sound (`SystemSound.play(SystemSoundType.click)`) and haptic tap feedback (`HapticFeedback.selectionClick()`) per `GameDesign/01 § 4`.
@@ -418,6 +433,7 @@ Implement `SettingsState` and `SettingsNotifier` (`lib/state/settings_notifier.d
 > **Note on `KaijuStateNotifier` and `InventoryNotifier`**: Since `KaijuStateNotifier.executePluginAction` depends on `ActionPluginConfig` and `GenericUserActionExecutor`, we will create the plugin models and executors in File `05-generic-plugin-engine.md` Step 1, and complete `KaijuStateNotifier` + `InventoryNotifier` in File `05-generic-plugin-engine.md` Step 2 so every intermediate step compiles with 0 errors.
 
 ### Target File: `apps/mobile/lib/state/settings_notifier.dart`
+
 Create `apps/mobile/lib/state/settings_notifier.dart`:
 
 ```dart
@@ -571,7 +587,9 @@ final settingsProvider =
 ```
 
 ### Step 3 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/state lib/models lib/core
 ```

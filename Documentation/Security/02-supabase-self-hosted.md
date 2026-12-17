@@ -69,6 +69,7 @@ GOTRUE_SMTP_PASS=
 ```
 
 ### Key Generation
+
 ```bash
 # Generate PostgreSQL password
 openssl rand -base64 32
@@ -90,37 +91,38 @@ openssl rand -base64 32
 ```yaml
 # docker-compose.yml excerpt
 networks:
-  proxy_edge: {}
-  supabase_internal:
-    driver: bridge
-    internal: true   # no direct internet access for internal services
+    proxy_edge: {}
+    supabase_internal:
+        driver: bridge
+        internal: true # no direct internet access for internal services
 
 services:
-  db:
-    image: supabase/postgres:15.x.x   # pin version — never use :latest
-    networks:
-      - supabase_internal
-    # No ports: exposed — PostgreSQL is NOT reachable from outside Docker
+    db:
+        image: supabase/postgres:15.x.x # pin version — never use :latest
+        networks:
+            - supabase_internal
+        # No ports: exposed — PostgreSQL is NOT reachable from outside Docker
 
-  kong:
-    image: kong:3.x.x
-    networks:
-      - supabase_internal
-    expose:
-      - "8000"
-    # Kong itself should not be internet-facing; put Nginx in front
+    kong:
+        image: kong:3.x.x
+        networks:
+            - supabase_internal
+        expose:
+            - "8000"
+        # Kong itself should not be internet-facing; put Nginx in front
 
-  nginx:                              # the only container with a public port
-    image: nginx:stable-alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    networks:
-      - proxy_edge
-      - supabase_internal
+    nginx: # the only container with a public port
+        image: nginx:stable-alpine
+        ports:
+            - "80:80"
+            - "443:443"
+        networks:
+            - proxy_edge
+            - supabase_internal
 ```
 
 This topology excerpt omits approved outbound access for Auth and Edge Functions. Provide controlled egress for OAuth, push and store verification. Keep the database internal.
+
 - PostgreSQL port `5432` is **never** mapped to a host port.
 - Only Nginx/Traefik binds to host ports 80 and 443.
 - All inter-service communication uses Docker DNS names (e.g., `http://db:5432`).
@@ -132,6 +134,7 @@ This topology excerpt omits approved outbound access for Auth and Edge Functions
 All traffic must be encrypted in transit. There are no HTTP-only endpoints in production.
 
 ### Option A — Nginx + Certbot (Let's Encrypt)
+
 ```nginx
 # /etc/nginx/conf.d/supabase.conf
 server {
@@ -163,6 +166,7 @@ server {
 ```
 
 ### Option B — Traefik (automatic certificate management)
+
 Traefik can be added as a Docker service with Let's Encrypt auto-renewal via its built-in ACME client — requires a domain pointing to the server and port 80 temporarily open during initial challenge.
 
 ---
@@ -170,6 +174,7 @@ Traefik can be added as a Docker service with Let's Encrypt auto-renewal via its
 ## 6. PostgreSQL Hardening
 
 ### Dedicated PostgREST User (non-superuser)
+
 ```sql
 -- Create a limited role for PostgREST — no superuser, no createdb
 CREATE ROLE authenticator WITH LOGIN PASSWORD '<strong-password>' NOINHERIT;
@@ -181,6 +186,7 @@ GRANT service_role TO authenticator;
 ```
 
 ### `pg_hba.conf` — Restrict Connections to Docker Network
+
 ```
 # TYPE  DATABASE  USER             ADDRESS              METHOD
 local   all       postgres                              peer
@@ -191,7 +197,9 @@ host    all       all              0.0.0.0/0            reject
 ```
 
 ### Connection Pooling via PgBouncer
+
 Direct PostgreSQL connections are expensive. PgBouncer sits between PostgREST and PostgreSQL in `transaction` pool mode:
+
 ```ini
 [databases]
 postgres = host=db port=5432 dbname=postgres
@@ -211,21 +219,22 @@ Apply these settings to every service container in `docker-compose.yml`:
 
 ```yaml
 security_opt:
-  - no-new-privileges:true     # prevent privilege escalation inside container
-read_only: true                # read-only filesystem where possible
+    - no-new-privileges:true # prevent privilege escalation inside container
+read_only: true # read-only filesystem where possible
 tmpfs:
-  - /tmp                       # writable temp in RAM only
-user: "1000:1000"              # run as non-root
+    - /tmp # writable temp in RAM only
+user: "1000:1000" # run as non-root
 deploy:
-  resources:
-    limits:
-      memory: 512m             # prevent runaway memory consumption
-      cpus: "0.5"              # prevent CPU monopolization
+    resources:
+        limits:
+            memory: 512m # prevent runaway memory consumption
+            cpus: "0.5" # prevent CPU monopolization
 ```
 
 Pin every image to a specific version or digest, not `:latest`:
+
 ```yaml
-image: supabase/postgres:15.1.0.117   # good
+image: supabase/postgres:15.1.0.117 # good
 # Avoid floating tags such as latest.
 ```
 
@@ -255,6 +264,7 @@ rclone copy "$BACKUP_FILE" remote:tamagotchi-backups/
 ```
 
 Test restore procedure at least once before Phase 2 goes live:
+
 ```bash
 # Set BACKUP_FILE to a verified encrypted backup in an isolated restore environment.
 set -o pipefail
@@ -267,12 +277,12 @@ gpg --decrypt "$BACKUP_FILE" | gzip -dc | docker exec -i supabase_db psql -v ON_
 
 Rotate secrets after any suspected exposure, and on a scheduled cadence (every 90 days minimum).
 
-| Secret | Rotation Steps |
-|---|---|
-| `POSTGRES_PASSWORD` | 1. Create new password. 2. `ALTER ROLE supabase_admin PASSWORD '...'`. 3. Update `.env`. 4. Restart affected containers. |
-| `JWT_SECRET` | 1. Generate new secret. 2. Update `.env` and `kong.yml`. 3. Restart Kong, GoTrue, PostgREST, Realtime. 4. **All existing JWTs become invalid** — clients re-authenticate on next request. |
-| `SERVICE_ROLE_KEY` | Regenerate as a new JWT signed with the current `JWT_SECRET`. Update all server-side tools. |
-| OAuth secrets | Rotate in Google Cloud Console / Apple Developer Portal, then update `.env`. |
+| Secret              | Rotation Steps                                                                                                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD` | 1. Create new password. 2. `ALTER ROLE supabase_admin PASSWORD '...'`. 3. Update `.env`. 4. Restart affected containers.                                                                  |
+| `JWT_SECRET`        | 1. Generate new secret. 2. Update `.env` and `kong.yml`. 3. Restart Kong, GoTrue, PostgREST, Realtime. 4. **All existing JWTs become invalid** — clients re-authenticate on next request. |
+| `SERVICE_ROLE_KEY`  | Regenerate as a new JWT signed with the current `JWT_SECRET`. Update all server-side tools.                                                                                               |
+| OAuth secrets       | Rotate in Google Cloud Console / Apple Developer Portal, then update `.env`.                                                                                                              |
 
 ---
 
@@ -291,6 +301,7 @@ ufw enable
 ```
 
 SSH should be key-only (password auth disabled in `/etc/ssh/sshd_config`):
+
 ```
 PasswordAuthentication no
 PermitRootLogin no

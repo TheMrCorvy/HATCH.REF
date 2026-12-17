@@ -8,19 +8,22 @@
 ## Step 1: Containment Room Screen (`01:ROOM`) & Dynamic Action Bar
 
 ### Objective
+
 Implement:
+
 1. `DynamicActionButtonBar` (`lib/features/room/widgets/action_button_bar.dart`) — Queries `PluginRegistry().getEnabledUserActions(kaijuPhase: kaiju.agePhase)` and renders bracket buttons (`[ > EAT ]`, `[ > SLEEP ]`, `[ > PLAY ]`) dynamically.
 2. `RoomScreen` (`lib/features/room/view/room_screen.dart`) — Renders:
-   - `SystemHeaderBar` (`SUB_SYS: <NICKNAME>`, `0X4F92 // 1.0.4-BETA`, `CR: <CREDITS>`)
-   - `HazardStripeDecoration`
-   - 3-column `VitalMeterCard` row (`VITALS.ENERGY`, `VITALS.SATUR`, `VITALS.JOY`) matching `Desing References/Prototipes/Captura de pantalla 2026-09-29 185328.png`
-   - `CameraReticleOverlay` wrapping `DitheredViewport` with `[LOC: CH-04]`, `[FRM: <HZ>HZ]`, `TYPE: <KAIJU_TYPE>`, and `STAT: <ACTION_STATE>`
-   - `DynamicActionButtonBar`
-   - `TerminalLogPanel`
-   - `HazardStripeDecoration` + `SystemFooterBar`
-   - Empty-roster fallback with `[ > ACCESS KAIJU_LAB (02:SHOP) ]` button when no Kaiju has been adopted yet.
+    - `SystemHeaderBar` (`SUB_SYS: <NICKNAME>`, `0X4F92 // 1.0.4-BETA`, `CR: <CREDITS>`)
+    - `HazardStripeDecoration`
+    - 3-column `VitalMeterCard` row (`VITALS.ENERGY`, `VITALS.SATUR`, `VITALS.JOY`) matching `Desing References/Prototipes/Captura de pantalla 2026-09-29 185328.png`
+    - `CameraReticleOverlay` wrapping `DitheredViewport` with `[LOC: CH-04]`, `[FRM: <HZ>HZ]`, `TYPE: <KAIJU_TYPE>`, and `STAT: <ACTION_STATE>`
+    - `DynamicActionButtonBar`
+    - `TerminalLogPanel`
+    - `HazardStripeDecoration` + `SystemFooterBar`
+    - Empty-roster fallback with `[ > ACCESS KAIJU_LAB (02:SHOP) ]` button when no Kaiju has been adopted yet.
 
 ### Target File: `apps/mobile/lib/features/room/widgets/action_button_bar.dart`
+
 Create `apps/mobile/lib/features/room/widgets/action_button_bar.dart`:
 
 ```dart
@@ -90,6 +93,7 @@ class DynamicActionButtonBar extends ConsumerWidget {
 ```
 
 ### Target File: `apps/mobile/lib/features/room/view/room_screen.dart`
+
 Create `apps/mobile/lib/features/room/view/room_screen.dart`:
 
 ```dart
@@ -264,7 +268,9 @@ class RoomScreen extends ConsumerWidget {
 ```
 
 ### Step 1 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/features/room
 ```
@@ -276,16 +282,19 @@ flutter analyze lib/features/room
 ## Step 2: Kaiju Store (`02:SHOP`) & Specimen Roster (`03:SWAP`)
 
 ### Objective
+
 Implement:
+
 1. `KaijuStoreScreen` (`lib/features/store/view/kaiju_store_screen.dart`):
-   - Displays `CREDITS: <CR>` in copper accent, `STORE // KAIJU_LAB`, and the catalog (`Godzilla` 120 CR, `Cyber Godzilla` 120 CR).
-   - Allows selecting a specimen to inspect its traits, and tapping `[ > ACQUIRE ]` to adopt it with an auto-generated JoJo-inspired designation (`generateKaijuName(kaijuType)`).
-   - Supports unbounded Kaiju ownership (credit-bound only).
+    - Displays `CREDITS: <CR>` in copper accent, `STORE // KAIJU_LAB`, and the catalog (`Godzilla` 120 CR, `Cyber Godzilla` 120 CR).
+    - Allows selecting a specimen to inspect its traits, and tapping `[ > ACQUIRE ]` to adopt it with an auto-generated JoJo-inspired designation (`generateKaijuName(kaijuType)`).
+    - Supports unbounded Kaiju ownership (credit-bound only).
 2. `SwapScreen` (`lib/features/switch/view/swap_screen.dart`):
-   - Displays `SYS: SWAP_MGR // SPECIMEN ROSTER` and `OWNED: <COUNT>`.
-   - Lists all owned Kaijus with their designation, type, 3 core stats (`SATUR`, `ENERGY`, `JOY`), `[ * DEPLOYED ]` or `[ > DEPLOY_TO_ROOM ]` button, and `[ > EVO_MGR ]` button to open the static Evolution History teaser (`EvoTeaserScreen`).
+    - Displays `SYS: SWAP_MGR // SPECIMEN ROSTER` and `OWNED: <COUNT>`.
+    - Lists all owned Kaijus with their designation, type, 3 core stats (`SATUR`, `ENERGY`, `JOY`), `[ * DEPLOYED ]` or `[ > DEPLOY_TO_ROOM ]` button, and `[ > EVO_MGR ]` button to open the static Evolution History teaser (`EvoTeaserScreen`).
 
 ### Target File: `apps/mobile/lib/features/store/view/kaiju_store_screen.dart`
+
 Create `apps/mobile/lib/features/store/view/kaiju_store_screen.dart`:
 
 ```dart
@@ -510,6 +519,7 @@ class _KaijuStoreScreenState extends ConsumerState<KaijuStoreScreen> {
 ```
 
 ### Target File: `apps/mobile/lib/features/switch/view/swap_screen.dart`
+
 Create `apps/mobile/lib/features/switch/view/swap_screen.dart`:
 
 ```dart
@@ -679,7 +689,9 @@ class SwapScreen extends ConsumerWidget {
 ```
 
 ### Step 2 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib/features/store lib/features/switch
 ```
@@ -691,14 +703,17 @@ flutter analyze lib/features/store lib/features/switch
 ## Step 3: Settings/Customization (`04:CONF`), `EVO_MGR` Teaser & Root App Shell
 
 ### Objective
+
 Implement:
+
 1. `EvoTeaserScreen` (`lib/features/evolution/view/evo_teaser_screen.dart`) — Static UI teaser with mock lifecycle metrics matching `Design/05 § 5` & `Desing References/Prototipes/Captura de pantalla 2026-09-29 185342.png`.
 2. `SettingsScreen` (`lib/features/settings/view/settings_screen.dart`) — Uses `TerminalSubTabBar` (`[ SYS_DIAG ]` / `[ CUSTOMIZE ]`):
-   - `[ SYS_DIAG ]`: `AUDIO_GAIN`, `OS_LUMINANCE` (live shader threshold bias), `REFRESH_RATE` (`15`/`30`/`60` Hz), `HARDWARE_INFO` box, and `[ > EVO_MGR // GROWTH_TIMELINE ]` button.
-   - `[ CUSTOMIZE ]`: Dynamic `PALETTE` plugin selector (`CLASSIC_KHAKI`, `AMBER_MONITOR`, `GAME_BOY_GREEN`, `BLUE_TERMINAL`), `BOOT_MESSAGE` preset selector + custom input dialog, read-only `SPECIMEN_DESIGNATION`, and `[ REVERT_TO_DEFAULT ]`.
+    - `[ SYS_DIAG ]`: `AUDIO_GAIN`, `OS_LUMINANCE` (live shader threshold bias), `REFRESH_RATE` (`15`/`30`/`60` Hz), `HARDWARE_INFO` box, and `[ > EVO_MGR // GROWTH_TIMELINE ]` button.
+    - `[ CUSTOMIZE ]`: Dynamic `PALETTE` plugin selector (`CLASSIC_KHAKI`, `AMBER_MONITOR`, `GAME_BOY_GREEN`, `BLUE_TERMINAL`), `BOOT_MESSAGE` preset selector + custom input dialog, read-only `SPECIMEN_DESIGNATION`, and `[ REVERT_TO_DEFAULT ]`.
 3. `UnixTamagotchiApp` (`lib/app.dart`) & `main()` (`lib/main.dart`) — Initializes Hive, loads `poc_default_manifest.json` into `PluginRegistry`, dynamically applies the selected `AppPalette` to `ThemeData`, and routes the 4 persistent bottom nav tabs (`01:ROOM`, `02:SHOP`, `03:SWAP`, `04:CONF`) plus the `EVO_MGR` overlay screen.
 
 ### Target File: `apps/mobile/lib/features/evolution/view/evo_teaser_screen.dart`
+
 Create `apps/mobile/lib/features/evolution/view/evo_teaser_screen.dart`:
 
 ```dart
@@ -943,6 +958,7 @@ class EvoTeaserScreen extends ConsumerWidget {
 ```
 
 ### Target File: `apps/mobile/lib/features/settings/view/settings_screen.dart`
+
 Create `apps/mobile/lib/features/settings/view/settings_screen.dart`:
 
 ```dart
@@ -1452,6 +1468,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 ```
 
 ### Target File: `apps/mobile/lib/app.dart`
+
 Create `apps/mobile/lib/app.dart`:
 
 ```dart
@@ -1593,6 +1610,7 @@ class _UnixTamagotchiAppState extends ConsumerState<UnixTamagotchiApp> {
 ```
 
 ### Target File: `apps/mobile/lib/main.dart`
+
 Overwrite `apps/mobile/lib/main.dart` with:
 
 ```dart
@@ -1624,7 +1642,9 @@ Future<void> main() async {
 ```
 
 ### Step 3 Verification
+
 From `apps/mobile/`, run:
+
 ```bash
 flutter analyze lib
 ```

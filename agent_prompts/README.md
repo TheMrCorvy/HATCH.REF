@@ -8,6 +8,7 @@
 ## 1. The Golden Rule: `Documentation/` is the Single Source of Truth
 
 At **any moment** that:
+
 - A bug has to be fixed,
 - A technical implementation detail differs from what is written in `Documentation/`, or
 - A new feature, field, edge case, or adjustment is introduced that was not originally part of the plan,
@@ -53,21 +54,23 @@ agent_prompts/
 Every folder inside `agent_prompts/` (`PoC`, `Phase-1`, `Phase-2`, `Bugfix-<feature-name>`, etc.) **MUST** follow a strict chained structure:
 
 ### A. One `README.md` (The Entrypoint Guide)
+
 - Every subfolder contains **exactly one `README.md`**.
 - `README.md` provides:
-  1. **General Overview**: Plain-language explanation of what needs to be implemented or changed in this phase/bugfix.
-  2. **Source of Truth Specs**: Direct links to the `Documentation/<Domain>/` files that govern this work.
-  3. **Execution Index**: A numbered list of all technical `.md` files in the folder.
-  4. **Entrypoint Directive**: An explicit instruction telling the agent to begin at **Implementation File 1, Step 1** and follow the step-by-step handoff pointers in order.
+    1. **General Overview**: Plain-language explanation of what needs to be implemented or changed in this phase/bugfix.
+    2. **Source of Truth Specs**: Direct links to the `Documentation/<Domain>/` files that govern this work.
+    3. **Execution Index**: A numbered list of all technical `.md` files in the folder.
+    4. **Entrypoint Directive**: An explicit instruction telling the agent to begin at **Implementation File 1, Step 1** and follow the step-by-step handoff pointers in order.
 
 ### B. Technical Implementation `.md` Files (The Chained Steps)
+
 - All other `.md` documents in the subfolder contain the **hardcore technical instructions**: exact file paths, complete code blocks, unified diffs, SQL migrations, GLSL shaders, and verification commands.
 - These technical files can have any descriptive name (e.g., `01-theme-and-widgets.md`, `02-dither-shader.md`, `shader-sampler-fix.md`), as long as `README.md` links to all of them.
 - **Step-to-Step Handoff Chain**:
-  - `README.md` points to **Implementation File 1 → Step 1**.
-  - At the bottom of **Implementation File 1 → Step 1**, an explicit handoff block points the agent to **Implementation File 1 → Step 2** (or directly to **Implementation File 2 → Step 1** if File 1 only has one step).
-  - At the bottom of the final step of **Implementation File 1**, an explicit handoff block points the agent to **Implementation File 2 → Step 1**, and so on until the end of the chain.
-  - **The Final Step of the Final File** in every folder **MUST** be a **Verification & `Documentation/` Sync Step**, instructing the agent to run tests and update `Documentation/` if anything changed or deviated during implementation.
+    - `README.md` points to **Implementation File 1 → Step 1**.
+    - At the bottom of **Implementation File 1 → Step 1**, an explicit handoff block points the agent to **Implementation File 1 → Step 2** (or directly to **Implementation File 2 → Step 1** if File 1 only has one step).
+    - At the bottom of the final step of **Implementation File 1**, an explicit handoff block points the agent to **Implementation File 2 → Step 1**, and so on until the end of the chain.
+    - **The Final Step of the Final File** in every folder **MUST** be a **Verification & `Documentation/` Sync Step**, instructing the agent to run tests and update `Documentation/` if anything changed or deviated during implementation.
 
 ```mermaid
 flowchart LR
@@ -84,18 +87,22 @@ flowchart LR
 When authoring or updating technical `.md` files inside any `agent_prompts/<folder>/`, use the following footer at the end of **every step**:
 
 ### Within the Same Implementation File (Step $N$ → Step $N+1$)
+
 ```markdown
 > **NEXT STEP**: Once the acceptance checks above pass, proceed immediately to **[Step 2: <Step Title>](#step-2-<step-slug>)** in this file.
 ```
 
 ### Across Implementation Files (End of File $A$ → File $B$, Step 1)
+
 ```markdown
 > **NEXT STEP**: File `01-<name>.md` is complete. Proceed immediately to **[`02-<next-file>.md` — Step 1: <Step Title>](02-<next-file>.md#step-1-<step-slug>)**.
 ```
 
 ### At the End of the Last Step of the Last File in a Folder
+
 ```markdown
 > **FINAL STEP — DOCUMENTATION SYNC & VERIFICATION**:
+>
 > 1. Run all unit/widget/integration tests specified above.
 > 2. Compare your implementation against the governing files in `Documentation/`.
 > 3. If **anything** was fixed, adjusted, or implemented differently from `Documentation/`, update the corresponding `Documentation/<Domain>/` file(s) now so `Documentation/` remains the Single Source of Truth.

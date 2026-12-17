@@ -41,6 +41,7 @@ flowchart TD
 ## 2. Dynamic Room Screen Composition
 
 The Kaiju Room screen utilizes a two-layer compositing architecture:
+
 1. **Flame GameWidget Viewport**: A low-resolution render surface where the 1-bit dithered kaiju sprite and scenario exist, processed via a dithering fragment shader.
 2. **Flutter UI Overlay**: High-resolution monospace terminal text, hazard stripes, diagnostic labels, and action buttons overlaid on top of or around the viewport.
 
@@ -53,13 +54,13 @@ See the [room screen](../../apps/mobile/lib/features/room/view/room_screen.dart)
 ## 3. Screen Summaries
 
 - **Kaiju Store Screen (SHOP)**:
-  - Displays available Kaijus from the catalog (e.g., Godzilla 120 credits, Cyber Godzilla 120 credits).
-  - Purchase is permitted as long as `credits >= item.price`. 
+    - Displays available Kaijus from the catalog (e.g., Godzilla 120 credits, Cyber Godzilla 120 credits).
+    - Purchase is permitted as long as `credits >= item.price`.
 - **Kaiju Switcher Screen (SWAP)**:
-  - Displays a scrollable `ListView` of all owned Kaijus.
-  - Tapping `[ > DEPLOY_TO_ROOM ]` invokes `ref.read(gameStateProvider.notifier).switchActiveKaiju(kaiju.id)` and redirects to the Room Screen.
-  - Includes an `[ > EVO_MGR ]` action button to inspect the static Evolution History teaser (`EvoTeaserScreen`) for the specimen.
+    - Displays a scrollable `ListView` of all owned Kaijus.
+    - Tapping `[ > DEPLOY_TO_ROOM ]` invokes `ref.read(gameStateProvider.notifier).switchActiveKaiju(kaiju.id)` and redirects to the Room Screen.
+    - Includes an `[ > EVO_MGR ]` action button to inspect the static Evolution History teaser (`EvoTeaserScreen`) for the specimen.
 - **Settings & Customization Screen (CONF)**:
-  - Uses a top terminal sub-tab bar (`[ SYS_DIAG ]` / `[ CUSTOMIZE ]`):
-    - **`[ SYS_DIAG ]` sub-tab**: Provides immersive hardware controls (`AUDIO_GAIN` + `[ MUTE ]`, `OS_LUMINANCE` controlling the Bayer shader threshold bias, `REFRESH_RATE` displaying a simulated 15/30/60 Hz readout), a `HARDWARE_INFO` diagnostic panel, and a `[ > EVO_MGR // GROWTH_TIMELINE ]` button.
-    - **`[ CUSTOMIZE ]` sub-tab**: Provides per-user `PALETTE` customization plugin selection (dynamically updating `AppPalette` and shader uniforms `uColorLight` / `uColorDark`), `BOOT_MESSAGE` configuration, and read-only specimen designation info through Phase 1. Phase 2 adds the [rename dialog](../Customization/03-kaiju-name-customization.md).
+    - Uses a top terminal sub-tab bar (`[ SYS_DIAG ]` / `[ CUSTOMIZE ]`):
+        - **`[ SYS_DIAG ]` sub-tab**: Provides immersive hardware controls (`AUDIO_GAIN` + `[ MUTE ]`, `OS_LUMINANCE` controlling the Bayer shader threshold bias, `REFRESH_RATE` displaying a simulated 15/30/60 Hz readout), a `HARDWARE_INFO` diagnostic panel, and a `[ > EVO_MGR // GROWTH_TIMELINE ]` button.
+        - **`[ CUSTOMIZE ]` sub-tab**: Provides per-user `PALETTE` customization plugin selection (dynamically updating `AppPalette` and shader uniforms `uColorLight` / `uColorDark`), `BOOT_MESSAGE` configuration, and read-only specimen designation info through Phase 1. Phase 2 adds the [rename dialog](../Customization/03-kaiju-name-customization.md).

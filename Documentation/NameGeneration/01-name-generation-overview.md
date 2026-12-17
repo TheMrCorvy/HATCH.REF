@@ -17,17 +17,17 @@ Kaiju designations in Unix Tamagotchi serve a dual purpose:
 
 ## 2. Scope Matrix (PoC vs. Post-PoC)
 
-| Capability | PoC (Offline / Hive) | Post-PoC (Supabase Backend) | Future (Token-Bank Engine) |
-| :--- | :---: | :---: | :---: |
-| Auto-generate name at adoption | 🟢 Client-side static pool | 🟢 Server-side flat pool | 🟢 Server-side token composition |
-| Name pool per kaiju type | 🟢 Hardcoded in Dart source | 🟢 Stored in `name_pools` DB table | 🟢 Token bank + affinity weights |
-| Combinatorial name space | 20 Godzilla, 21 Cyber | 20 Godzilla, 21 Cyber | 4,000+ combinations / type |
-| Global uniqueness guarantee | 🔴 Not enforced | 🔴 Not enforced | Best-effort collision avoidance |
-| New kaiju type without app update | 🔴 Requires Dart change | Add catalog and pool rows | Add catalog, fallback pool and affinity rows |
-| Player-initiated rename | 🔴 Not available | 🟢 Via `PATCH /kaijus/{kaijuId}/name` | 🟢 Via `PATCH /kaijus/{kaijuId}/name` |
-| Rename UI (`[ RENAME ]` button) | 🔴 Not rendered | 🟢 Rendered in Customization screen | 🟢 Rendered in Customization screen |
-| Name validation rules | 🔴 N/A | 🟢 Server enforced (length, charset) | 🟢 Server enforced (length, charset) |
-| Group-synced nickname | 🟢 Local Hive key (solo only) | 🟢 Synced via Realtime broadcast | 🟢 Synced via Realtime broadcast |
+| Capability                        |     PoC (Offline / Hive)      |      Post-PoC (Supabase Backend)      |          Future (Token-Bank Engine)          |
+| :-------------------------------- | :---------------------------: | :-----------------------------------: | :------------------------------------------: |
+| Auto-generate name at adoption    |  🟢 Client-side static pool   |       🟢 Server-side flat pool        |       🟢 Server-side token composition       |
+| Name pool per kaiju type          |  🟢 Hardcoded in Dart source  |  🟢 Stored in `name_pools` DB table   |       🟢 Token bank + affinity weights       |
+| Combinatorial name space          |     20 Godzilla, 21 Cyber     |         20 Godzilla, 21 Cyber         |          4,000+ combinations / type          |
+| Global uniqueness guarantee       |        🔴 Not enforced        |            🔴 Not enforced            |       Best-effort collision avoidance        |
+| New kaiju type without app update |    🔴 Requires Dart change    |       Add catalog and pool rows       | Add catalog, fallback pool and affinity rows |
+| Player-initiated rename           |       🔴 Not available        | 🟢 Via `PATCH /kaijus/{kaijuId}/name` |    🟢 Via `PATCH /kaijus/{kaijuId}/name`     |
+| Rename UI (`[ RENAME ]` button)   |        🔴 Not rendered        |  🟢 Rendered in Customization screen  |     🟢 Rendered in Customization screen      |
+| Name validation rules             |            🔴 N/A             | 🟢 Server enforced (length, charset)  |     🟢 Server enforced (length, charset)     |
+| Group-synced nickname             | 🟢 Local Hive key (solo only) |   🟢 Synced via Realtime broadcast    |       🟢 Synced via Realtime broadcast       |
 
 ---
 
@@ -43,6 +43,7 @@ Generated names consist of **2 to 5 uppercase tokens** separated by underscores,
 ```
 
 **Rules:**
+
 - All uppercase, no special characters beyond `_`.
 - Minimum 2 tokens, maximum 5 tokens.
 - Tokens may be Stand names, concepts, or synthetic system-lore suffixes.
@@ -60,10 +61,10 @@ In the PoC, there is **no backend call** for name generation. Each kaiju type ha
 
 Each registered Kaiju type maps to a thematic pool designed to match the titan's personality and lore role:
 
-| Kaiju Type | Theme | Pool Source |
-| :--- | :--- | :--- |
-| `godzilla` | Apex saurian titan, atomic power, ancient behemoth — restoration & unstoppable force | Stands with power/precision/growth themes (Crazy Diamond, Silver Chariot, Harvest…) |
-| `cyber_godzilla` | Cybernetic titan, metallic hull, temporal & void weaponry | Stands with speed/temporal/explosive themes (Star Platinum, King Crimson, Killer Queen…) |
+| Kaiju Type       | Theme                                                                                | Pool Source                                                                              |
+| :--------------- | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| `godzilla`       | Apex saurian titan, atomic power, ancient behemoth — restoration & unstoppable force | Stands with power/precision/growth themes (Crazy Diamond, Silver Chariot, Harvest…)      |
+| `cyber_godzilla` | Cybernetic titan, metallic hull, temporal & void weaponry                            | Stands with speed/temporal/explosive themes (Star Platinum, King Crimson, Killer Queen…) |
 
 For the full wordlists, name examples, and JoJo's Bizarre Adventure source mapping see [02-per-type-name-pools.md](./02-per-type-name-pools.md).
 
@@ -112,14 +113,14 @@ The following system is proposed for a later phase. It augments the flat `name_p
 
 Instead of storing `CRAZY_DIAMOND_PULSE` as a single row, the system stores its three constituent tokens separately, each tagged with a semantic role and per-type affinity weights:
 
-| Token | Role | godzilla affinity | cyber_godzilla affinity |
-| :--- | :--- | :--- | :--- |
-| `CRAZY` | `MODIFIER` | 0.9 | 0.4 |
-| `DIAMOND` | `NOUN` | 0.9 | 0.3 |
-| `PULSE` | `SUFFIX` | 0.7 | 0.7 |
-| `STAR` | `MODIFIER` | 0.2 | 1.0 |
-| `PLATINUM` | `NOUN` | 0.2 | 1.0 |
-| `VOID` | `SUFFIX` | 0.1 | 0.9 |
+| Token      | Role       | godzilla affinity | cyber_godzilla affinity |
+| :--------- | :--------- | :---------------- | :---------------------- |
+| `CRAZY`    | `MODIFIER` | 0.9               | 0.4                     |
+| `DIAMOND`  | `NOUN`     | 0.9               | 0.3                     |
+| `PULSE`    | `SUFFIX`   | 0.7               | 0.7                     |
+| `STAR`     | `MODIFIER` | 0.2               | 1.0                     |
+| `PLATINUM` | `NOUN`     | 0.2               | 1.0                     |
+| `VOID`     | `SUFFIX`   | 0.1               | 0.9                     |
 
 A name is generated by sampling one token per required role in order, biased by the Kaiju type's affinity weights. The result is joined with underscores. The `godzilla` specimen will statistically rarely receive `STAR_PLATINUM_VOID` and the `cyber_godzilla` specimen will statistically rarely receive `CRAZY_DIAMOND_PULSE` — but neither combination is technically impossible, which preserves the element of surprise.
 
@@ -171,6 +172,7 @@ FUNCTION composeName(kaijuType, tokenCountRange = [2, 5], maxAttempts = 10):
 ```
 
 **Key properties:**
+
 - Repeated names are permitted. Keep the curated pool as a fallback.
 - **Rarity** is derived from the rarest token in the composed name, not from a hard-coded pool position. A name containing a `legendary` token is itself legendary.
 - **Combinatorial space** before length and affinity filters with 20 MODIFIERs × 20 NOUNs × 10 SUFFIXes yields 20 × 20 + 20 × 20 × 10 = **4,400 unique 2-3 token combinations** per kaiju type with the initial token set — trivially extensible by adding tokens without any app update.
@@ -190,13 +192,13 @@ Adding a new token to the bank automatically benefits **all** kaiju types that h
 
 The kaiju designation is rendered at several locations in the terminal UI, always in uppercase monospace (`VT323` font):
 
-| Location | Format | Example |
-| :--- | :--- | :--- |
-| Main screen header | `SUB_SYS: [NAME]` | `SUB_SYS: CRAZY_DIAMOND_PULSE` |
-| Vitals panel label | `VITALS.[STAT]` | unchanged by name |
-| Log messages | `> [ALERT] [NAME] is too exhausted to play!` | `> [ALERT] CRAZY_DIAMOND_PULSE is too exhausted to play!` |
-| Viewport overlay | `STAT: IDLE_ID_004` + `TYPE: [kaiju_type_label]` | unchanged by name |
-| Kaiju inventory list | `[NAME] — [kaiju_type_label]` | `CRAZY_DIAMOND_PULSE — GODZILLA` |
+| Location             | Format                                           | Example                                                   |
+| :------------------- | :----------------------------------------------- | :-------------------------------------------------------- |
+| Main screen header   | `SUB_SYS: [NAME]`                                | `SUB_SYS: CRAZY_DIAMOND_PULSE`                            |
+| Vitals panel label   | `VITALS.[STAT]`                                  | unchanged by name                                         |
+| Log messages         | `> [ALERT] [NAME] is too exhausted to play!`     | `> [ALERT] CRAZY_DIAMOND_PULSE is too exhausted to play!` |
+| Viewport overlay     | `STAT: IDLE_ID_004` + `TYPE: [kaiju_type_label]` | unchanged by name                                         |
+| Kaiju inventory list | `[NAME] — [kaiju_type_label]`                    | `CRAZY_DIAMOND_PULSE — GODZILLA`                          |
 
 ---
 

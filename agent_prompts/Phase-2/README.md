@@ -8,6 +8,7 @@
 ## 1. General Explanation & Scope
 
 This folder contains the chained technical prompts for **Phase 2**:
+
 - **Self-Hosted Supabase Backend & Security Hardening**: Docker Compose topology, PostgreSQL DDL (`profiles`, `groups`, `group_members`, `kaijus`, `active_group_kaijus`, `plugins`, `scenario_plugins`, `action_plugins`, `customization_plugins`), RLS policies (`get_user_group_ids`), and server-side timestamps and action cooldown checks.
 - **Dynamic Plugin Manifest Sync**: Live syncing of `plugins`, `scenario_plugins`, `action_plugins`, and `customization_plugins` from Supabase + Realtime `public:plugins` channel updates (`crush_tank` event action with no age gate, paying 25 credits to the acting player. Autonomous work waits for Phase 3).
 - **Base Furniture Store & Placement (`FURNITURE` Customization Plugins)**: Purchasing and placing room furniture items that modify the **3 core stats** (`hunger`, `energy`, `happiness`), including `itm_pod`, `itm_kit` and `itm_lamp`. Require first adoption before furniture or cosmetic purchases. Add clothing and personal settings sync.

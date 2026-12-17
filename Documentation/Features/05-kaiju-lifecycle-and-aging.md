@@ -14,13 +14,13 @@ On activation, initialize each existing cloud specimen exactly once at its type�
 
 ## 2. The 5 Lifecycle Phases
 
-| Phase | Index | Suggested Duration (TBD) | `age_in_days` Range (TBD) | Description |
-|---|---|---|---|---|
-| **Baby** | 0 | ~1 day | 0 ≤ age < 1 | Freshly hatched titan. Highly dependent, rapid stat decay, minimal interaction set. |
-| **Child** | 1 | ~3 days | 1 ≤ age < 4 | Juvenile titan. Becomes playful and stompy. Destruction Academy plugin unlocks. |
-| **Young** | 2 | ~7 days | 4 ≤ age < 11 | Sub-adult titan. Near peak energy. Advanced Demolition Study unlocks. City Destruction and Crush Tanks become eligible. |
-| **Adult** | 3 | ~14 days | 11 ≤ age < 25 | Full Apex Titan. City Destruction remains available. Study plugins lock. |
-| **Elder** | 4 | Indefinite | 25 ≤ age | Ancient Titan. Slower stat decay. City Destruction work plugins lock. Requires more care. |
+| Phase     | Index | Suggested Duration (TBD) | `age_in_days` Range (TBD) | Description                                                                                                             |
+| --------- | ----- | ------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Baby**  | 0     | ~1 day                   | 0 ≤ age < 1               | Freshly hatched titan. Highly dependent, rapid stat decay, minimal interaction set.                                     |
+| **Child** | 1     | ~3 days                  | 1 ≤ age < 4               | Juvenile titan. Becomes playful and stompy. Destruction Academy plugin unlocks.                                         |
+| **Young** | 2     | ~7 days                  | 4 ≤ age < 11              | Sub-adult titan. Near peak energy. Advanced Demolition Study unlocks. City Destruction and Crush Tanks become eligible. |
+| **Adult** | 3     | ~14 days                 | 11 ≤ age < 25             | Full Apex Titan. City Destruction remains available. Study plugins lock.                                                |
+| **Elder** | 4     | Indefinite               | 25 ≤ age                  | Ancient Titan. Slower stat decay. City Destruction work plugins lock. Requires more care.                               |
 
 > All numeric values above are **TBD**. Final durations will be defined per kaiju type in the `kaiju_lifecycle_config` backend table. The values here are design reference points, not implementation targets.
 
@@ -30,16 +30,16 @@ On activation, initialize each existing cloud specimen exactly once at its type�
 
 The backend can override any cell in this matrix via the `min_age_phase`, `max_age_phase`, and `required_furniture` fields on `action_plugins`. Before Phase 3, `crush_tank` has no age bounds. `hospital_recovery` requires `is_sick` regardless of age. This table represents the **default intended design**.
 
-| Plugin | Baby | Child | Young | Adult | Elder | Furniture Prerequisite |
-|---|---|---|---|---|---|---|
-| `eat` (Ball of Humans) | ✅ | ✅ | ✅ | ✅ | ✅ | None |
-| `sleep` (Dormancy) | ✅ | ✅ | ✅ | ✅ | ✅ | None |
-| `play` (Smash Toys) | ❌ | ✅ | ✅ | ✅ | ✅ | None |
-| `destruction_study` (Demolition Academy) | ❌ | ✅ | ✅ | ❌ | ❌ | `itm_desk` (Workstation & Chair) |
-| `advanced_demolition` (Advanced Demolition) | ❌ | ❌ | ✅ | ❌ | ❌ | `itm_desk` (Workstation & Chair) |
-| `city_destruction` (City Rampage Work) | ❌ | ❌ | ✅ | ✅ | ❌ | None |
-| `crush_tank` (Crush Tanks) | ❌ | ❌ | ✅ | ✅ | ❌ | None |
-| `hospital_recovery` | ✅ | ✅ | ✅ | ✅ | ✅ | None |
+| Plugin                                      | Baby | Child | Young | Adult | Elder | Furniture Prerequisite           |
+| ------------------------------------------- | ---- | ----- | ----- | ----- | ----- | -------------------------------- |
+| `eat` (Ball of Humans)                      | ✅   | ✅    | ✅    | ✅    | ✅    | None                             |
+| `sleep` (Dormancy)                          | ✅   | ✅    | ✅    | ✅    | ✅    | None                             |
+| `play` (Smash Toys)                         | ❌   | ✅    | ✅    | ✅    | ✅    | None                             |
+| `destruction_study` (Demolition Academy)    | ❌   | ✅    | ✅    | ❌    | ❌    | `itm_desk` (Workstation & Chair) |
+| `advanced_demolition` (Advanced Demolition) | ❌   | ❌    | ✅    | ❌    | ❌    | `itm_desk` (Workstation & Chair) |
+| `city_destruction` (City Rampage Work)      | ❌   | ❌    | ✅    | ✅    | ❌    | None                             |
+| `crush_tank` (Crush Tanks)                  | ❌   | ❌    | ✅    | ✅    | ❌    | None                             |
+| `hospital_recovery`                         | ✅   | ✅    | ✅    | ✅    | ✅    | None                             |
 
 ---
 
@@ -48,6 +48,7 @@ The backend can override any cell in this matrix via the `min_age_phase`, `max_a
 Inspired by the mechanics of the most successful Tamagotchi lineups (Gen 1-4, Tamagotchi P's, Tamagotchi Uni), adapted for this game's backend-driven architecture:
 
 ### 4.1 Real-Time Age Progression
+
 Age advances based on **real-world elapsed time**, not on app usage sessions. A kaiju ages whether or not the player opens the app. This is computed server-side via a daily `pg_cron` job that increments `kaijus.age_in_days` and checks phase thresholds.
 
 ```
@@ -62,28 +63,33 @@ EVERY DAY:
 ```
 
 ### 4.2 Phase Transition Events
+
 When a phase boundary is crossed:
+
 - A push notification is sent to all group members: `[ EVO_MGR ] <KaijuName> has reached phase: <PHASE_NAME>.`
 - The kaiju's sprite and animation pool update to the new phase's assets.
 - The `PluginRegistry` is re-synced with the backend to apply any new age-gate changes.
 - A phase transition animation plays on next app open (similar to the Tamagotchi evolution animation).
 
 ### 4.3 Care Quality Influence (TBD)
+
 In classic Tamagotchis, how well you care for the kaiju during childhood determines which character variant it evolves into. A similar system is **planned but not yet designed** for this game:
+
 - High average stats during `child` phase → unlocks premium `young` sprite variant.
 - Consistent feeding during `young` → unlocks bonus stat multiplier in `adult` phase.
 - This is a post-Phase-2 consideration and must not be implemented prematurely.
 
 ### 4.4 Stat Decay Modifiers Per Phase
+
 Each phase has a stat decay multiplier applied on top of the base rates from `GameDesign/02-balance-curves-and-math.md`:
 
 | Phase | Hunger Multiplier | Energy Multiplier | Happiness Multiplier |
-|---|---|---|---|
-| Baby | 1.5× (fast) | 1.5× (fast) | 1.5× (fast) |
-| Child | 1.2× | 1.2× | 1.2× |
-| Young | 1.0× (baseline) | 1.0× | 1.0× |
-| Adult | 1.0× | 1.0× | 1.0× |
-| Elder | 0.7× (slower) | 0.7× (slower) | 0.8× |
+| ----- | ----------------- | ----------------- | -------------------- |
+| Baby  | 1.5× (fast)       | 1.5× (fast)       | 1.5× (fast)          |
+| Child | 1.2×              | 1.2×              | 1.2×                 |
+| Young | 1.0× (baseline)   | 1.0×              | 1.0×                 |
+| Adult | 1.0×              | 1.0×              | 1.0×                 |
+| Elder | 0.7× (slower)     | 0.7× (slower)     | 0.8×                 |
 
 > These multipliers are **TBD** and will be tunable from the backend via `kaiju_lifecycle_config.stat_decay_modifiers`.
 
@@ -120,6 +126,7 @@ INSERT INTO public.kaiju_lifecycle_config (kaiju_type, phase_index, phase_name, 
 ```
 
 ### Client-Side Phase Resolution
+
 The client resolves the current phase from the cached lifecycle config and `kaiju.ageInDays`:
 
 ```dart
@@ -163,21 +170,22 @@ When multiple autonomous plugins could trigger simultaneously (e.g., a kaiju is 
 
 ### Intended Priority Tiers
 
-| Priority | Intent | Example Plugins |
-|---|---|---|
-| 0–10 | Critical overrides — block all others | `hospital_recovery` |
-| 11–30 | Paid work | `city_destruction` (30) |
-| 31–60 | Study | `advanced_demolition` (35), then `destruction_study` (40) |
-| 61–100 | Low priority / optional | Optional autonomous routines (TBD) |
+| Priority | Intent                                | Example Plugins                                           |
+| -------- | ------------------------------------- | --------------------------------------------------------- |
+| 0–10     | Critical overrides — block all others | `hospital_recovery`                                       |
+| 11–30    | Paid work                             | `city_destruction` (30)                                   |
+| 31–60    | Study                                 | `advanced_demolition` (35), then `destruction_study` (40) |
+| 61–100   | Low priority / optional               | Optional autonomous routines (TBD)                        |
 
 ### `blocking_conditions` Format
+
 Each plugin can declare conditions that prevent it from running. These are checked per Kaiju before execution. The global manifest carries the rules:
 
 ```json
 {
-  "id": "city_destruction",
-  "priority": 30,
-  "blocking_conditions": ["is_sick", "is_exhausted"]
+    "id": "city_destruction",
+    "priority": 30,
+    "blocking_conditions": ["is_sick", "is_exhausted"]
 }
 ```
 

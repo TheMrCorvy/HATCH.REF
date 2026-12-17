@@ -1,25 +1,29 @@
 # Ownership: 01 Unified Ownership Model Overview
 
 ## 1. Core Philosophy
-Every user in the Unix Tamagotchi ecosystem gets a personal `SOLO` group upon registration. This group forms the foundation of the player experience. 
+
+Every user in the Unix Tamagotchi ecosystem gets a personal `SOLO` group upon registration. This group forms the foundation of the player experience.
 
 ### Core Principle
-**Kaijus belong to GROUPS, not to individual users.** 
+
+**Kaijus belong to GROUPS, not to individual users.**
 
 This unified 'group of 1' ownership model reconciles solo and multiplayer gameplay. Instead of separate `kaijus` and `shared_kaijus` concepts, all kaijus exist within a group context.
 
 ## 2. Group Types
+
 The `group_type` dictates not only capacity but also subtle shifts in kaiju personality and behavior.
 
 > **Marketing Note**: The game is **primarily marketed as a couple experience (`COUPLE`)**, while also supporting **friend groups (`FRIENDS`)** and **solo play (`SOLO`)**.
 
-| Type | Capacity | Description |
-|---|---|---|
-| `SOLO` | 1 member | Auto-created upon registration. The foundation of ownership. |
-| `COUPLE` | 2 members | **Primary marketed experience.** Intimate sharing, synchronized push notifications. |
-| `FRIENDS` | 2-6 members | Cooperative friend squad care, shared rampage challenges. |
+| Type      | Capacity    | Description                                                                         |
+| --------- | ----------- | ----------------------------------------------------------------------------------- |
+| `SOLO`    | 1 member    | Auto-created upon registration. The foundation of ownership.                        |
+| `COUPLE`  | 2 members   | **Primary marketed experience.** Intimate sharing, synchronized push notifications. |
+| `FRIENDS` | 2-6 members | Cooperative friend squad care, shared rampage challenges.                           |
 
 ## 3. Ownership State Machine
+
 ```mermaid
 stateDiagram-v2
     [*] --> Solo: Registration (Auto-create SOLO group)
@@ -30,6 +34,7 @@ stateDiagram-v2
 ```
 
 ## 4. Unified Entity-Relationship Diagram (ERD)
+
 This replaces the old `profiles -> kaijus` direct relationship.
 
 ```mermaid
@@ -38,13 +43,13 @@ erDiagram
     GROUPS ||--o{ GROUP_MEMBERS : "contains"
     GROUPS ||--o{ KAIJUS : "owns"
     GROUPS ||--o| ACTIVE_GROUP_KAIJUS : "displays active"
-    
+
     PROFILES {
         uuid id PK
         string username
         timestamp created_at
     }
-    
+
     GROUPS {
         uuid id PK
         string name
@@ -52,14 +57,14 @@ erDiagram
         string group_type
         timestamp created_at
     }
-    
+
     GROUP_MEMBERS {
         uuid group_id PK, FK
         uuid user_id PK, FK
         string role
         timestamp joined_at
     }
-    
+
     KAIJUS {
         uuid id PK
         uuid group_id FK
@@ -81,6 +86,7 @@ erDiagram
 Use [Architecture/05](../Architecture/05-database-and-auth.md) for table definitions and same-group selection constraints. The creator reference in `groups.admin_id` does not confer exclusive care, invitation or dissolution rights. Both partners have the ADMIN role. FRIENDS members have equal gameplay and invitation rights, up to six members. Each user keeps exactly one permanent SOLO group.
 
 ## 6. Auto-Create SOLO Group Trigger
+
 When a user registers, their foundational SOLO group is instantiated immediately.
 
 ```sql
@@ -109,6 +115,7 @@ CREATE TRIGGER on_user_created_solo_group
 ```
 
 ## 7. Row Level Security (RLS)
+
 > [!IMPORTANT]
 > Users can only interact with kaijus that belong to a group they are currently a member of.
 

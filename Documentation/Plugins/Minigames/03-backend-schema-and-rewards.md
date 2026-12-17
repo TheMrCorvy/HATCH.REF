@@ -141,13 +141,13 @@ flowchart TD
 
 ### Key Operator Controls (via `action_plugins`)
 
-| Column | Purpose |
-| :--- | :--- |
-| `is_enabled` | Master on/off switch. Flipping to `false` removes the button instantly for all clients. |
-| `valid_from` / `valid_until` | Time-bound event window. Client enforces locally; backend validates on reward dispatch. |
-| `priority` | Lower value = higher precedence. Minigame priority never bypasses clinic recovery. |
-| `blocking_conditions` | JSON array of runtime conditions (e.g. `is_sick`, `is_sleeping`) that suppress the button. |
-| `parameters` | Minigame-specific runtime config (score thresholds, difficulty, obstacle density) without redeployment. |
+| Column                       | Purpose                                                                                                 |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `is_enabled`                 | Master on/off switch. Flipping to `false` removes the button instantly for all clients.                 |
+| `valid_from` / `valid_until` | Time-bound event window. Client enforces locally; backend validates on reward dispatch.                 |
+| `priority`                   | Lower value = higher precedence. Minigame priority never bypasses clinic recovery.                      |
+| `blocking_conditions`        | JSON array of runtime conditions (e.g. `is_sick`, `is_sleeping`) that suppress the button.              |
+| `parameters`                 | Minigame-specific runtime config (score thresholds, difficulty, obstacle density) without redeployment. |
 
 ---
 
@@ -159,29 +159,29 @@ The `reward_config` JSONB column on `minigame_plugins` defines what the player r
 
 ```jsonc
 {
-  "pass": {
-    "credits": 80,                      // Integer credits added to the player's balance
-    "stats": {
-      "energy":  -15,                   // Negative = cost; positive = bonus (clamped 0-100)
-      "hunger":  -10,
-      "happiness":      15
-    }
-  },
-  "fail": {
-    "credits": 0,
-    "stats": {
-      "energy": -5
-    }
-  }
+    "pass": {
+        "credits": 80, // Integer credits added to the player's balance
+        "stats": {
+            "energy": -15, // Negative = cost; positive = bonus (clamped 0-100)
+            "hunger": -10,
+            "happiness": 15,
+        },
+    },
+    "fail": {
+        "credits": 0,
+        "stats": {
+            "energy": -5,
+        },
+    },
 }
 ```
 
 ### Reward Type Availability by Phase
 
-| Reward Type | Available | Phase Gate |
-| :--- | :---: | :--- |
-| Credits | Yes | Phase 5+ (when minigames ship) |
-| Stat bonuses/costs | Yes | Phase 5+ |
+| Reward Type        | Available | Phase Gate                     |
+| :----------------- | :-------: | :----------------------------- |
+| Credits            |    Yes    | Phase 5+ (when minigames ship) |
+| Stat bonuses/costs |    Yes    | Phase 5+                       |
 
 Consumable bags have no scheduled release. Aging uses elapsed days. Neither inventory rewards nor lifecycle XP is part of this reward contract. The server grants credits to the player and applies stat deltas to the session Kaiju once.
 
@@ -193,11 +193,11 @@ Per the current design decision, scoring in the initial minigame release is **pa
 
 ### Phased Scoring Rollout
 
-| Target | Scope |
-|---|---|
-| Phase 5+ | SOLO and SOLO_VS_PC with pass/fail rewards, then ghost PVP |
-| Later proposal | Opt-in score tracking and player history |
-| Subsequent proposal | Group leaderboards, then global leaderboards |
+| Target              | Scope                                                      |
+| ------------------- | ---------------------------------------------------------- |
+| Phase 5+            | SOLO and SOLO_VS_PC with pass/fail rewards, then ghost PVP |
+| Later proposal      | Opt-in score tracking and player history                   |
+| Subsequent proposal | Group leaderboards, then global leaderboards               |
 
 When `score_tracking_enabled` is flipped to `true` on a specific minigame row, the client begins persisting session scores and displaying them on the result screen. These controls require compatible client support. Keep CLOSEST_SCORE disabled until there is score history.
 
