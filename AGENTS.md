@@ -7,6 +7,29 @@
 
 ## Universal Laws (Mandatory for Every Agent)
 
+### Law 0: Engineering Best Practices
+
+The shared engineering principles for this monorepo are defined in
+[`Documentation/Architecture/07-engineering-principles.md`](Documentation/Architecture/07-engineering-principles.md).
+Every agent and harness MUST follow them. In order of priority:
+
+1. **KISS first**: choose the simplest design that meets the documented need.
+   Separate persistence, domain logic, and presentation; use small reusable
+   helpers when they remove real coupling or duplication. Avoid abstractions
+   that add indirection without a current use.
+2. **Keep files small**: aim for fewer than 100 formatted lines per source
+   file. This is a guideline, not a hard limit. A focused file of 150–200 lines
+   can be acceptable; when a file keeps growing, split it along clear
+   responsibilities rather than preserving a large, hard-to-maintain file.
+3. **Prefer dynamic game configuration**: keep content and tunable game
+   settings in backend-managed plugin/configuration data wherever supported.
+   Keep the client focused on generic interpreters and explicitly supported
+   capabilities. Do not hardcode values that operators are expected to change
+   without a code release; document true invariants and technical safety limits.
+
+These practices guide implementation without overriding the documented phase
+boundaries, security rules, or source-of-truth specifications.
+
 ### Law 1: `Documentation/` is the Single Source of Truth
 
 The `Documentation/` directory is the canonical, living specification of the **Unix Tamagotchi** project. The codebase must strictly mirror `Documentation/` at all times, and `Documentation/` must strictly mirror the codebase.

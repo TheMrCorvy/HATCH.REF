@@ -21,6 +21,9 @@ navigation and working guidance without replacing that contract.
 5. Read the specific governing files under `Documentation/<Domain>/` before
    changing behavior or code. Update those specs alongside any change or
    discovered deviation, as required by `AGENTS.md`.
+6. Follow [`Documentation/Architecture/07-engineering-principles.md`](Documentation/Architecture/07-engineering-principles.md)
+   for KISS, small-file guidance, and dynamic game configuration. `AGENTS.md`
+   makes these shared requirements mandatory for every harness.
 
 ## Codex workflow
 

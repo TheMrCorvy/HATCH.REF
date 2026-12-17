@@ -7,7 +7,7 @@ This project is a multiplayer digital companion mobile game built **100% in Flut
 > [!IMPORTANT]
 > **Single Source of Truth Rule (Mandatory for All AI Agents & Harnesses)**:  
 > This `Documentation/` directory is the **Single Source of Truth** for the project. Regardless of the agent harness used (Claude Code, Google Antigravity, Devin, Hermes, Cursor, etc.), **whenever a bug is fixed, a technical detail is adjusted, or anything is implemented that diverges from or adds to what is documented here, the corresponding `Documentation/<Domain>/` file MUST be updated in the same session** so the codebase and documentation strictly mirror each other.  
-> This also applies to ChatGPT Codex. See [`../AGENTS.md`](../AGENTS.md), [`../CLAUDE.md`](../CLAUDE.md), [`../CODEX.md`](../CODEX.md), and [`../agent_prompts/README.md`](../agent_prompts/README.md) for agent instructions and the chained prompt execution protocol.
+> This also applies to ChatGPT Codex. See [`../AGENTS.md`](../AGENTS.md), [`../CLAUDE.md`](../CLAUDE.md), [`../CODEX.md`](../CODEX.md), and [`../agent_prompts/README.md`](../agent_prompts/README.md) for agent instructions and the chained prompt execution protocol. The mandatory engineering principles are specified in [`Architecture/07-engineering-principles.md`](Architecture/07-engineering-principles.md).
 
 ---
 
@@ -23,7 +23,8 @@ Documentation/
 │   ├── 03-monorepo-structure.md           # Flutter app + Supabase backend structure
 │   ├── 04-backend-and-realtime.md         # Supabase PostgreSQL, Realtime & plugin configuration
 │   ├── 05-database-and-auth.md            # PostgreSQL ERD with plugin tables & dynamic kaiju capacity
-│   └── 06-offline-first-and-state.md      # Flutter Riverpod state store, Hive & plugin registry
+│   ├── 06-offline-first-and-state.md      # Flutter Riverpod state store, Hive & plugin registry
+│   └── 07-engineering-principles.md      # KISS, small files, and dynamic configuration
 │
 ├── Plugins/                               # Action & Scenario Plugin Architecture
 │   ├── 01-plugin-architecture-overview.md # Plugin interfaces, registry, lifecycle & discovery

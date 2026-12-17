@@ -2,6 +2,7 @@
 
 > **Workflow**: **AI-First, Human-in-the-Loop**.  
 > **Universal Rule**: This file and [`../AGENTS.md`](../AGENTS.md) apply to **every AI model and harness** (ChatGPT Codex, Claude Code, Google Antigravity CLI/IDE, Devin, Hermes, Cursor, etc.) that reads or writes code in this repository. Codex onboarding is documented in [`../CODEX.md`](../CODEX.md).
+> **Engineering Practices**: Every prompt chain must follow [`../Documentation/Architecture/07-engineering-principles.md`](../Documentation/Architecture/07-engineering-principles.md): KISS first, small focused files, and dynamic backend-managed game configuration where supported.
 
 ---
 

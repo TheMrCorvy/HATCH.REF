@@ -16,6 +16,8 @@
     - Always begin by reading the subfolder's `README.md`, which points to **Implementation File 1, Step 1**, and follow the explicit step-by-step chain (`README.md` → `File 1, Step 1` → `File 1, Step 2` → `File 2, Step 1` → ... → `Final Verification & Documentation Sync`).
 3. **Human-in-the-Loop Clarity**:
     - Keep all documentation, prompt chains, and architectural decisions clean, explicit, and well-structured so the human operator can inspect, steer, and hand off tasks across different AI models effortlessly.
+4. **Shared Engineering Best Practices**:
+    - Every harness follows the mandatory KISS, small-file, and dynamic-configuration principles in [`Documentation/Architecture/07-engineering-principles.md`](Documentation/Architecture/07-engineering-principles.md), as summarized in [`AGENTS.md`](AGENTS.md).
 
 ---
 
