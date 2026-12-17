@@ -1,7 +1,7 @@
 # CLAUDE.md — Architect & Universal Agent Instructions
 
 > **Methodology**: **AI-First, Human-in-the-Loop**.  
-> **Universal Applicability**: While named `CLAUDE.md` for automatic ingestion by Claude harnesses, this file and [`AGENTS.md`](AGENTS.md) govern **every AI agent and harness** working on this repository (Claude Code, Google Antigravity CLI/IDE, Devin, Hermes, Cursor, etc.).
+> **Universal Applicability**: While named `CLAUDE.md` for automatic ingestion by Claude harnesses, this file and [`AGENTS.md`](AGENTS.md) govern **every AI agent and harness** working on this repository (including ChatGPT Codex, Claude Code, Google Antigravity CLI/IDE, Devin, Hermes, Cursor, etc.). Codex onboarding is in [`CODEX.md`](CODEX.md).
 
 ---
 
@@ -26,6 +26,7 @@
 ```text
 tamagotchi/
 ├── CLAUDE.md              ← Architect & universal agent instructions (you are here)
+├── CODEX.md               ← ChatGPT Codex onboarding and repository workflow
 ├── AGENTS.md              ← Universal agent laws, domain roster, and capability map
 ├── agent_prompts/         ← Chained implementation prompts for AI models (by Phase / Bugfix)
 │   ├── README.md          ← Master guide & rules for authoring/executing agent prompts

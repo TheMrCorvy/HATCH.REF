@@ -1,7 +1,7 @@
 # `agent_prompts/` — Master Guide & Chained Prompt Protocol
 
 > **Workflow**: **AI-First, Human-in-the-Loop**.  
-> **Universal Rule**: This file and [`../AGENTS.md`](../AGENTS.md) apply to **every AI model and harness** (Claude Code, Google Antigravity CLI/IDE, Devin, Hermes, Cursor, etc.) that reads or writes code in this repository.
+> **Universal Rule**: This file and [`../AGENTS.md`](../AGENTS.md) apply to **every AI model and harness** (ChatGPT Codex, Claude Code, Google Antigravity CLI/IDE, Devin, Hermes, Cursor, etc.) that reads or writes code in this repository. Codex onboarding is documented in [`../CODEX.md`](../CODEX.md).
 
 ---
 

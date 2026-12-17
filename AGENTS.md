@@ -1,7 +1,7 @@
 # AGENTS.md — Universal Agent Protocol & Roster
 
 > **Methodology**: **AI-First, Human-in-the-Loop**.  
-> **Harness-Agnostic**: These rules apply to **every AI agent and harness** that touches this repository — including **Claude Code / Claude Opus**, **Google Antigravity (AGY CLI / IDE)**, **Devin**, **Hermes**, **Cursor**, **Windsurf**, or any custom agent runner.
+> **Harness-Agnostic**: These rules apply to **every AI agent and harness** that touches this repository — including **ChatGPT Codex**, **Claude Code / Claude Opus**, **Google Antigravity (AGY CLI / IDE)**, **Devin**, **Hermes**, **Cursor**, **Windsurf**, or any custom agent runner. Codex-specific onboarding is in [`CODEX.md`](CODEX.md); this file remains the shared, authoritative protocol.
 
 ---
 
