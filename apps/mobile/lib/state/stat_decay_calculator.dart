@@ -1,7 +1,5 @@
 import '../models/kaiju_state.dart';
 
-/// Deterministic offline stat decay calculation per
-/// `Documentation/GameDesign/02-balance-curves-and-math.md § 3`.
 KaijuInstance computeElapsedOfflineState({
   required KaijuInstance kaiju,
   required DateTime currentTime,
@@ -22,9 +20,9 @@ KaijuInstance computeElapsedOfflineState({
   final happinessDecay = (6.0 * elapsedHours * multiplier).round();
 
   return kaiju.copyWith(
-    hunger: (kaiju.hunger - hungerDecay).clamp(0, 100),
-    energy: (kaiju.energy - energyDecay).clamp(0, 100),
-    happiness: (kaiju.happiness - happinessDecay).clamp(0, 100),
+    hunger: kaiju.hunger - hungerDecay,
+    energy: kaiju.energy - energyDecay,
+    happiness: kaiju.happiness - happinessDecay,
     lastInteractionTimestamp: currentTime,
   );
 }

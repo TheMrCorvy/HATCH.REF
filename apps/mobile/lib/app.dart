@@ -27,22 +27,42 @@ class UnixTamagotchiApp extends ConsumerStatefulWidget {
 }
 
 class _UnixTamagotchiAppState extends ConsumerState<UnixTamagotchiApp> {
-  int? _currentTabIndex;
+  AppTab? _selectedTab;
   bool _showingEvoTeaser = false;
+
+  void _selectTab(AppTab tab) {
+    setState(() {
+      _selectedTab = tab;
+      _showingEvoTeaser = false;
+    });
+  }
+
+  void _openRoom() => _selectTab(AppTab.room);
+  void _openEvolution() => setState(() => _showingEvoTeaser = true);
+
+  Widget _screenFor(AppTab tab) => switch (tab) {
+        AppTab.room =>
+          RoomScreen(onOpenShopRequested: () => _selectTab(AppTab.shop)),
+        AppTab.shop => KaijuStoreScreen(onAcquiredNavigateToRoom: _openRoom),
+        AppTab.swap => SwapScreen(
+            onDeployedNavigateToRoom: _openRoom, onOpenEvoMgr: _openEvolution),
+        AppTab.settings => SettingsScreen(onOpenEvoMgr: _openEvolution),
+      };
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(settingsProvider);
-    final ownedKaijus = ref.watch(ownedKaijusProvider);
+    final activePaletteId =
+        ref.watch(settingsProvider.select((s) => s.activePaletteId));
     final registry = ref.watch(pluginRegistryProvider);
-
-    // Per Design/04: If no Kaijus are owned on first launch, default to 02:SHOP (index 1)
-    final effectiveTab = _currentTabIndex ?? (ownedKaijus.isEmpty ? 1 : 0);
+    final tab = _selectedTab ??
+        (ref.watch(ownedKaijusProvider.select((owned) => owned.isEmpty))
+            ? AppTab.shop
+            : AppTab.room);
 
     final palettePlugins =
         registry.getCustomizationsByCategory(CustomizationCategory.palette);
     final activePalette = GenericCustomizationRenderer.resolvePalette(
-      activePaletteId: settings.activePaletteId,
+      activePaletteId: activePaletteId,
       palettePlugins: palettePlugins,
     );
 
@@ -60,25 +80,16 @@ class _UnixTamagotchiAppState extends ConsumerState<UnixTamagotchiApp> {
               children: [
                 Expanded(
                   child: _showingEvoTeaser
-                      ? EvoTeaserScreen(
-                          onReturn: () {
-                            setState(() {
-                              _showingEvoTeaser = false;
-                            });
-                          },
-                        )
-                      : _buildTabContent(effectiveTab),
+                      ? EvoTeaserScreen(onReturn: () => _selectTab(tab))
+                      : _screenFor(tab),
                 ),
                 RetroBottomNav(
-                  currentIndex: effectiveTab,
-                  onIndexChanged: (index) {
+                  currentTab: tab,
+                  onTabChanged: (nextTab) {
                     ref
                         .read(settingsProvider.notifier)
                         .triggerKeystrokeFeedback();
-                    setState(() {
-                      _showingEvoTeaser = false;
-                      _currentTabIndex = index;
-                    });
+                    _selectTab(nextTab);
                   },
                 ),
               ],
@@ -87,48 +98,5 @@ class _UnixTamagotchiAppState extends ConsumerState<UnixTamagotchiApp> {
         ),
       ),
     );
-  }
-
-  Widget _buildTabContent(int tabIndex) {
-    switch (tabIndex) {
-      case 0:
-        return RoomScreen(
-          onOpenShopRequested: () {
-            setState(() {
-              _currentTabIndex = 1;
-            });
-          },
-        );
-      case 1:
-        return KaijuStoreScreen(
-          onAcquiredNavigateToRoom: () {
-            setState(() {
-              _currentTabIndex = 0;
-            });
-          },
-        );
-      case 2:
-        return SwapScreen(
-          onDeployedNavigateToRoom: () {
-            setState(() {
-              _currentTabIndex = 0;
-            });
-          },
-          onOpenEvoMgr: () {
-            setState(() {
-              _showingEvoTeaser = true;
-            });
-          },
-        );
-      case 3:
-      default:
-        return SettingsScreen(
-          onOpenEvoMgr: () {
-            setState(() {
-              _showingEvoTeaser = true;
-            });
-          },
-        );
-    }
   }
 }

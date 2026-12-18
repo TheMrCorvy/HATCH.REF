@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'manifest_fields.dart';
 
 @immutable
 class PluginBundleConfig {
@@ -8,7 +9,7 @@ class PluginBundleConfig {
   final bool isEnabled;
   final DateTime? validFrom;
   final DateTime? validUntil;
-  final Map<String, dynamic> metadata;
+  final Map<String, Object?> metadata;
 
   const PluginBundleConfig({
     required this.id,
@@ -20,21 +21,15 @@ class PluginBundleConfig {
     this.metadata = const {},
   });
 
-  factory PluginBundleConfig.fromJson(Map<String, dynamic> json) {
+  factory PluginBundleConfig.fromJson(Map<String, Object?> json) {
     return PluginBundleConfig(
-      id: json['id'] as String,
-      displayName: (json['display_name'] as String?) ?? (json['id'] as String),
-      description: json['description'] as String?,
-      isEnabled: json['is_enabled'] != false,
-      validFrom: json['valid_from'] != null
-          ? DateTime.tryParse(json['valid_from'] as String)
-          : null,
-      validUntil: json['valid_until'] != null
-          ? DateTime.tryParse(json['valid_until'] as String)
-          : null,
-      metadata: json['metadata'] is Map
-          ? Map<String, dynamic>.from(json['metadata'] as Map)
-          : const {},
+      id: json.identifier,
+      displayName: json.displayName,
+      description: json.optional<String>('description'),
+      isEnabled: json.enabled,
+      validFrom: json.date('valid_from'),
+      validUntil: json.date('valid_until'),
+      metadata: json.fields('metadata'),
     );
   }
 }

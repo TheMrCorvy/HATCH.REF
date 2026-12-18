@@ -1,22 +1,25 @@
 import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 
+enum AppTab {
+  room('01:ROOM'),
+  shop('02:SHOP'),
+  swap('03:SWAP'),
+  settings('04:CONF');
+
+  const AppTab(this.label);
+  final String label;
+}
+
 class RetroBottomNav extends StatelessWidget {
-  final int currentIndex;
-  final ValueChanged<int> onIndexChanged;
+  final AppTab currentTab;
+  final ValueChanged<AppTab> onTabChanged;
 
   const RetroBottomNav({
     super.key,
-    required this.currentIndex,
-    required this.onIndexChanged,
+    required this.currentTab,
+    required this.onTabChanged,
   });
-
-  static const List<String> tabs = [
-    '01:ROOM',
-    '02:SHOP',
-    '03:SWAP',
-    '04:CONF',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -32,29 +35,34 @@ class RetroBottomNav extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(tabs.length, (i) {
-          final isSelected = currentIndex == i;
-          final label = tabs[i];
+        children: AppTab.values.map((tab) {
+          final isSelected = currentTab == tab;
+          final label = tab.label;
 
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onIndexChanged(i),
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-              color: isSelected ? palette.foreground : Colors.transparent,
-              child: Text(
-                '[$label]',
-                style: TextStyle(
-                  fontFamily: 'VT323',
-                  fontSize: 17,
-                  color: isSelected ? palette.background : palette.foreground,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          );
-        }),
+          return Expanded(
+              child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onTabChanged(tab),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8.0, vertical: 4.0),
+                    color: isSelected ? palette.foreground : Colors.transparent,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '[$label]',
+                        style: TextStyle(
+                          fontFamily: 'VT323',
+                          fontSize: 17,
+                          color: isSelected
+                              ? palette.background
+                              : palette.foreground,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  )));
+        }).toList(),
       ),
     );
   }

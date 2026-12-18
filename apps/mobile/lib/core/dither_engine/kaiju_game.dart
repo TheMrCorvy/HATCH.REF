@@ -1,7 +1,9 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../sprite_engine/sprite_sheet_loader.dart';
 import '../sprite_engine/kaiju_definition.dart';
 import '../sprite_engine/procedural_pixel_renderer.dart';
 
@@ -11,8 +13,8 @@ class KaijuGame extends FlameGame {
   Color _backgroundColor;
 
   PositionComponent? _kaijuComponent;
-  SpriteAnimationComponent? _spriteKaijuComponent;
-  ProceduralKaijuComponent? _proceduralKaijuComponent;
+  final _loader = SpriteSheetLoader();
+  ui.Image? _sheet;
 
   KaijuGame({
     required KaijuDefinition kaijuDef,
@@ -32,7 +34,6 @@ class KaijuGame extends FlameGame {
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.topLeft;
 
-    // 1. Add default containment room layer (procedural fallback if PNG missing)
     world.add(
       ProceduralScenarioLayerComponent(
         layerKey: 'default_room_wall',
@@ -42,61 +43,39 @@ class KaijuGame extends FlameGame {
       ),
     );
 
-    // 2. Load Kaiju sprite sheet or procedural pixel-art fallback
-    await _buildKaijuComponent();
+    await _selectKaiju();
   }
 
-  Future<void> _buildKaijuComponent() async {
-    if (_kaijuComponent != null) {
-      _kaijuComponent!.removeFromParent();
-    }
+  Future<void> _selectKaiju() =>
+      _loader.select(_kaijuDef.spriteSheetAsset, _replaceKaiju);
 
-    bool hasAsset = false;
-    try {
-      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      final fullPath = 'assets/sprites/${_kaijuDef.spriteSheetAsset}';
-      hasAsset = manifest.listAssets().contains(fullPath);
-    } catch (_) {
-      hasAsset = false;
-    }
-
-    if (hasAsset) {
-      try {
-        images.prefix = 'assets/sprites/';
-        final spriteSheet = await images.load(_kaijuDef.spriteSheetAsset);
-        final animData = _kaijuDef.getAnimationData(_currentAction);
-        final animation = SpriteAnimation.fromFrameData(spriteSheet, animData);
-
-        final spriteComp = SpriteAnimationComponent(
-          animation: animation,
-          size: Vector2(
-            _kaijuDef.frameWidth.toDouble(),
-            _kaijuDef.frameHeight.toDouble(),
-          ),
-          position: Vector2(128, 148),
-          anchor: Anchor.center,
-          priority: 50,
-          paint: Paint()..filterQuality = FilterQuality.none,
-        );
-        _spriteKaijuComponent = spriteComp;
-        _proceduralKaijuComponent = null;
-        _kaijuComponent = spriteComp;
-        world.add(spriteComp);
-        return;
-      } catch (_) {}
-    }
-
-    // Automatic fallback to procedural pixel-art Flame Canvas rendering
-    final procComp = ProceduralKaijuComponent(
-      kaijuType: _kaijuDef.kaijuType,
-      actionState: _currentAction,
-      position: Vector2(128, 148),
-    );
-    _proceduralKaijuComponent = procComp;
-    _spriteKaijuComponent = null;
-    _kaijuComponent = procComp;
-    world.add(procComp);
+  void _replaceKaiju(ui.Image? sheet) {
+    _kaijuComponent?.removeFromParent();
+    _sheet = sheet;
+    final PositionComponent component = sheet == null
+        ? ProceduralKaijuComponent(
+            kaijuType: _kaijuDef.kaijuType,
+            actionState: _currentAction,
+          )
+        : SpriteAnimationComponent(
+            animation: _animation(sheet),
+            size: Vector2(
+              _kaijuDef.frameWidth.toDouble(),
+              _kaijuDef.frameHeight.toDouble(),
+            ),
+            position: Vector2(128, 148),
+            anchor: Anchor.center,
+            priority: 50,
+            paint: Paint()..filterQuality = FilterQuality.none,
+          );
+    _kaijuComponent = component;
+    world.add(component);
   }
+
+  SpriteAnimation _animation(ui.Image sheet) => SpriteAnimation.fromFrameData(
+        sheet,
+        _kaijuDef.getAnimationData(_currentAction),
+      );
 
   void updateState({
     required KaijuDefinition kaijuDef,
@@ -111,19 +90,17 @@ class KaijuGame extends FlameGame {
     _currentAction = action;
 
     if (typeChanged) {
-      _buildKaijuComponent();
-      return;
-    }
-
-    if (actionChanged) {
-      if (_proceduralKaijuComponent != null) {
-        _proceduralKaijuComponent!.actionState = _currentAction;
-      } else if (_spriteKaijuComponent != null) {
-        images.load(_kaijuDef.spriteSheetAsset).then((sheet) {
-          final animData = _kaijuDef.getAnimationData(_currentAction);
-          _spriteKaijuComponent?.animation =
-              SpriteAnimation.fromFrameData(sheet, animData);
-        }).catchError((_) {});
+      _kaijuComponent?.removeFromParent();
+      _kaijuComponent = null;
+      _sheet = null;
+      _selectKaiju();
+    } else if (actionChanged) {
+      final component = _kaijuComponent;
+      final sheet = _sheet;
+      if (component is ProceduralKaijuComponent) {
+        component.actionState = action;
+      } else if (component is SpriteAnimationComponent && sheet != null) {
+        component.animation = _animation(sheet);
       }
     }
   }

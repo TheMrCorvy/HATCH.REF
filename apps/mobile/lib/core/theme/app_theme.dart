@@ -83,7 +83,7 @@ class AppTheme {
         surface: palette.surface,
         onSurface: palette.foreground,
       ),
-      extensions: <ThemeExtension<dynamic>>[
+      extensions: [
         palette,
       ],
     );

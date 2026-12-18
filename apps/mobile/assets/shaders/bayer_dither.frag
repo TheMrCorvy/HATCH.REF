@@ -10,7 +10,7 @@ uniform sampler2D uTexture;    // sampler 0 (Off-screen Flame scene texture)
 out vec4 fragColor;
 
 float bayer4x4(ivec2 p) {
-    // SkSL does not support bitwise operators (&). Compute modulo via float mod().
+    // Wrap pixel coordinates into the repeating Bayer matrix.
     int x = int(mod(float(p.x), 4.0));
     int y = int(mod(float(p.y), 4.0));
     int index = y * 4 + x;

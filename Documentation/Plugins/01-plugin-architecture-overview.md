@@ -264,3 +264,20 @@ The `PluginRegistry` stores the active data configurations loaded from the local
 The [PoC registry](../../apps/mobile/lib/plugins/plugin_registry.dart) parses four collections, applies enabled entries, and exposes action, scenario and customization lookups. The [remote contract](05-backend-control-and-schemas.md) adds server-side schedule, bundle and dependency filtering. The registry receives all four collections together via `applyBackendManifest(activeBundles: ..., activeActions: ..., activeScenarios: ..., activeCustomizations: ...)`.
 
 A new event can reuse a supported interpreter and assets. A new action type, renderer or minigame template needs a client release. Backend configuration never delivers executable code.
+
+### Offline manifest decoding
+
+The registry decodes all collections before replacing its active entries.
+An omitted or null action type or customization category retains the original
+user-triggered or palette default. Previously an unrecognized string also
+selected that default, exposing unsupported content. Explicit unknown values
+now raise FormatException and preserve the previous registry. Furniture
+requirements must contain string IDs. Parsed lists and parameter maps are
+read-only at the top level. Both executors use the same ordered status flag
+checks and inclusive minimum energy threshold.
+
+Manifest readers check string keys and value types before use. Missing or
+null optional fields retain their defaults. Invalid record shapes, mistyped
+enable flags, unparseable dates and malformed numeric modifiers raise
+`FormatException` before registry replacement. Executors check individual
+parameter types and finite numbers when reading them.

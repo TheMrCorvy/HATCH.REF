@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'saved_fields.dart';
 import 'age_phase.dart';
 
 enum MoodState {
@@ -12,18 +13,18 @@ enum MoodState {
 @immutable
 class KaijuInstance {
   final String id;
-  final String groupId; // 'solo_local' during offline PoC
-  final String kaijuType; // 'godzilla' | 'cyber_godzilla'
+  final String groupId;
+  final String kaijuType;
   final String nickname;
-  final int hunger; // 0 - 100 (PoC core stat)
-  final int energy; // 0 - 100 (PoC core stat)
-  final int happiness; // 0 - 100 (PoC core stat)
+  final int hunger;
+  final int energy;
+  final int happiness;
   final Map<String, int> extendedStats;
   final Map<String, bool> statusFlags;
   final int ageInDays;
   final AgePhase agePhase;
-  final String currentActionState; // 'idle' | 'eating' | 'sleeping' | 'playing'
-  final String activeScenarioId; // 'default_room'
+  final String currentActionState;
+  final String activeScenarioId;
   final DateTime lastInteractionTimestamp;
 
   const KaijuInstance({
@@ -43,7 +44,6 @@ class KaijuInstance {
     required this.lastInteractionTimestamp,
   });
 
-  /// Derives mood state per `Documentation/GameDesign/01-game-design-document.md § 3`.
   MoodState get mood {
     if (energy < 20) return MoodState.exhausted;
     if (hunger < 30) return MoodState.hungry;
@@ -102,7 +102,7 @@ class KaijuInstance {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return {
       'id': id,
       'groupId': groupId,
@@ -121,30 +121,42 @@ class KaijuInstance {
     };
   }
 
-  factory KaijuInstance.fromJson(Map<String, dynamic> json) {
-    final rawExt = json['extendedStats'] as Map?;
-    final rawFlags = json['statusFlags'] as Map?;
+  static bool hasRequiredFields(Map<String, Object?> json) =>
+      json['id'] is String &&
+      json['kaijuType'] is String &&
+      json['nickname'] is String;
+
+  factory KaijuInstance.fromJson(Map<String, Object?> json) {
+    final rawExt = json['extendedStats'];
+    final rawFlags = json['statusFlags'];
     return KaijuInstance(
       id: json['id'] as String,
-      groupId: (json['groupId'] as String?) ?? 'solo_local',
+      groupId: (json.text('groupId')) ?? 'solo_local',
       kaijuType: json['kaijuType'] as String,
       nickname: json['nickname'] as String,
-      hunger: ((json['hunger'] as num?)?.toInt() ?? 80).clamp(0, 100),
-      energy: ((json['energy'] as num?)?.toInt() ?? 80).clamp(0, 100),
-      happiness: ((json['happiness'] as num?)?.toInt() ?? 80).clamp(0, 100),
-      extendedStats: rawExt != null
-          ? rawExt.map((k, v) => MapEntry(k.toString(), (v as num).toInt()))
+      hunger: (json.integer('hunger') ?? 80).clamp(0, 100),
+      energy: (json.integer('energy') ?? 80).clamp(0, 100),
+      happiness: (json.integer('happiness') ?? 80).clamp(0, 100),
+      extendedStats: rawExt is Map<String, Object?>
+          ? Map<String, int>.unmodifiable({
+              for (final entry in rawExt.entries)
+                if (entry.value case final num value when value.isFinite)
+                  entry.key: value.toInt(),
+            })
           : const {},
-      statusFlags: rawFlags != null
-          ? rawFlags.map((k, v) => MapEntry(k.toString(), v == true))
+      statusFlags: rawFlags is Map<String, Object?>
+          ? Map<String, bool>.unmodifiable({
+              for (final entry in rawFlags.entries)
+                if (entry.value case final bool value) entry.key: value,
+            })
           : const {},
-      ageInDays: (json['ageInDays'] as num?)?.toInt() ?? 1,
-      agePhase: AgePhaseName.fromString(json['agePhase'] as String?) ??
-          AgePhase.child,
-      currentActionState: (json['currentActionState'] as String?) ?? 'idle',
-      activeScenarioId: (json['activeScenarioId'] as String?) ?? 'default_room',
+      ageInDays: json.integer('ageInDays') ?? 1,
+      agePhase:
+          AgePhaseName.fromString(json.text('agePhase')) ?? AgePhase.child,
+      currentActionState: (json.text('currentActionState')) ?? 'idle',
+      activeScenarioId: (json.text('activeScenarioId')) ?? 'default_room',
       lastInteractionTimestamp: DateTime.tryParse(
-            (json['lastInteractionTimestamp'] as String?) ?? '',
+            (json.text('lastInteractionTimestamp')) ?? '',
           ) ??
           DateTime.now(),
     );

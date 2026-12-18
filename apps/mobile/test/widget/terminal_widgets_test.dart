@@ -57,7 +57,10 @@ void main() {
 
     testWidgets('RetroBottomNav renders all 4 PoC tabs and reports selection',
         (tester) async {
-      var selectedTab = 0;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var selectedTab = AppTab.room;
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.buildTerminalTheme(
@@ -66,8 +69,8 @@ void main() {
           ),
           home: Scaffold(
             bottomNavigationBar: RetroBottomNav(
-              currentIndex: 0,
-              onIndexChanged: (i) => selectedTab = i,
+              currentTab: selectedTab,
+              onTabChanged: (tab) => selectedTab = tab,
             ),
           ),
         ),
@@ -79,7 +82,7 @@ void main() {
       expect(find.text('[04:CONF]'), findsOneWidget);
 
       await tester.tap(find.text('[03:SWAP]'));
-      expect(selectedTab, 2);
+      expect(selectedTab, AppTab.swap);
     });
   });
 }

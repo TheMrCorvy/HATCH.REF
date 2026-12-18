@@ -35,29 +35,39 @@ class DynamicActionButtonBar extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    return Row(
-      children: enabledActions.map((actionConfig) {
-        final isExecutingThis = activeKaiju?.currentActionState ==
-            (actionConfig.parameters['animation_sequence'] as String?);
-
-        return Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3.0),
-            child: RetroButton(
-              label: actionConfig.displayName,
-              includePromptArrow: true,
-              topIcon: _iconForAction(actionConfig.id),
-              isActive: isExecutingThis,
-              onPressed: () {
-                ref.read(settingsProvider.notifier).triggerKeystrokeFeedback();
-                ref
-                    .read(gameStateProvider.notifier)
-                    .executePluginAction(actionConfig);
-              },
-            ),
-          ),
-        );
-      }).toList(),
-    );
+    return LayoutBuilder(builder: (context, constraints) {
+      final buttonWidth = (constraints.maxWidth / enabledActions.length)
+          .clamp(100.0, double.infinity)
+          .toDouble();
+      return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: enabledActions.map((actionConfig) {
+              final animation = actionConfig.parameters['animation_sequence'];
+              final isExecutingThis = animation is String &&
+                  activeKaiju?.currentActionState == animation;
+              return SizedBox(
+                width: buttonWidth,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3.0),
+                  child: RetroButton(
+                    label: actionConfig.displayName,
+                    includePromptArrow: true,
+                    topIcon: _iconForAction(actionConfig.id),
+                    isActive: isExecutingThis,
+                    onPressed: () {
+                      ref
+                          .read(settingsProvider.notifier)
+                          .triggerKeystrokeFeedback();
+                      ref
+                          .read(gameStateProvider.notifier)
+                          .executePluginAction(actionConfig);
+                    },
+                  ),
+                ),
+              );
+            }).toList(),
+          ));
+    });
   }
 }

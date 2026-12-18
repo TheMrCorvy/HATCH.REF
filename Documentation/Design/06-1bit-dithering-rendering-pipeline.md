@@ -81,33 +81,6 @@ Use the [registered shader source](../../apps/mobile/assets/shaders/bayer_dither
 To composite the Flame `GameWidget` through `bayer_dither.frag` with crisp nearest-neighbor upscaling:
 
 1. **Load the Shader**: Use `FragmentProgram.fromAsset('assets/shaders/bayer_dither.frag')` to load the AOT-compiled shader.
-2. **Capture Off-Screen Texture (`uTexture`)**: A `RenderProxyBox` (`DitherShaderRenderObject` inside `DitheredViewport`) paints its child (`RepaintBoundary` wrapping the Flame `GameWidget`) into an `OffsetLayer` and rasterizes it via `layer.toImageSync(Offset.zero & size)` (or a `256×256` virtual canvas buffer).
-3. **Bind Sampler & Uniforms**: Bind the captured `ui.Image` using `_shader.setImageSampler(0, capturedImage)` and set float indices `0..10` (`uResolution`, `uColorLight`, `uColorDark`, `uLuminanceBias`) from the active `AppPalette` and `SettingsState`.
-4. **Nearest-Neighbor Upscaling**: All sprite and texture draws use `FilterQuality.none` so the 256×256 virtual pixel grid stays razor-sharp on high-DPI mobile displays.
-
-```dart
-// Inside DitherShaderRenderObject.paint(PaintingContext context, Offset offset):
-final image = offsetLayer.toImageSync(Offset.zero & size);
-shader
-  ..setFloat(0, size.width)
-  ..setFloat(1, size.height)
-  ..setFloat(2, lightColor.red / 255.0)
-  ..setFloat(3, lightColor.green / 255.0)
-  ..setFloat(4, lightColor.blue / 255.0)
-  ..setFloat(5, 1.0)
-  ..setFloat(6, darkColor.red / 255.0)
-  ..setFloat(7, darkColor.green / 255.0)
-  ..setFloat(8, darkColor.blue / 255.0)
-  ..setFloat(9, 1.0)
-  ..setFloat(10, luminanceBias)
-  ..setImageSampler(0, image);
-
-final paint = Paint()
-  ..shader = shader
-  ..filterQuality = FilterQuality.none;
-context.canvas.save();
-context.canvas.translate(offset.dx, offset.dy);
-context.canvas.drawRect(Offset.zero & size, paint);
-context.canvas.restore();
-image.dispose();
-```
+2. **Capture each frame**. The [shader filter](../../apps/mobile/lib/core/dither_engine/dither_shader_filter.dart) owns the repaint boundary. Set `GameWidget.addRepaintBoundary` to false so Flame invalidates the filter on every frame. A separate child boundary previously allowed animation to advance while the sampled image stayed unchanged. Finish the off-screen painting context before capturing its temporary offset layer at logical viewport size.
+3. **Bind the texture**. Sampler 0 receives the captured image. Float indices 0–1 hold logical size, 2–5 background RGBA, 6–9 foreground RGBA and 10 luminance bias. Both alpha values are 1.
+4. **Draw and release**. Translate to the viewport origin and use `FilterQuality.none`. Restore the canvas and release the layer handle, shader and image even if drawing fails. Keep the same game mounted and paint directly while the program loads or if capture or filtering fails.

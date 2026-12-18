@@ -126,66 +126,11 @@ class TerminalProgressBar extends StatelessWidget {
 
 ## 3. `<RetroBottomNav>` (Persistent Navigation)
 
-Monospace terminal tabs with copper accent highlighting.
-
-```dart
-import 'package:flutter/material.dart';
-
-class RetroBottomNav extends StatelessWidget {
-  final int currentIndex;
-  final ValueChanged<int> onIndexChanged;
-
-  const RetroBottomNav({
-    super.key,
-    required this.currentIndex,
-    required this.onIndexChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final items = ['01:ROOM', '02:SHOP', '03:SWAP', '04:CONF'];
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFFC5BEAA), // Khaki Background
-        border: Border(
-          top: BorderSide(
-            color: Color(0xFF141512), // Charcoal ink
-            width: 1.5,
-          ),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (i) {
-          final isSelected = currentIndex == i;
-          final label = items[i];
-
-          return GestureDetector(
-            onTap: () => onIndexChanged(i),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              color: isSelected ? const Color(0xFF141512) : Colors.transparent, // Invert on selection
-              child: Text(
-                '[$label]',
-                style: TextStyle(
-                  fontFamily: 'VT323',
-                  fontSize: 17,
-                  color: isSelected ? const Color(0xFFC5BEAA) : const Color(0xFF141512),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
-```
-
----
+[RetroBottomNav](../../apps/mobile/lib/core/widgets/retro_bottom_nav.dart)
+takes an AppTab selection and a ValueChanged<AppTab> callback. Room, shop,
+swap and settings share the same enum labels and order as the app shell.
+The active tab inverts the palette. Each tap target takes a quarter of the
+available row and its text scales down on narrow displays.
 
 ## 4. New Terminal Widgets
 

@@ -1,76 +1,12 @@
-import 'package:flutter/foundation.dart';
+import '../features/settings/settings_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'offline_storage_service.dart';
+export '../features/settings/settings_state.dart';
 
 final offlineStorageProvider = Provider<OfflineStorageService>((ref) {
   return OfflineStorageService();
 });
-
-@immutable
-class SettingsState {
-  final int audioGain; // 0 - 100
-  final bool isMuted;
-  final int osLuminance; // 0 - 100 (50 = 0.0 shader bias)
-  final int refreshRateHz; // 15 | 30 | 60
-  final String activePaletteId;
-  final String bootMessage;
-
-  const SettingsState({
-    this.audioGain = 75,
-    this.isMuted = false,
-    this.osLuminance = 50,
-    this.refreshRateHz = 60,
-    this.activePaletteId = 'palette_classic_khaki',
-    this.bootMessage =
-        'INITIALIZING VIRTUAL HABITAT... TITAN SPECIMEN OBSERVED.',
-  });
-
-  /// Maps `osLuminance` (0..100) to `uLuminanceBias` (-0.30..+0.30), where 50 -> 0.0.
-  double get shaderLuminanceBias => ((osLuminance - 50) / 50.0) * 0.30;
-
-  SettingsState copyWith({
-    int? audioGain,
-    bool? isMuted,
-    int? osLuminance,
-    int? refreshRateHz,
-    String? activePaletteId,
-    String? bootMessage,
-  }) {
-    return SettingsState(
-      audioGain: (audioGain ?? this.audioGain).clamp(0, 100),
-      isMuted: isMuted ?? this.isMuted,
-      osLuminance: (osLuminance ?? this.osLuminance).clamp(0, 100),
-      refreshRateHz: refreshRateHz ?? this.refreshRateHz,
-      activePaletteId: activePaletteId ?? this.activePaletteId,
-      bootMessage: bootMessage ?? this.bootMessage,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'audioGain': audioGain,
-      'isMuted': isMuted,
-      'osLuminance': osLuminance,
-      'refreshRateHz': refreshRateHz,
-      'activePaletteId': activePaletteId,
-      'bootMessage': bootMessage,
-    };
-  }
-
-  factory SettingsState.fromJson(Map<String, dynamic> json) {
-    return SettingsState(
-      audioGain: ((json['audioGain'] as num?)?.toInt() ?? 75).clamp(0, 100),
-      isMuted: json['isMuted'] == true,
-      osLuminance: ((json['osLuminance'] as num?)?.toInt() ?? 50).clamp(0, 100),
-      refreshRateHz: (json['refreshRateHz'] as num?)?.toInt() ?? 60,
-      activePaletteId:
-          (json['activePaletteId'] as String?) ?? 'palette_classic_khaki',
-      bootMessage: (json['bootMessage'] as String?) ??
-          'INITIALIZING VIRTUAL HABITAT... TITAN SPECIMEN OBSERVED.',
-    );
-  }
-}
 
 class SettingsNotifier extends StateNotifier<SettingsState> {
   final OfflineStorageService _storage;
@@ -83,7 +19,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     return SettingsState.fromJson(map);
   }
 
-  void _persist() {
+  void _save(SettingsState preferences) {
+    state = preferences;
     _storage.writeJsonMap(
       OfflineStorageService.settingsStateKey,
       state.toJson(),
@@ -98,46 +35,39 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   }
 
   void setAudioGain(int gain) {
-    state = state.copyWith(audioGain: gain, isMuted: gain <= 0);
-    _persist();
+    _save(state.copyWith(audioGain: gain, isMuted: gain <= 0));
   }
 
   void toggleMute() {
-    state = state.copyWith(isMuted: !state.isMuted);
-    _persist();
+    _save(state.copyWith(isMuted: !state.isMuted));
   }
 
   void setOsLuminance(int luminance) {
-    state = state.copyWith(osLuminance: luminance);
-    _persist();
+    _save(state.copyWith(osLuminance: luminance));
   }
 
   void cycleRefreshRate({required bool faster}) {
-    const rates = [15, 30, 60];
+    const rates = SettingsState.supportedRates;
     final currentIdx = rates.indexOf(state.refreshRateHz);
-    final safeIdx = currentIdx == -1 ? 2 : currentIdx;
+    final safeIdx = currentIdx == -1 ? rates.length - 1 : currentIdx;
     final nextIdx = faster
         ? (safeIdx + 1).clamp(0, rates.length - 1)
         : (safeIdx - 1).clamp(0, rates.length - 1);
-    state = state.copyWith(refreshRateHz: rates[nextIdx]);
-    _persist();
+    _save(state.copyWith(refreshRateHz: rates[nextIdx]));
   }
 
   void selectPalette(String paletteId) {
-    state = state.copyWith(activePaletteId: paletteId);
-    _persist();
+    _save(state.copyWith(activePaletteId: paletteId));
   }
 
   void updateBootMessage(String message) {
-    final trimmed = message.trim().toUpperCase();
+    final trimmed = SettingsState.normalizeBootMessage(message);
     if (trimmed.isEmpty) return;
-    state = state.copyWith(bootMessage: trimmed);
-    _persist();
+    _save(state.copyWith(bootMessage: trimmed));
   }
 
   void revertToDefaults() {
-    state = const SettingsState();
-    _persist();
+    _save(const SettingsState());
   }
 }
 

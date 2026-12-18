@@ -25,7 +25,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     this.disabled = const Color(0xFF7A7669),
   });
 
-  /// Default palette matching `Desing References/Godzila.webp` and prototype screens.
+  /// Default terminal colors.
   static const AppPalette classicKhaki = AppPalette(
     id: 'palette_classic_khaki',
     displayName: 'CLASSIC_KHAKI',
@@ -77,41 +77,33 @@ class AppPalette extends ThemeExtension<AppPalette> {
     blueTerminal,
   ];
 
-  /// Parses hex strings like `#C5BEAA` or `0xFFC5BEAA` into a Flutter [Color].
-  static Color parseHex(String? hex, Color fallback) {
-    if (hex == null || hex.isEmpty) return fallback;
-    final cleaned =
-        hex.replaceAll('#', '').replaceAll('0x', '').replaceAll('0X', '');
-    final buffer = StringBuffer();
-    if (cleaned.length == 6) buffer.write('FF');
-    buffer.write(cleaned);
-    final parsed = int.tryParse(buffer.toString(), radix: 16);
-    return parsed != null ? Color(parsed) : fallback;
+  static final _hexColor =
+      RegExp(r'^(?:#|0[xX])?([a-fA-F0-9]{6}(?:[a-fA-F0-9]{2})?)$');
+
+  static Color parseHex(Object? value, Color fallback) {
+    if (value is! String) return fallback;
+    final digits = _hexColor.firstMatch(value)?[1];
+    if (digits == null) return fallback;
+    final argb = digits.length == 6 ? 'FF$digits' : digits;
+    return Color(int.parse(argb, radix: 16));
   }
 
-  /// Constructs an [AppPalette] dynamically from a `PALETTE` CustomizationPluginConfig's `renderData`.
   factory AppPalette.fromPluginRenderData({
     required String id,
     required String displayName,
-    required Map<String, dynamic> renderData,
+    required Map<String, Object?> renderData,
   }) {
-    final bg =
-        parseHex(renderData['uColorLight'] as String?, classicKhaki.background);
-    final fg =
-        parseHex(renderData['uColorDark'] as String?, classicKhaki.foreground);
-    final surf = parseHex(renderData['surface'] as String?, bg);
-    final acc = parseHex(renderData['accent'] as String?, classicKhaki.accent);
-    final emg =
-        parseHex(renderData['emergency'] as String?, classicKhaki.emergency);
-
+    final background =
+        parseHex(renderData['uColorLight'], classicKhaki.background);
     return AppPalette(
       id: id,
       displayName: displayName,
-      background: bg,
-      surface: surf,
-      foreground: fg,
-      accent: acc,
-      emergency: emg,
+      background: background,
+      foreground: parseHex(renderData['uColorDark'], classicKhaki.foreground),
+      surface: parseHex(renderData['surface'], background),
+      accent: parseHex(renderData['accent'], classicKhaki.accent),
+      emergency: parseHex(renderData['emergency'], classicKhaki.emergency),
+      disabled: parseHex(renderData['disabled'], classicKhaki.disabled),
     );
   }
 

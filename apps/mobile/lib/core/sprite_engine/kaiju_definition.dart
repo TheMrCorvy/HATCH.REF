@@ -30,6 +30,23 @@ class KaijuDefinition {
   }
 }
 
+Map<String, SpriteAnimationData> _standardAnimations() {
+  SpriteAnimationData row(int index, int frames, double secondsPerFrame) =>
+      SpriteAnimationData.sequenced(
+        amount: frames,
+        stepTime: secondsPerFrame,
+        textureSize: Vector2.all(128),
+        texturePosition: Vector2(0, index * 128.0),
+      );
+
+  return Map.unmodifiable({
+    'idle': row(0, 4, 0.25),
+    'eating': row(1, 4, 0.20),
+    'sleeping': row(2, 2, 0.60),
+    'playing': row(3, 6, 0.12),
+  });
+}
+
 final KaijuDefinition godzillaDefinition = KaijuDefinition(
   itemId: 'item_godzilla',
   kaijuType: 'godzilla',
@@ -40,32 +57,7 @@ final KaijuDefinition godzillaDefinition = KaijuDefinition(
   spriteSheetAsset: 'kaijus/godzilla_spritesheet.png',
   frameWidth: 128,
   frameHeight: 128,
-  actions: {
-    'idle': SpriteAnimationData.sequenced(
-      amount: 4,
-      stepTime: 0.25,
-      textureSize: Vector2(128, 128),
-      texturePosition: Vector2(0, 0),
-    ),
-    'eating': SpriteAnimationData.sequenced(
-      amount: 4,
-      stepTime: 0.20,
-      textureSize: Vector2(128, 128),
-      texturePosition: Vector2(0, 128),
-    ),
-    'sleeping': SpriteAnimationData.sequenced(
-      amount: 2,
-      stepTime: 0.60,
-      textureSize: Vector2(128, 128),
-      texturePosition: Vector2(0, 256),
-    ),
-    'playing': SpriteAnimationData.sequenced(
-      amount: 6,
-      stepTime: 0.12,
-      textureSize: Vector2(128, 128),
-      texturePosition: Vector2(0, 384),
-    ),
-  },
+  actions: _standardAnimations(),
 );
 
 final KaijuDefinition cyberGodzillaDefinition = KaijuDefinition(
@@ -78,32 +70,7 @@ final KaijuDefinition cyberGodzillaDefinition = KaijuDefinition(
   spriteSheetAsset: 'kaijus/cyber_godzilla_spritesheet.png',
   frameWidth: 128,
   frameHeight: 128,
-  actions: {
-    'idle': SpriteAnimationData.sequenced(
-      amount: 4,
-      stepTime: 0.25,
-      textureSize: Vector2(128, 128),
-      texturePosition: Vector2(0, 0),
-    ),
-    'eating': SpriteAnimationData.sequenced(
-      amount: 4,
-      stepTime: 0.20,
-      textureSize: Vector2(128, 128),
-      texturePosition: Vector2(0, 128),
-    ),
-    'sleeping': SpriteAnimationData.sequenced(
-      amount: 2,
-      stepTime: 0.60,
-      textureSize: Vector2(128, 128),
-      texturePosition: Vector2(0, 256),
-    ),
-    'playing': SpriteAnimationData.sequenced(
-      amount: 6,
-      stepTime: 0.12,
-      textureSize: Vector2(128, 128),
-      texturePosition: Vector2(0, 384),
-    ),
-  },
+  actions: _standardAnimations(),
 );
 
 final List<KaijuDefinition> kaijuCatalog = [

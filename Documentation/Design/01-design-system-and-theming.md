@@ -56,3 +56,11 @@ The default palette uses background, foreground, surface, accent, disabled and e
 [AppTheme](../../apps/mobile/lib/core/theme/app_theme.dart) builds `ThemeData` from the selected [AppPalette](../../apps/mobile/lib/core/theme/app_palette.dart). Use `GoogleFonts.vt323` for terminal text and derive widget colors from the current palette. The shader receives the matching background and ink values.
 
 The PoC manifest defines Classic Khaki, Amber Monitor, Game Boy Green and Blue Terminal. The current app requests VT323 through `google_fonts` but has no bundled font file. Verify a first launch without connectivity before promising exact offline typography.
+
+### Palette input validation
+
+AppPalette reads six RGB or eight ARGB hex digits with an optional leading
+`#` or `0x`. Missing, malformed and non-string tokens previously risked transparent
+colors or cast errors. Each now falls back independently to its Classic Khaki
+value, except surface which inherits the resolved background. A supplied
+disabled token controls muted elements.

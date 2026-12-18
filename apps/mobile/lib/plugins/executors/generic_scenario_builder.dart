@@ -1,3 +1,4 @@
+import '../models/manifest_fields.dart';
 import 'package:flame/components.dart';
 import '../../core/sprite_engine/procedural_pixel_renderer.dart';
 import '../models/customization_plugin_config.dart';
@@ -40,15 +41,15 @@ class GenericScenarioBuilder {
 
     if (scenarioConfig.parameters['supports_furniture'] == true) {
       for (final item in placedFurniture) {
-        final spriteUrl = item.renderData['sprite_url'] as String?;
+        final spriteUrl = item.renderData.optional<String>('sprite_url');
         if (spriteUrl == null) continue;
         final sprite = spriteLoader(spriteUrl);
         if (sprite == null) continue;
-        final x = (item.renderData['x'] as num?)?.toDouble() ?? 0.0;
-        final y = (item.renderData['y'] as num?)?.toDouble() ?? 0.0;
-        final w = (item.renderData['width'] as num?)?.toDouble() ?? 32.0;
-        final h = (item.renderData['height'] as num?)?.toDouble() ?? 32.0;
-        final z = (item.renderData['priority'] as num?)?.toInt() ?? 30;
+        final x = item.renderData.decimal('x', fallback: 0.0);
+        final y = item.renderData.decimal('y', fallback: 0.0);
+        final w = item.renderData.decimal('width', fallback: 32.0);
+        final h = item.renderData.decimal('height', fallback: 32.0);
+        final z = item.renderData.integer('priority', fallback: 30);
 
         sceneRoot.add(
           SpriteComponent(

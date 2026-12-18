@@ -35,6 +35,22 @@ flowchart LR
 - Adoption generates a name, deducts the price and selects the first companion. Later purchases preserve the active selection. Switching checks the local roster. Successful direct actions apply deltas immediately, clamp stats to 0–100 and use the configured animation duration.
 - [SettingsNotifier](../../apps/mobile/lib/state/settings_notifier.dart) restores personal display and boot settings independently. The PoC uses immutable Dart models, manual JSON and Hive’s built-in string support.
 
+[GameState](../../apps/mobile/lib/models/game_state.dart) owns the save shape.
+Snapshot readers check JSON values before conversion. Restoration skips roster
+entries without a string ID, type or nickname, ignores malformed log, stat and
+flag entries, and uses defaults for invalid optional scalar fields. Restored
+rosters, logs, extended stats and flags are read-only, including indexed writes.
+
+OfflineStorageService reads and writes that model. [Game transitions](../../apps/mobile/lib/state/game_transitions.dart)
+restore the roster and apply action results without Hive. A missing or stale
+selection falls back to the first owned specimen for both display and active
+decay. Negative purchase prices are rejected before changing credits or ownership.
+
+Each specimen has its own action timer. A shared timer previously left standby
+specimens stuck in their last animation after switching. A successful replacement
+action cancels only that specimen's previous reset. Expiration returns the
+original specimen to idle even in standby and preserves the current selection.
+
 ## 3. Authority by release
 
 Milestone 1.2 remains local. Evaluate the persistent exhaustion flag after hydration and stat changes. See [GameDesign/02](../GameDesign/02-balance-curves-and-math.md).

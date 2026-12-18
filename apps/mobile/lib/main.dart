@@ -8,10 +8,8 @@ import 'state/settings_notifier.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 1. Initialize offline Hive binary storage
   final storage = await OfflineStorageService.initialize();
 
-  // 2. Load bundled PoC data-driven plugin manifest
   await PluginRegistry().loadBundledPocManifest();
 
   runApp(

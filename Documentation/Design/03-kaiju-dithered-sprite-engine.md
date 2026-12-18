@@ -21,6 +21,10 @@ This document details the multi-frame bitmap spritesheet data structures, high-f
 
 [KaijuGame](../../apps/mobile/lib/core/dither_engine/kaiju_game.dart) owns the Flame scene. The room wraps it in [DitheredViewport](../../apps/mobile/lib/core/dither_engine/dithered_viewport.dart) and overlays the terminal controls at native resolution. See [Design/06](06-1bit-dithering-rendering-pipeline.md) for shader and palette bindings.
 
+The [sprite loader](../../apps/mobile/lib/core/sprite_engine/sprite_sheet_loader.dart) uses a dedicated image cache rooted at `assets/sprites/`. Only the latest specimen request may install a component. Earlier loads could finish after a switch and add a second specimen. Action changes reuse the selected sheet and anchor. Each definition builds independent animation data from the shared row layout.
+
+The [room layer](../../apps/mobile/lib/core/sprite_engine/procedural_room.dart) and procedural specimen reuse their own paints across frames.
+
 ## 3. Future sprite sheets
 
 Use the registered type’s frame dimensions, frame order and timing for each supported state. Resolve the lifecycle sprite pool from Phase 3 onward. When switching actions, replace the animation on the existing component and retain its scenario anchor. Respect layer priorities from [Plugins/04](../Plugins/04-scenarios-and-environments.md). Apply nearest-neighbor filtering and the active palette through the same viewport used for procedural frames.

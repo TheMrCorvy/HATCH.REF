@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'manifest_fields.dart';
 
 enum CustomizationCategory { furniture, clothing, skin, palette, bootMessage }
 
@@ -12,7 +13,7 @@ class CustomizationPluginConfig {
   final bool isEnabled;
   final String? requiredStat;
   final Map<String, num> statModifiers;
-  final Map<String, dynamic> renderData;
+  final Map<String, Object?> renderData;
 
   const CustomizationPluginConfig({
     required this.id,
@@ -37,27 +38,24 @@ class CustomizationPluginConfig {
       case 'BOOT_MESSAGE':
         return CustomizationCategory.bootMessage;
       case 'PALETTE':
-      default:
+      case null:
         return CustomizationCategory.palette;
+      default:
+        throw FormatException('Unknown customization category: $raw');
     }
   }
 
-  factory CustomizationPluginConfig.fromJson(Map<String, dynamic> json) {
-    final rawMods = json['stat_modifiers'] as Map?;
+  factory CustomizationPluginConfig.fromJson(Map<String, Object?> json) {
     return CustomizationPluginConfig(
-      id: json['id'] as String,
-      pluginId: json['plugin_id'] as String?,
-      category: _parseCategory(json['category'] as String?),
-      displayName: (json['display_name'] as String?) ?? (json['id'] as String),
-      priceCredits: (json['price_credits'] as num?)?.toInt() ?? 0,
-      isEnabled: json['is_enabled'] != false,
-      requiredStat: json['required_stat'] as String?,
-      statModifiers: rawMods != null
-          ? rawMods.map((k, v) => MapEntry(k.toString(), v as num))
-          : const {},
-      renderData: json['render_data'] is Map
-          ? Map<String, dynamic>.from(json['render_data'] as Map)
-          : const {},
+      id: json.identifier,
+      pluginId: json.optional<String>('plugin_id'),
+      category: _parseCategory(json.optional<String>('category')),
+      displayName: json.displayName,
+      priceCredits: json.integer('price_credits', fallback: 0),
+      isEnabled: json.enabled,
+      requiredStat: json.optional<String>('required_stat'),
+      statModifiers: json.numbers('stat_modifiers'),
+      renderData: json.fields('render_data'),
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import '../../models/age_phase.dart';
 import '../../models/kaiju_state.dart';
+import 'action_requirements.dart';
+import '../models/manifest_fields.dart';
 import '../models/action_plugin_config.dart';
 
 @immutable
@@ -35,14 +37,12 @@ class GenericAutonomousEvaluator {
     if (!config.isAgeEligible(currentPhase)) return false;
     if (!config.hasRequiredFurniture(placedFurnitureIds)) return false;
 
-    for (final condition in config.blockingConditions) {
-      if (kaiju.statusFlags[condition] == true) return false;
+    if (config.activeBlocker(kaiju) != null || !config.hasEnoughEnergy(kaiju)) {
+      return false;
     }
 
-    final minEnergy = (config.parameters['min_energy'] as num?)?.toInt() ?? 0;
-    if (kaiju.energy < minEnergy) return false;
-
-    final requiredFlag = config.parameters['required_status_flag'] as String?;
+    final requiredFlag =
+        config.parameters.optional<String>('required_status_flag');
     if (requiredFlag != null && kaiju.statusFlags[requiredFlag] != true) {
       return false;
     }
@@ -57,21 +57,17 @@ class GenericAutonomousEvaluator {
     required ActionPluginConfig config,
   }) {
     final params = config.parameters;
-    final maxShiftHrs = (params['max_shift_hours'] as num?)?.toDouble() ?? 8.0;
+    final maxShiftHrs = params.decimal('max_shift_hours', fallback: 8.0);
     final elapsedHours = endTime.difference(startTime).inMinutes / 60.0;
     final actualHours = elapsedHours.clamp(0.0, maxShiftHrs);
 
-    final bountyPerHr = (params['bounty_per_hour'] as num?)?.toDouble() ?? 0.0;
-    final hungerRatePerHr =
-        (params['hunger_per_hour'] as num?)?.toDouble() ?? 0.0;
-    final energyRatePerHr =
-        (params['energy_per_hour'] as num?)?.toDouble() ?? 0.0;
-    final happinessRatePerHr =
-        (params['happiness_per_hour'] as num?)?.toDouble() ?? 0.0;
+    final bountyPerHr = params.decimal('bounty_per_hour');
+    final hungerRatePerHr = params.decimal('hunger_per_hour');
+    final energyRatePerHr = params.decimal('energy_per_hour');
+    final happinessRatePerHr = params.decimal('happiness_per_hour');
 
     final intel = kaiju.extendedStats['intel'] ?? 0;
-    final intelScale =
-        (params['intel_bounty_scale'] as num?)?.toDouble() ?? 0.0;
+    final intelScale = params.decimal('intel_bounty_scale');
     final effectiveBounty = bountyPerHr * (1.0 + (intel * intelScale));
 
     final credits = (actualHours * effectiveBounty).round();
@@ -79,17 +75,11 @@ class GenericAutonomousEvaluator {
     final energyDelta = (actualHours * energyRatePerHr).round();
     final happinessDelta = (actualHours * happinessRatePerHr).round();
 
-    final Map<String, int> extDeltas = {};
-    final rawExtRates =
-        params['extended_stat_rates_per_hour'] as Map<String, dynamic>?;
-    if (rawExtRates != null) {
-      rawExtRates.forEach((statKey, rateVal) {
-        extDeltas[statKey] =
-            (actualHours * (rateVal as num).toDouble()).round();
-      });
-    }
+    final extDeltas = params.numbers('extended_stat_rates_per_hour').map(
+          (stat, rate) => MapEntry(stat, (actualHours * rate).round()),
+        );
 
-    final template = (params['summary_template'] as String?) ??
+    final template = params.optional<String>('summary_template') ??
         '> [AUTO] {nickname} completed ${config.displayName} ({hours}h).';
 
     return AutonomousExecutionResult(

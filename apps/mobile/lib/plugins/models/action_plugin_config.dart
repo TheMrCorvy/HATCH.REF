@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../models/age_phase.dart';
+import 'manifest_fields.dart';
 
 enum ActionType { userTriggered, autonomous, minigame }
 
@@ -18,7 +19,7 @@ class ActionPluginConfig {
   final List<String> requiredFurniture;
   final int priority;
   final List<String> blockingConditions;
-  final Map<String, dynamic> parameters;
+  final Map<String, Object?> parameters;
 
   const ActionPluginConfig({
     required this.id,
@@ -57,51 +58,48 @@ class ActionPluginConfig {
       case 'MINIGAME':
         return ActionType.minigame;
       case 'USER_TRIGGERED':
-      default:
+      case null:
         return ActionType.userTriggered;
+      default:
+        throw FormatException('Unknown action type: $raw');
     }
   }
 
-  factory ActionPluginConfig.fromJson(Map<String, dynamic> json) {
-    final rawBlocking = json['blocking_conditions'] as List?;
+  factory ActionPluginConfig.fromJson(Map<String, Object?> json) {
     final parsedBlocking = <String>[];
-    if (rawBlocking != null) {
-      for (final item in rawBlocking) {
-        if (item is String) {
-          parsedBlocking.add(item);
-        } else if (item is Map &&
-            item['blocks'] == true &&
-            item['condition'] is String) {
-          parsedBlocking.add(item['condition'] as String);
+    for (final item in json.items('blocking_conditions')) {
+      if (item is String) {
+        parsedBlocking.add(item);
+      } else {
+        final rule = manifestObject(item, 'blocking_conditions');
+        if (rule.optional<bool>('blocks') == true) {
+          parsedBlocking.add(rule.optional<String>('condition') ??
+              (throw const FormatException('Missing blocking condition')));
         }
       }
     }
-
-    final rawFurniture = json['required_furniture'] as List?;
+    final furniture = json.items('required_furniture');
+    if (furniture.any((item) => item is! String)) {
+      throw const FormatException('Expected furniture IDs');
+    }
     return ActionPluginConfig(
-      id: json['id'] as String,
-      pluginId: json['plugin_id'] as String?,
-      displayName: (json['display_name'] as String?) ?? (json['id'] as String),
-      actionType: _parseActionType(json['action_type'] as String?),
-      isEnabled: json['is_enabled'] != false,
-      validFrom: json['valid_from'] != null
-          ? DateTime.tryParse(json['valid_from'] as String)
-          : null,
-      validUntil: json['valid_until'] != null
-          ? DateTime.tryParse(json['valid_until'] as String)
-          : null,
+      id: json.identifier,
+      pluginId: json.optional<String>('plugin_id'),
+      displayName: json.displayName,
+      actionType: _parseActionType(json.optional<String>('action_type')),
+      isEnabled: json.enabled,
+      validFrom: json.date('valid_from'),
+      validUntil: json.date('valid_until'),
       targetScenarioId:
-          (json['target_scenario_id'] as String?) ?? 'default_room',
-      minAgePhase: AgePhaseName.fromString(json['min_age_phase'] as String?),
-      maxAgePhase: AgePhaseName.fromString(json['max_age_phase'] as String?),
-      requiredFurniture: rawFurniture != null
-          ? rawFurniture.map((e) => e.toString()).toList()
-          : const [],
-      priority: (json['priority'] as num?)?.toInt() ?? 50,
-      blockingConditions: parsedBlocking,
-      parameters: json['parameters'] is Map
-          ? Map<String, dynamic>.from(json['parameters'] as Map)
-          : const {},
+          json.optional<String>('target_scenario_id') ?? 'default_room',
+      minAgePhase:
+          AgePhaseName.fromString(json.optional<String>('min_age_phase')),
+      maxAgePhase:
+          AgePhaseName.fromString(json.optional<String>('max_age_phase')),
+      requiredFurniture: List<String>.unmodifiable(furniture),
+      priority: json.integer('priority', fallback: 50),
+      blockingConditions: List.unmodifiable(parsedBlocking),
+      parameters: json.fields('parameters'),
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-/// Full curated JoJo-inspired name pools per `Documentation/NameGeneration/02-per-type-name-pools.md`.
+/// Designations grouped by specimen type and rarity.
 const Map<String, List<String>> pocCommonNamePools = {
   'godzilla': [
     'CRAZY_DIAMOND',
@@ -61,10 +61,12 @@ const Map<String, List<String>> pocLegendaryNamePools = {
   ],
 };
 
+String _namePoolKey(String type) =>
+    pocCommonNamePools.containsKey(type) ? type : 'godzilla';
+
 /// Returns all valid designations for [kaijuType] (used by tests and validation).
 List<String> getPoolForKaijuType(String kaijuType) {
-  final normalized =
-      pocCommonNamePools.containsKey(kaijuType) ? kaijuType : 'godzilla';
+  final normalized = _namePoolKey(kaijuType);
   return [
     ...pocCommonNamePools[normalized]!,
     ...pocRareNamePools[normalized]!,
@@ -77,8 +79,7 @@ List<String> getPoolForKaijuType(String kaijuType) {
 /// Falls back to `'godzilla'` pool for unknown types.
 String generateKaijuName(String kaijuType, {Random? random}) {
   final rng = random ?? Random();
-  final normalized =
-      pocCommonNamePools.containsKey(kaijuType) ? kaijuType : 'godzilla';
+  final normalized = _namePoolKey(kaijuType);
 
   final roll = rng.nextDouble();
   final legendaryPool = pocLegendaryNamePools[normalized];

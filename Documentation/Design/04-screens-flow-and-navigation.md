@@ -64,3 +64,17 @@ See the [room screen](../../apps/mobile/lib/features/room/view/room_screen.dart)
     - Uses a top terminal sub-tab bar (`[ SYS_DIAG ]` / `[ CUSTOMIZE ]`):
         - **`[ SYS_DIAG ]` sub-tab**: Provides immersive hardware controls (`AUDIO_GAIN` + `[ MUTE ]`, `OS_LUMINANCE` controlling the Bayer shader threshold bias, `REFRESH_RATE` displaying a simulated 15/30/60 Hz readout), a `HARDWARE_INFO` diagnostic panel, and a `[ > EVO_MGR // GROWTH_TIMELINE ]` button.
         - **`[ CUSTOMIZE ]` sub-tab**: Provides per-user `PALETTE` customization plugin selection (dynamically updating `AppPalette` and shader uniforms `uColorLight` / `uColorDark`), `BOOT_MESSAGE` configuration, and read-only specimen designation info through Phase 1. Phase 2 adds the [rename dialog](../Customization/03-kaiju-name-customization.md).
+
+## 4. Compact screen layouts
+
+Settings opens on `SYS_DIAG`. A local enum pairs each tab label with its panel.
+Settings and the evolution preview share `TerminalStripe` with 8 logical pixels
+of horizontal padding and 6 of vertical padding on each side.
+
+Room, shop and roster share the log, stripe and status footer. The shop and roster
+use the same highlighted specimen frame for selection and deployment respectively.
+The shop catalog and pricing scroll together so acquisition remains reachable on
+short screens. Room actions divide the available width equally and scroll below
+100 logical pixels per button. Only a matching animation string highlights an action.
+Evolution phases and archived values wrap on narrow screens. The chart scales
+down as one block to preserve the alignment of its text.

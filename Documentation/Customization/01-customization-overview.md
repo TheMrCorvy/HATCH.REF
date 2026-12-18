@@ -77,3 +77,14 @@ flowchart TD
     J --> K[Update Shader Uniforms uColorLight / uColorDark]
     J --> L[Render UI & Terminal Log]
 ```
+
+## Offline preferences
+
+The settings screen separates system controls, customization and boot message
+editing. The dialog owns its text controller. Preset selection compares the
+same trimmed uppercase text used when saving a message.
+
+SettingsState restores each field independently from settings_state_json.
+Malformed fields and blank text fall back to their defaults while valid
+preferences survive. Numeric gain and luminance are bounded to 0–100.
+Unsupported simulated refresh rates revert to 60 Hz.

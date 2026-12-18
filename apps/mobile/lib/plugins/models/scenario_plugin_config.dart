@@ -1,5 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
+import 'manifest_fields.dart';
 
 @immutable
 class ScenarioLayerConfig {
@@ -15,18 +16,18 @@ class ScenarioLayerConfig {
     required this.priority,
   });
 
-  factory ScenarioLayerConfig.fromJson(Map<String, dynamic> json) {
+  factory ScenarioLayerConfig.fromJson(Map<String, Object?> json) {
     return ScenarioLayerConfig(
-      spriteAssetOrUrl: (json['sprite'] as String?) ?? '',
+      spriteAssetOrUrl: json.optional<String>('sprite') ?? '',
       position: Vector2(
-        (json['x'] as num?)?.toDouble() ?? 0.0,
-        (json['y'] as num?)?.toDouble() ?? 0.0,
+        json.decimal('x', fallback: 0.0),
+        json.decimal('y', fallback: 0.0),
       ),
       size: Vector2(
-        (json['w'] as num?)?.toDouble() ?? 256.0,
-        (json['h'] as num?)?.toDouble() ?? 256.0,
+        json.decimal('w', fallback: 256.0),
+        json.decimal('h', fallback: 256.0),
       ),
-      priority: (json['priority'] as num?)?.toInt() ?? 0,
+      priority: json.integer('priority', fallback: 0),
     );
   }
 }
@@ -39,7 +40,7 @@ class ScenarioPluginConfig {
   final bool isEnabled;
   final Vector2 kaijuAnchorPoint;
   final List<ScenarioLayerConfig> layers;
-  final Map<String, dynamic> parameters;
+  final Map<String, Object?> parameters;
 
   const ScenarioPluginConfig({
     required this.id,
@@ -51,29 +52,20 @@ class ScenarioPluginConfig {
     this.parameters = const {},
   });
 
-  factory ScenarioPluginConfig.fromJson(Map<String, dynamic> json) {
-    final anchorMap = json['kaiju_anchor_point'] as Map?;
-    final rawLayers = json['layers'] as List?;
+  factory ScenarioPluginConfig.fromJson(Map<String, Object?> json) {
+    final anchorMap = json.fields('kaiju_anchor_point');
 
     return ScenarioPluginConfig(
-      id: json['id'] as String,
-      pluginId: json['plugin_id'] as String?,
-      displayName: (json['display_name'] as String?) ?? (json['id'] as String),
-      isEnabled: json['is_enabled'] != false,
+      id: json.identifier,
+      pluginId: json.optional<String>('plugin_id'),
+      displayName: json.displayName,
+      isEnabled: json.enabled,
       kaijuAnchorPoint: Vector2(
-        (anchorMap?['x'] as num?)?.toDouble() ?? 128.0,
-        (anchorMap?['y'] as num?)?.toDouble() ?? 148.0,
+        anchorMap.decimal('x', fallback: 128.0),
+        anchorMap.decimal('y', fallback: 148.0),
       ),
-      layers: rawLayers != null
-          ? rawLayers
-              .whereType<Map>()
-              .map((m) =>
-                  ScenarioLayerConfig.fromJson(Map<String, dynamic>.from(m)))
-              .toList()
-          : const [],
-      parameters: json['parameters'] is Map
-          ? Map<String, dynamic>.from(json['parameters'] as Map)
-          : const {},
+      layers: json.records('layers', ScenarioLayerConfig.fromJson),
+      parameters: json.fields('parameters'),
     );
   }
 }

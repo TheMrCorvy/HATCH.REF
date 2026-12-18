@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/age_phase.dart';
+import 'models/manifest_fields.dart';
 import 'models/action_plugin_config.dart';
 import 'models/customization_plugin_config.dart';
 import 'models/plugin_bundle_config.dart';
@@ -20,39 +21,18 @@ class PluginRegistry {
   bool _isLoaded = false;
   bool get isLoaded => _isLoaded;
 
-  /// Loads `assets/manifests/poc_default_manifest.json` during Milestone 1.1 PoC.
   Future<void> loadBundledPocManifest([String? overrideJsonString]) async {
     final rawJson = overrideJsonString ??
         await rootBundle
             .loadString('assets/manifests/poc_default_manifest.json');
-    final decoded = jsonDecode(rawJson) as Map<String, dynamic>;
-
-    final bundles = (decoded['plugins'] as List? ?? [])
-        .whereType<Map>()
-        .map((m) => PluginBundleConfig.fromJson(Map<String, dynamic>.from(m)))
-        .toList();
-
-    final scenarios = (decoded['scenarios'] as List? ?? [])
-        .whereType<Map>()
-        .map((m) => ScenarioPluginConfig.fromJson(Map<String, dynamic>.from(m)))
-        .toList();
-
-    final actions = (decoded['actions'] as List? ?? [])
-        .whereType<Map>()
-        .map((m) => ActionPluginConfig.fromJson(Map<String, dynamic>.from(m)))
-        .toList();
-
-    final customizations = (decoded['customizations'] as List? ?? [])
-        .whereType<Map>()
-        .map((m) =>
-            CustomizationPluginConfig.fromJson(Map<String, dynamic>.from(m)))
-        .toList();
-
+    final manifest = manifestObject(jsonDecode(rawJson), 'manifest');
     applyBackendManifest(
-      activeBundles: bundles,
-      activeActions: actions,
-      activeScenarios: scenarios,
-      activeCustomizations: customizations,
+      activeBundles: manifest.records('plugins', PluginBundleConfig.fromJson),
+      activeActions: manifest.records('actions', ActionPluginConfig.fromJson),
+      activeScenarios:
+          manifest.records('scenarios', ScenarioPluginConfig.fromJson),
+      activeCustomizations: manifest.records(
+          'customizations', CustomizationPluginConfig.fromJson),
     );
   }
 

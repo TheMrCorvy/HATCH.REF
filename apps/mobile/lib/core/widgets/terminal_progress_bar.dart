@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 
+({int percent, int filled}) _measureMeter(int value, int ticks) {
+  final percent = value.clamp(0, 100);
+  return (percent: percent, filled: (percent * ticks / 100).round());
+}
+
 /// Standard horizontal ASCII/block stat meter (`VITALS.HUNGER [████████░░] 80%`).
 class TerminalProgressBar extends StatelessWidget {
   final String label;
@@ -17,8 +22,7 @@ class TerminalProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    final clamped = value.clamp(0, 100);
-    final filled = ((clamped / 100) * totalBlocks).round();
+    final (percent: clamped, :filled) = _measureMeter(value, totalBlocks);
     final empty = totalBlocks - filled;
     final bar = '█' * filled + '░' * empty;
 
@@ -56,7 +60,7 @@ class TerminalProgressBar extends StatelessWidget {
   }
 }
 
-/// Framed compact vital card matching `Desing References/Prototipes/Captura de pantalla 2026-09-29 185328.png`.
+/// Framed vital reading with a segmented meter.
 class VitalMeterCard extends StatelessWidget {
   final String label;
   final int value;
@@ -70,9 +74,9 @@ class VitalMeterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    final clamped = value.clamp(0, 100);
     const totalTicks = 10;
-    final filledTicks = ((clamped / 100.0) * totalTicks).round();
+    final (percent: clamped, filled: filledTicks) =
+        _measureMeter(value, totalTicks);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),

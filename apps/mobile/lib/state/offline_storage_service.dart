@@ -1,3 +1,4 @@
+import '../models/game_state.dart';
 import 'dart:convert';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -17,18 +18,27 @@ class OfflineStorageService {
     return OfflineStorageService(box);
   }
 
-  Map<String, dynamic>? readJsonMap(String key) {
+  GameState? readGame() {
+    final snapshot = readJsonMap(gameStateKey);
+    return snapshot == null ? null : GameState.fromJson(snapshot);
+  }
+
+  Future<void> writeGame(GameState game) =>
+      writeJsonMap(gameStateKey, game.toJson());
+
+  Map<String, Object?>? readJsonMap(String key) {
     final raw = _box != null ? _box.get(key) : _memoryFallback[key];
     if (raw == null || raw.isEmpty) return null;
     try {
-      final decoded = jsonDecode(raw);
-      if (decoded is Map<String, dynamic>) return decoded;
-      if (decoded is Map) return Map<String, dynamic>.from(decoded);
-    } catch (_) {}
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is Map<String, Object?>) return decoded;
+    } on FormatException {
+      return null;
+    }
     return null;
   }
 
-  Future<void> writeJsonMap(String key, Map<String, dynamic> data) async {
+  Future<void> writeJsonMap(String key, Map<String, Object?> data) async {
     final encoded = jsonEncode(data);
     if (_box != null && _box.isOpen) {
       await _box.put(key, encoded);
