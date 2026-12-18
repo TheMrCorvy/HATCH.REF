@@ -39,6 +39,11 @@ class ProceduralKaijuComponent extends PositionComponent {
     _elapsed += dt;
   }
 
+  void startAction(String action) {
+    actionState = action;
+    _elapsed = 0;
+  }
+
   @override
   void render(Canvas canvas) {
     final frame = (_elapsed * 6.0).floor();

@@ -26,6 +26,7 @@ class KaijuInstance {
   final String currentActionState;
   final String activeScenarioId;
   final DateTime lastInteractionTimestamp;
+  final int actionRevision;
 
   const KaijuInstance({
     required this.id,
@@ -42,6 +43,7 @@ class KaijuInstance {
     this.currentActionState = 'idle',
     this.activeScenarioId = 'default_room',
     required this.lastInteractionTimestamp,
+    this.actionRevision = 0,
   });
 
   MoodState get mood {
@@ -82,6 +84,7 @@ class KaijuInstance {
     String? currentActionState,
     String? activeScenarioId,
     DateTime? lastInteractionTimestamp,
+    int? actionRevision,
   }) {
     return KaijuInstance(
       id: id ?? this.id,
@@ -99,6 +102,7 @@ class KaijuInstance {
       activeScenarioId: activeScenarioId ?? this.activeScenarioId,
       lastInteractionTimestamp:
           lastInteractionTimestamp ?? this.lastInteractionTimestamp,
+      actionRevision: actionRevision ?? this.actionRevision,
     );
   }
 

@@ -23,6 +23,10 @@ This document details the multi-frame bitmap spritesheet data structures, high-f
 
 The [sprite loader](../../apps/mobile/lib/core/sprite_engine/sprite_sheet_loader.dart) uses a dedicated image cache rooted at `assets/sprites/`. Only the latest specimen request may install a component. Earlier loads could finish after a switch and add a second specimen. Action changes reuse the selected sheet and anchor. Each definition builds independent animation data from the shared row layout.
 
+Each accepted action advances an in-memory revision. This restarts the animation
+when a player repeats the same action state. The revision is transient and is
+not saved.
+
 The [room layer](../../apps/mobile/lib/core/sprite_engine/procedural_room.dart) and procedural specimen reuse their own paints across frames.
 
 ## 3. Future sprite sheets

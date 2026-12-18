@@ -114,6 +114,7 @@ class RoomScreen extends ConsumerWidget {
                 child: DitheredViewport(
                   kaijuDef: getKaijuDefinition(kaiju.kaijuType),
                   action: kaiju.currentActionState,
+                  actionRevision: kaiju.actionRevision,
                   luminanceBias: settings.shaderLuminanceBias,
                 ),
               ),

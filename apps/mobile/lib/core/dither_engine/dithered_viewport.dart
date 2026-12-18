@@ -14,12 +14,14 @@ part 'dither_shader_filter.dart';
 class DitheredViewport extends StatefulWidget {
   final KaijuDefinition kaijuDef;
   final String action;
+  final int actionRevision;
   final double luminanceBias;
 
   const DitheredViewport({
     super.key,
     required this.kaijuDef,
     required this.action,
+    required this.actionRevision,
     this.luminanceBias = 0.0,
   });
 
@@ -37,6 +39,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
     _game = KaijuGame(
       kaijuDef: widget.kaijuDef,
       currentAction: widget.action,
+      actionRevision: widget.actionRevision,
     );
     _loadShader();
   }
@@ -61,6 +64,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
     _game.updateState(
       kaijuDef: widget.kaijuDef,
       action: widget.action,
+      actionRevision: widget.actionRevision,
       backgroundColor: palette.background,
     );
 

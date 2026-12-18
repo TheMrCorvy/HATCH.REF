@@ -30,6 +30,11 @@ stateDiagram-v2
 
 ## 2. Action Specifications
 
+Action buttons remain available while an action animation is playing. A
+successful repeat tap applies the configured stat changes again, restarts that
+action's animation, and restarts its configured duration. Duration controls the
+animation's return to idle and does not impose a button cooldown.
+
 ### Action 1: Eat (Devour Ball of Humans)
 
 - **Plugin ID**: `'eat'`

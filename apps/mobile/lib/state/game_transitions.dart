@@ -61,6 +61,7 @@ extension GameTransitions on GameState {
       energy: kaiju.energy + result.energyDelta,
       happiness: kaiju.happiness + result.happinessDelta,
       currentActionState: result.animationSequence,
+      actionRevision: kaiju.actionRevision + 1,
       activeScenarioId: result.targetScenarioId,
       lastInteractionTimestamp: now,
     );

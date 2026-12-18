@@ -10,6 +10,7 @@ import '../sprite_engine/procedural_pixel_renderer.dart';
 class KaijuGame extends FlameGame {
   KaijuDefinition _kaijuDef;
   String _currentAction;
+  int _actionRevision;
   Color _backgroundColor;
 
   PositionComponent? _kaijuComponent;
@@ -19,9 +20,11 @@ class KaijuGame extends FlameGame {
   KaijuGame({
     required KaijuDefinition kaijuDef,
     String currentAction = 'idle',
+    int actionRevision = 0,
     Color backgroundColor = const Color(0xFFC5BEAA),
   })  : _kaijuDef = kaijuDef,
         _currentAction = currentAction,
+        _actionRevision = actionRevision,
         _backgroundColor = backgroundColor,
         super(
           camera: CameraComponent.withFixedResolution(width: 256, height: 256),
@@ -80,25 +83,28 @@ class KaijuGame extends FlameGame {
   void updateState({
     required KaijuDefinition kaijuDef,
     required String action,
+    required int actionRevision,
     required Color backgroundColor,
   }) {
     _backgroundColor = backgroundColor;
 
     final typeChanged = kaijuDef.kaijuType != _kaijuDef.kaijuType;
     final actionChanged = action != _currentAction;
+    final actionRestarted = actionRevision != _actionRevision;
     _kaijuDef = kaijuDef;
     _currentAction = action;
+    _actionRevision = actionRevision;
 
     if (typeChanged) {
       _kaijuComponent?.removeFromParent();
       _kaijuComponent = null;
       _sheet = null;
       _selectKaiju();
-    } else if (actionChanged) {
+    } else if (actionChanged || actionRestarted) {
       final component = _kaijuComponent;
       final sheet = _sheet;
       if (component is ProceduralKaijuComponent) {
-        component.actionState = action;
+        component.startAction(action);
       } else if (component is SpriteAnimationComponent && sheet != null) {
         component.animation = _animation(sheet);
       }
