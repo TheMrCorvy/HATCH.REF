@@ -2,6 +2,7 @@ import '../features/settings/settings_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'offline_storage_service.dart';
+import 'wall_clock.dart';
 export '../features/settings/settings_state.dart';
 
 final offlineStorageProvider = Provider<OfflineStorageService>((ref) {
@@ -11,7 +12,9 @@ final offlineStorageProvider = Provider<OfflineStorageService>((ref) {
 class SettingsNotifier extends StateNotifier<SettingsState> {
   final OfflineStorageService _storage;
 
-  SettingsNotifier(this._storage) : super(_hydrate(_storage));
+  final DateTime Function() now;
+  SettingsNotifier(this._storage, {this.now = DateTime.now})
+    : super(_hydrate(_storage));
 
   static SettingsState _hydrate(OfflineStorageService storage) {
     final map = storage.readJsonMap(OfflineStorageService.settingsStateKey);
@@ -42,18 +45,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     _save(state.copyWith(isMuted: !state.isMuted));
   }
 
-  void setOsLuminance(int luminance) {
-    _save(state.copyWith(osLuminance: luminance));
-  }
-
-  void cycleRefreshRate({required bool faster}) {
-    const rates = SettingsState.supportedRates;
-    final currentIdx = rates.indexOf(state.refreshRateHz);
-    final safeIdx = currentIdx == -1 ? rates.length - 1 : currentIdx;
-    final nextIdx = faster
-        ? (safeIdx + 1).clamp(0, rates.length - 1)
-        : (safeIdx - 1).clamp(0, rates.length - 1);
-    _save(state.copyWith(refreshRateHz: rates[nextIdx]));
+  void setRoomOffset(int offsetMs) {
+    _save(state.copyWith(roomOffsetMs: offsetMs));
   }
 
   void selectPalette(String paletteId) {
@@ -71,8 +64,9 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   }
 }
 
-final settingsProvider =
-    StateNotifierProvider<SettingsNotifier, SettingsState>((ref) {
-  final storage = ref.watch(offlineStorageProvider);
-  return SettingsNotifier(storage);
-});
+final settingsProvider = StateNotifierProvider<SettingsNotifier, SettingsState>(
+  (ref) {
+    final storage = ref.watch(offlineStorageProvider);
+    return SettingsNotifier(storage, now: ref.watch(wallClockProvider));
+  },
+);

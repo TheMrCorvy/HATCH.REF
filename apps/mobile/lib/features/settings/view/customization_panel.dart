@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/theme/app_palette.dart';
 import '../../../core/widgets/dotted_divider.dart';
 import '../../../core/widgets/retro_button.dart';
 import '../../../plugins/executors/generic_customization_renderer.dart';
@@ -10,143 +9,86 @@ import '../../../state/settings_notifier.dart';
 import 'boot_message_dialog.dart';
 
 class CustomizationPanel extends ConsumerWidget {
-  final String? activeNickname;
   const CustomizationPanel({super.key, required this.activeNickname});
+  final String? activeNickname;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final palette = AppPalette.of(context);
+    final controls = ref.read(settingsProvider.notifier);
     final registry = ref.watch(pluginRegistryProvider);
-    final palettePlugins =
-        registry.getCustomizationsByCategory(CustomizationCategory.palette);
-    final bootMsgPlugins =
-        registry.getCustomizationsByCategory(CustomizationCategory.bootMessage);
-
-    return SingleChildScrollView(
+    final themes = registry.getCustomizationsByCategory(
+      CustomizationCategory.palette,
+    );
+    final presets = registry.getCustomizationsByCategory(
+      CustomizationCategory.bootMessage,
+    );
+    return DefaultTextStyle(
+      style: Theme.of(context).textTheme.bodySmall!,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TerminalSectionHeader(title: 'SELECT_THEME (PALETTE PLUGIN)'),
-          ...palettePlugins.map((plugin) {
-            final isSelected = settings.activePaletteId == plugin.id;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 6.0),
-              child: GestureDetector(
-                onTap: () {
-                  ref
-                      .read(settingsProvider.notifier)
-                      .triggerKeystrokeFeedback();
-                  ref.read(settingsProvider.notifier).selectPalette(plugin.id);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10.0,
-                    vertical: 8.0,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected ? palette.surface : palette.background,
-                    border: Border.all(
-                      color: palette.foreground,
-                      width: isSelected ? 2.0 : 1.0,
-                    ),
-                  ),
-                  child: Text(
-                    '[${isSelected ? "X" : " "}] ${plugin.displayName}',
-                    style: TextStyle(
-                      fontFamily: 'VT323',
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: isSelected ? palette.accent : palette.foreground,
-                    ),
-                  ),
+          const TerminalSectionHeader(title: 'Color theme'),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final theme in themes)
+                RetroButton(
+                  label: theme.displayName,
+                  style: RetroButtonStyle.choice,
+                  isActive: settings.activePaletteId == theme.id,
+                  onPressed: () {
+                    controls.triggerKeystrokeFeedback();
+                    controls.selectPalette(theme.id);
+                  },
                 ),
-              ),
-            );
-          }),
-          const SizedBox(height: 8),
-          const TerminalSectionHeader(title: 'CONFIGURE_BOOT_SEQUENCE'),
-          Container(
-            padding: const EdgeInsets.all(10.0),
-            decoration: BoxDecoration(
-              border: Border.all(color: palette.foreground, width: 1.2),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'MSG: "${settings.bootMessage}"',
-                  style: TextStyle(
-                    fontFamily: 'VT323',
-                    fontSize: 16,
-                    color: palette.foreground,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    ...bootMsgPlugins.map((preset) {
-                      final message = SettingsState.normalizeBootMessage(
-                          GenericCustomizationRenderer.resolveBootMessage(
-                              preset));
-                      return RetroButton(
-                        label: preset.displayName,
-                        isActive: settings.bootMessage == message,
-                        onPressed: () {
-                          ref
-                              .read(settingsProvider.notifier)
-                              .updateBootMessage(message);
-                        },
-                      );
-                    }),
-                    RetroButton(
-                      label: 'EDIT CUSTOM',
-                      onPressed: () => showDialog<void>(
-                          context: context,
-                          builder: (_) => BootMessageDialog(
-                              initialMessage: settings.bootMessage)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            ],
+          ),
+          const TerminalSectionHeader(title: 'Welcome message'),
+          const Text('Shown when you open the game.'),
+          const SizedBox(height: 6),
+          Text(
+            '“${settings.bootMessage}”',
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 8),
-          const TerminalSectionHeader(title: 'SPECIMEN_DESIGNATION'),
-          Container(
-            padding: const EdgeInsets.all(10.0),
-            decoration: BoxDecoration(
-              border: Border.all(color: palette.foreground, width: 1.2),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'ID: "${activeNickname ?? "NONE"}"',
-                    style: TextStyle(
-                      fontFamily: 'VT323',
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: palette.foreground,
-                    ),
-                  ),
-                ),
-                const RetroButton(
-                  label: 'RENAME (PHASE 2)',
-                  disabled: true,
-                  onPressed: null,
-                ),
-              ],
-            ),
+          Wrap(
+            spacing: 8,
+            children:
+                presets.map((preset) {
+                  final message = SettingsState.normalizeBootMessage(
+                    GenericCustomizationRenderer.resolveBootMessage(preset),
+                  );
+                  return RetroButton(
+                    label: preset.displayName,
+                    style: RetroButtonStyle.choice,
+                    isActive: settings.bootMessage == message,
+                    onPressed: () => controls.updateBootMessage(message),
+                  );
+                }).toList(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           RetroButton(
-            label: 'REVERT_TO_DEFAULT',
-            onPressed: () {
-              ref.read(settingsProvider.notifier).revertToDefaults();
-            },
+            label: 'Edit message',
+            onPressed:
+                () => showDialog<void>(
+                  context: context,
+                  builder:
+                      (_) => BootMessageDialog(
+                        initialMessage: settings.bootMessage,
+                      ),
+                ),
+          ),
+          const TerminalSectionHeader(title: 'Kaiju name'),
+          Text(
+            activeNickname == null
+                ? 'No kaiju yet.'
+                : '$activeNickname (assigned automatically)',
+          ),
+          const SizedBox(height: 14),
+          RetroButton(
+            label: 'Reset all settings',
+            onPressed: controls.revertToDefaults,
           ),
         ],
       ),

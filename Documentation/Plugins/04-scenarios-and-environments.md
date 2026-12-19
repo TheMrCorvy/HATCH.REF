@@ -6,7 +6,7 @@ This document specifies the data-driven architecture, generic Flame scene builde
 
 ## 1. Architectural Concept: Data-Driven Decoupled Scenarios
 
-**Current Android PoC and Milestone 1.2.** The registry parses `default_room`, but [KaijuGame.onLoad](../../apps/mobile/lib/core/dither_engine/kaiju_game.dart) constructs the procedural wall directly. Editing the manifest’s room layers alone cannot change the live viewport.
+**Current Android PoC and Milestone 1.2.** The registry parses `default_room`, but [KaijuGame.onLoad](../../apps/mobile/lib/core/dither_engine/kaiju_game.dart) constructs the procedural wall directly. The [room scene provider](../../apps/mobile/lib/features/room/logic/room_scene.dart) reads `sunrise_minute` and `sunset_minute` from the scenario parameters. These are local room minutes with 0 ≤ sunrise < sunset < 1440, defaulting to 360 and 1080 for invalid or missing pairs. Editing the layer list alone cannot change the live viewport. The bundled default room anchor (128, 180) mirrors the [procedural scene](../Design/03-kaiju-dithered-sprite-engine.md).
 
 **Phase 2.** Connect the selected `ScenarioPluginConfig` to `GenericScenarioBuilder` with the remote manifest rollout. Pass the configured layers, anchor point and placed furniture to the active Flame scene. Keep the procedural renderer for missing assets. Verify a manifest change moves the anchor without a client rebuild and that disabling the target scenario removes dependent actions.
 

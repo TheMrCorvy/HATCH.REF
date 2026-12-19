@@ -2,142 +2,58 @@ import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 
 class SystemHeaderBar extends StatelessWidget {
-  final String leftText;
-  final String centerText;
-  final String rightText;
-  final bool highlightLeftValue;
-
   const SystemHeaderBar({
     super.key,
-    required this.leftText,
-    this.centerText = '0X4F92 // 1.0.4-BETA',
-    this.rightText = '18:53:19',
-    this.highlightLeftValue = false,
+    required this.credits,
+    this.showPid = false,
   });
+  final int credits;
+  final bool showPid;
 
   @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final style = TextStyle(
-      fontFamily: 'VT323',
-      fontSize: 16,
-      color: palette.foreground,
-      fontWeight: FontWeight.bold,
-    );
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: palette.foreground, width: 1.5),
-        ),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: AppPalette.of(context).foreground),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Text(
-              leftText.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style.copyWith(
-                color: highlightLeftValue ? palette.accent : palette.foreground,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 4,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        if (showPid) const _Pid(),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
-                centerText.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: style,
+                'Credits: $credits',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
           ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              rightText.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              style: style,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
+
+class _Pid extends StatelessWidget {
+  const _Pid();
+
+  @override
+  Widget build(BuildContext context) => Text(
+    'PID: 8832',
+    textAlign: TextAlign.center,
+    style: Theme.of(context).textTheme.bodySmall,
+  );
 }
 
 class SystemFooterBar extends StatelessWidget {
-  final String leftLabel;
-  final String centerBadge;
-  final String rightLabel;
-
-  const SystemFooterBar({
-    super.key,
-    this.leftLabel = 'MEMORY: 48KB/64KB',
-    this.centerBadge = 'SECURED_SESSION',
-    this.rightLabel = 'PID: 8832',
-  });
+  const SystemFooterBar({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final style = TextStyle(
-      fontFamily: 'VT323',
-      fontSize: 14,
-      color: palette.foreground,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 5,
-            child: Text(
-              leftLabel.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style,
-            ),
-          ),
-          Expanded(
-            flex: 4,
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 6.0, vertical: 1.5),
-              color: palette.foreground,
-              child: Text(
-                centerBadge.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: style.copyWith(
-                  color: palette.background,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              rightLabel.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              style: style,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const Padding(padding: EdgeInsets.only(bottom: 6), child: _Pid());
 }

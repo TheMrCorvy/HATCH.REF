@@ -8,24 +8,7 @@ This document specifies the Kaiju specimen inventory architecture, companion swi
 
 The player's inventory dynamically accommodates all adopted Kaijus:
 
-```text
-┌─────────────────────────────────────────────────────────────┐
-│ SUB_SYS: KAIJU INVENTORY (DYNAMIC CAPACITY)                 │
-├─────────────────────────────────────────────────────────────┤
-│ SPECIMEN #01: [ ACTIVE COMPANION ]                          │
-│ PID: kaiju_1714200001 | TYPE: Godzilla | NICK: CRAZY_DIAMOND │
-│ HUNGER: 75% | ENERGY: 80% | MOOD: 90%                       │
-│ STATUS: Active in Habitat Session Viewport                  │
-├─────────────────────────────────────────────────────────────┤
-│ SPECIMEN #02: [ STANDBY ]                                   │
-│ PID: kaiju_1714200002 | TYPE: Cyber Godzilla | NICK: KING_CRIMSON│
-│ HUNGER: 85% | ENERGY: 60% | MOOD: 70%                       │
-│ STATUS: Resting in Subterranean Standby Containment         │
-├─────────────────────────────────────────────────────────────┤
-│ SPECIMEN #03..N: [ STANDBY KAIJUS ]                         │
-│ Additional Kaiju titans resting safely in standby memory.   │
-└─────────────────────────────────────────────────────────────┘
-```
+The roster grows with each purchase. For a player-facing example see the [Swap wireframe](../Design/05-1bit-terminal-wireframes.md#3-swap).
 
 ---
 
@@ -37,7 +20,11 @@ The player's inventory dynamically accommodates all adopted Kaijus:
 
 ---
 
-## 3. Switching Implementation
+## 3. Roster presentation
+
+Swap lists the owned kaiju in the shared inset frame. Each card places its name above the catalog type, then smaller spaced fullness, energy and joy values. A heavier frame and disabled Deployed action identify the active companion. Deploy switches to the chosen kaiju and returns to Room. View growth opens that card's [preview](../Design/04-screens-flow-and-navigation.md#growth) without changing the deployment. The empty roster points players to Shop.
+
+## 4. Switching Implementation
 
 In the local SOLO PoC, switching logic ensures the new kaiju is correctly loaded into the active scene state:
 
@@ -52,5 +39,5 @@ FUNCTION switchActiveKaiju(gameState, targetKaijuId):
   // Update the active reference in the global state
   gameState.setActiveKaiju(targetKaiju.id)
 
-  LOG("> Switched active companion to " + targetKaiju.nickname)
+  LOG(targetKaiju.nickname + " moved into the room.")
 ```

@@ -1,17 +1,13 @@
-# tamagotchi_mobile
+# Unix Tamagotchi Mobile
 
-A new Flutter project.
+## Run from the monorepo root
 
-## Getting Started
+With Flutter and the Android SDK installed, run this from the repository root:
 
-This project is a starting point for a Flutter application.
+```sh
+pnpm start
+```
 
-A few resources to get you started if this is your first Flutter project:
+The root script reuses a connected Android device or starts the first configured Android emulator, waits for it to connect, then runs Flutter from `apps/mobile`. Set `ANDROID_AVD` to choose a particular emulator when more than one is configured.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+To run Flutter commands directly, first change to `apps/mobile`. `pnpm start` uses PowerShell on Windows.

@@ -20,7 +20,8 @@ stateDiagram-v2
     Eating --> Idle: After 3.5s duration
 
     Idle --> Sleeping: executePluginAction(sleep)
-    Sleeping --> Idle: After 5.0s duration
+    Sleeping --> Eating: Eligible Eat wakes the kaiju
+    Sleeping --> Playing: Eligible Play wakes the kaiju
 
     Idle --> Playing: executePluginAction(play)
     Playing --> Idle: After 3.0s duration
@@ -30,10 +31,19 @@ stateDiagram-v2
 
 ## 2. Action Specifications
 
-Action buttons remain available while an action animation is playing. A
-successful repeat tap applies the configured stat changes again, restarts that
-action's animation, and restarts its configured duration. Duration controls the
-animation's return to idle and does not impose a button cooldown.
+Evaluate each tap against the active kaiju's current meters. At 0% Fullness,
+Energy or Joy, allow only the corresponding Eat, Sleep or Play action. If
+several are empty, any matching action that passes its prerequisites works.
+Allow Sleep when empty Joy needs Play and Energy is below Play's configured
+minimum. Eat's small Joy bonus alone never qualifies it as the Joy action.
+Recheck all three meters after each change. At 1% a meter stops restricting
+actions. Keep navigation, purchases and switching available throughout.
+
+A successful Eat or Play tap immediately applies the configured changes and
+restarts that action's animation and timer, including repeated taps. Log each
+result with the actual changes after clamping, including zero for a full meter.
+Rejected actions leave stats, timers and poses intact. Both the action bar and
+executor use the same [plugin requirements](../Plugins/02-user-triggered-actions.md).
 
 ### Action 1: Eat (Devour Ball of Humans)
 
@@ -52,12 +62,12 @@ animation's return to idle and does not impose a button cooldown.
 
 - **Plugin ID**: `'sleep'`
 - **Target Scenario**: `default_room`
-- **Visual Animation**: Sleeping sprite sequence (1-bit dithered bitmap animation: massive Kaiju resting its head on the habitat floor, closed reptilian eyes, slow deep breathing tween with steam/smoke puff dispersal).
+- **Visual Animation**: Walk in a small circle, turn, tuck the paws, curve the tail around the body and lower the head. Keep breathing with closed eyes until an eligible Eat or Play tap. Rise before showing the requested animation. Disable Sleep during entry and rest. A blocked tap, navigation or switching never wakes a sleeper.
 - **Stat Deltas**:
-    - **Energy**: $+35$ (Clamped at $100$).
+    - **Energy**: If empty, start at 1%. Otherwise keep the current value. Starting when the curl-up ends, restore 5 percentage points per complete five seconds of real sleep, up to 100%. Count offline time and standby sleep. Sleeping replaces Energy decay. Fullness and Joy keep their usual offline decay.
     - **Hunger**: $-10$ (Metabolism during rest).
     - **Happiness**: $+0$.
-- **Duration**: $5.0\text{ seconds}$.
+- **Duration**: The manifest times the entry and wake transitions. Sleep persists per kaiju through restarts. Charge Fullness once on entry. At full Energy the kaiju stays asleep. If only Joy is empty and Energy is below the Play minimum, wait for recovery to unlock Play.
 
 ---
 

@@ -2,13 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'saved_fields.dart';
 import 'age_phase.dart';
 
-enum MoodState {
-  ecstatic,
-  content,
-  hungry,
-  exhausted,
-  bored,
-}
+enum MoodState { ecstatic, content, hungry, exhausted, bored }
 
 @immutable
 class KaijuInstance {
@@ -27,6 +21,7 @@ class KaijuInstance {
   final String activeScenarioId;
   final DateTime lastInteractionTimestamp;
   final int actionRevision;
+  final DateTime? sleepCheckpoint;
 
   const KaijuInstance({
     required this.id,
@@ -44,7 +39,10 @@ class KaijuInstance {
     this.activeScenarioId = 'default_room',
     required this.lastInteractionTimestamp,
     this.actionRevision = 0,
+    this.sleepCheckpoint,
   });
+
+  bool get isSleeping => currentActionState == 'sleeping';
 
   MoodState get mood {
     if (energy < 20) return MoodState.exhausted;
@@ -55,17 +53,18 @@ class KaijuInstance {
   }
 
   String get moodLogMessage {
+    if (isSleeping) return '$nickname is sleeping.';
     switch (mood) {
       case MoodState.ecstatic:
-        return '[MOOD] $nickname emits a resonant sub-bass rumble of pure affection!';
+        return '$nickname rumbles happily.';
       case MoodState.hungry:
-        return '[WARNING] Caloric reserves depleted! Feed $nickname a ball of humans soon.';
+        return '$nickname is hungry. Time for a meal!';
       case MoodState.exhausted:
-        return '[WARNING] Atomic reactor depleted. $nickname requires rest/dormancy.';
+        return '$nickname is tired and needs sleep.';
       case MoodState.bored:
-        return '[WARNING] Destructive restlessness detected. Play with $nickname!';
+        return '$nickname is bored. Time to play!';
       case MoodState.content:
-        return '[MOOD] Reactor stable. $nickname is calm and observant.';
+        return '$nickname is calmly watching the city.';
     }
   }
 
@@ -85,6 +84,7 @@ class KaijuInstance {
     String? activeScenarioId,
     DateTime? lastInteractionTimestamp,
     int? actionRevision,
+    DateTime? sleepCheckpoint,
   }) {
     return KaijuInstance(
       id: id ?? this.id,
@@ -103,6 +103,10 @@ class KaijuInstance {
       lastInteractionTimestamp:
           lastInteractionTimestamp ?? this.lastInteractionTimestamp,
       actionRevision: actionRevision ?? this.actionRevision,
+      sleepCheckpoint:
+          (currentActionState ?? this.currentActionState) == 'sleeping'
+              ? sleepCheckpoint ?? this.sleepCheckpoint
+              : null,
     );
   }
 
@@ -120,6 +124,8 @@ class KaijuInstance {
       'ageInDays': ageInDays,
       'agePhase': agePhase.name,
       'currentActionState': currentActionState,
+      if (isSleeping && sleepCheckpoint != null)
+        'sleepCheckpoint': sleepCheckpoint!.toUtc().toIso8601String(),
       'activeScenarioId': activeScenarioId,
       'lastInteractionTimestamp': lastInteractionTimestamp.toIso8601String(),
     };
@@ -141,27 +147,29 @@ class KaijuInstance {
       hunger: (json.integer('hunger') ?? 80).clamp(0, 100),
       energy: (json.integer('energy') ?? 80).clamp(0, 100),
       happiness: (json.integer('happiness') ?? 80).clamp(0, 100),
-      extendedStats: rawExt is Map<String, Object?>
-          ? Map<String, int>.unmodifiable({
-              for (final entry in rawExt.entries)
-                if (entry.value case final num value when value.isFinite)
-                  entry.key: value.toInt(),
-            })
-          : const {},
-      statusFlags: rawFlags is Map<String, Object?>
-          ? Map<String, bool>.unmodifiable({
-              for (final entry in rawFlags.entries)
-                if (entry.value case final bool value) entry.key: value,
-            })
-          : const {},
+      extendedStats:
+          rawExt is Map<String, Object?>
+              ? Map<String, int>.unmodifiable({
+                for (final entry in rawExt.entries)
+                  if (entry.value case final num value when value.isFinite)
+                    entry.key: value.toInt(),
+              })
+              : const {},
+      statusFlags:
+          rawFlags is Map<String, Object?>
+              ? Map<String, bool>.unmodifiable({
+                for (final entry in rawFlags.entries)
+                  if (entry.value case final bool value) entry.key: value,
+              })
+              : const {},
       ageInDays: json.integer('ageInDays') ?? 1,
       agePhase:
           AgePhaseName.fromString(json.text('agePhase')) ?? AgePhase.child,
-      currentActionState: (json.text('currentActionState')) ?? 'idle',
+      currentActionState: json.text('currentActionState') ?? 'idle',
+      sleepCheckpoint: DateTime.tryParse(json.text('sleepCheckpoint') ?? ''),
       activeScenarioId: (json.text('activeScenarioId')) ?? 'default_room',
-      lastInteractionTimestamp: DateTime.tryParse(
-            (json.text('lastInteractionTimestamp')) ?? '',
-          ) ??
+      lastInteractionTimestamp:
+          DateTime.tryParse((json.text('lastInteractionTimestamp')) ?? '') ??
           DateTime.now(),
     );
   }

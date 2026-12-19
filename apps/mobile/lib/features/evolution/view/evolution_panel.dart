@@ -1,75 +1,74 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../models/age_phase.dart';
 
 class EvolutionPanel extends StatelessWidget {
   const EvolutionPanel({super.key, required this.title, required this.child});
   final String title;
   final Widget child;
+
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     return Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-            border: Border.all(color: palette.foreground, width: 1.2)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title,
-              style: TextStyle(
-                  fontFamily: 'VT323',
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: palette.accent)),
-          const SizedBox(height: 6),
-          child
-        ]));
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border.all(color: palette.foreground, width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          child,
+        ],
+      ),
+    );
   }
 }
 
+String phaseName(AgePhase phase) => phase.label[0] + phase.name.substring(1);
+
 class GrowthTimeline extends StatelessWidget {
-  const GrowthTimeline({super.key});
+  const GrowthTimeline({super.key, required this.phase});
+  final AgePhase phase;
+
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    const phases = [
-      ('PHASE:01', 'BABY'),
-      ('PHASE:02', 'CHILD'),
-      ('PHASE:03', 'YOUNG'),
-      ('PHASE:04', 'ADULT'),
-      ('PHASE:05', 'ELDER'),
-    ];
-
-    return SizedBox(
-      width: double.infinity,
-      child: Wrap(
-        runSpacing: 8,
-        alignment: WrapAlignment.spaceAround,
-        children: List.generate(phases.length, (i) {
-          final isCurrent = phases[i].$2 == 'CHILD';
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '[${phases[i].$1}]',
-                style: TextStyle(
-                  fontFamily: 'VT323',
-                  fontSize: 13,
-                  color: isCurrent ? palette.accent : palette.foreground,
-                  fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+    return Row(
+      children: [
+        for (final stage in AgePhase.values)
+          Expanded(
+            child: Semantics(
+              selected: stage == phase,
+              child: Container(
+                height: 40,
+                margin: const EdgeInsets.symmetric(horizontal: 1),
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 9),
+                decoration: BoxDecoration(
+                  color:
+                      stage == phase ? palette.foreground : palette.background,
+                  border: Border.all(color: palette.foreground),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    phaseName(stage),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color:
+                          stage == phase
+                              ? palette.background
+                              : palette.foreground,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
-              Text(
-                phases[i].$2,
-                style: TextStyle(
-                  fontFamily: 'VT323',
-                  fontSize: 15,
-                  color: isCurrent ? palette.accent : palette.foreground,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          );
-        }),
-      ),
+            ),
+          ),
+      ],
     );
   }
 }

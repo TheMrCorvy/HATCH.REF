@@ -13,8 +13,10 @@ In the initial PoC (Milestone 1.1), each digital Kaiju specimen possesses **3 pr
 | Attribute                     | Normal Decay Rate (Active) | Standby Decay Rate (Inactive) | Replenished By                          | Depleted By                                              |
 | :---------------------------- | :------------------------- | :---------------------------- | :-------------------------------------- | :------------------------------------------------------- |
 | **Hunger / Saturation ($H$)** | $-5\text{ points / hour}$  | $-0.5\text{ points / hour}$   | **Eat Action** ($+25$) (Ball of humans) | Natural metabolism, Sleep ($-10$), Play ($-15$), Rampage |
-| **Energy ($E$)**              | $-4\text{ points / hour}$  | $-0.4\text{ points / hour}$   | **Sleep Action** ($+35$) (Dormancy)     | Awake time, Play ($-20$), Eat ($-5$)                     |
+| **Energy ($E$)**              | $-4\text{ points / hour}$  | $-0.4\text{ points / hour}$   | **Sleep** (+5 every 5 seconds of rest)     | Awake time, Play ($-20$), Eat ($-5$)                     |
 | **Happiness / Joy ($M$)**     | $-6\text{ points / hour}$  | $-0.6\text{ points / hour}$   | **Play Action** ($+30$), Eat ($+5$)     | Natural boredom                                          |
+
+At 0%, [matching care](../Features/01-core-kaiju-actions.md) applies to each of the three meters. It clears at 1%. Play still needs its manifest Energy minimum. Immediate deltas apply once per accepted tap. Logs show the difference between the new bounded value and the previous value.
 
 > **Milestone 1.2 (Exhaustion State)**: Once Milestone 1.2 is enabled after the initial PoC, if `Energy == 0` or `Hunger == 0`, the `is_exhausted` flag is set to `true`. An exhausted Kaiju cannot execute `Play` or `Crush Tanks` until its Energy and Hunger are both at least $20$ via `Sleep` and `Eat`.
 
@@ -35,12 +37,14 @@ Additional stats are stored in `kaijus.extended_stats` and are introduced **only
 
 $$ \begin{aligned}
 \mathbf{\Delta}_{\text{EAT}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} +25 \\ -5 \\ +5 \end{bmatrix} \quad \text{(Devour Ball of Humans)} \\
-\mathbf{\Delta}_{\text{SLEEP}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} -10 \\ +35 \\ 0 \end{bmatrix} \quad \text{(Kaiju Slumber / Dormancy)} \\
+\mathbf{\Delta}_{\text{SLEEP}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} -10 \\ 0 \\ 0 \end{bmatrix} \quad \text{(Kaiju Slumber / Dormancy)} \\
 \mathbf{\Delta}_{\text{PLAY}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} -15 \\ -20 \\ +30 \end{bmatrix} \quad \text{(Smash Toy Buildings / Tanks)} \\
 \mathbf{\Delta}_{\text{CRUSH\_TANK}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \\ \Delta\text{Credits} \end{bmatrix} = \begin{bmatrix} -20 \\ -25 \\ +40 \\ +25 \end{bmatrix} \quad \text{(Crush Military Tanks)}
 \end{aligned}$$
 
 ---
+
+On entry to sleep, raise an empty Energy meter to 1%. After the configured entry animation, each complete 5 seconds adds 5 Energy up to 100. The first gain arrives 8.2 seconds after the tap with the bundled 3.2-second animation. Use real time for both active and standby sleepers. Replace offline Energy decay with this recovery, keeping the normal Fullness and Joy rates. Carry fractional intervals across restarts and discard them on wake. At 100% stay asleep without further gains.
 
 The first three actions ship in 1.1. `crush_tank` is a Phase 2 event with a minimum of 25 Energy. Its Young–Adult gate starts in Phase 3.
 
@@ -67,6 +71,9 @@ FUNCTION computeElapsedOfflineState(kaiju, currentTime, isActive):
   elapsedMinutes = DIFFERENCE_IN_MINUTES(currentTime, kaiju.lastInteractionTimestamp)
   elapsedHours = elapsedMinutes / 60.0
 
+  IF kaiju.isSleeping THEN
+    kaiju = recoverCompleteSleepIntervals(kaiju, currentTime) // minimum 1, ceiling 100
+
   IF elapsedHours < 0.02 THEN
     RETURN kaiju // Whole-minute input skips 0 or 1 minute, and clock rollback
 
@@ -74,7 +81,7 @@ FUNCTION computeElapsedOfflineState(kaiju, currentTime, isActive):
   multiplier = isActive ? 1.0 : 0.1
 
   hungerDecay = ROUND(5.0 * elapsedHours * multiplier)
-  energyDecay = ROUND(4.0 * elapsedHours * multiplier)
+  energyDecay = IF kaiju.isSleeping THEN 0 ELSE ROUND(4.0 * elapsedHours * multiplier)
   happinessDecay = ROUND(6.0 * elapsedHours * multiplier)
 
   RETURN NEW KaijuInstance WITH:

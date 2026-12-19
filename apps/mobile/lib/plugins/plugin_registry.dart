@@ -7,6 +7,7 @@ import 'models/action_plugin_config.dart';
 import 'models/customization_plugin_config.dart';
 import 'models/plugin_bundle_config.dart';
 import 'models/scenario_plugin_config.dart';
+import 'models/sleep_config.dart';
 
 class PluginRegistry {
   static final PluginRegistry _instance = PluginRegistry._internal();
@@ -22,17 +23,23 @@ class PluginRegistry {
   bool get isLoaded => _isLoaded;
 
   Future<void> loadBundledPocManifest([String? overrideJsonString]) async {
-    final rawJson = overrideJsonString ??
-        await rootBundle
-            .loadString('assets/manifests/poc_default_manifest.json');
+    final rawJson =
+        overrideJsonString ??
+        await rootBundle.loadString(
+          'assets/manifests/poc_default_manifest.json',
+        );
     final manifest = manifestObject(jsonDecode(rawJson), 'manifest');
     applyBackendManifest(
       activeBundles: manifest.records('plugins', PluginBundleConfig.fromJson),
       activeActions: manifest.records('actions', ActionPluginConfig.fromJson),
-      activeScenarios:
-          manifest.records('scenarios', ScenarioPluginConfig.fromJson),
+      activeScenarios: manifest.records(
+        'scenarios',
+        ScenarioPluginConfig.fromJson,
+      ),
       activeCustomizations: manifest.records(
-          'customizations', CustomizationPluginConfig.fromJson),
+        'customizations',
+        CustomizationPluginConfig.fromJson,
+      ),
     );
   }
 
@@ -80,6 +87,18 @@ class PluginRegistry {
           action.isAgeEligible(kaijuPhase) &&
           action.hasRequiredFurniture(placedFurnitureIds);
     }).toList();
+  }
+
+  SleepConfig get sleepConfig {
+    final action =
+        _actions.values
+            .where(
+              (a) =>
+                  a.actionType == ActionType.userTriggered &&
+                  a.parameters['animation_sequence'] == 'sleeping',
+            )
+            .firstOrNull;
+    return SleepConfig.fromParameters(action?.parameters ?? const {});
   }
 
   ScenarioPluginConfig? getScenario(String id) {

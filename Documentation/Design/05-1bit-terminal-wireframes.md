@@ -6,171 +6,121 @@ This document provides visual wireframe approximations of the core screens in th
 
 These mockups span releases. Use [Features/04](../Features/04-poc-scope-and-future-roadmap.md) for timing and [Furniture/01](../Furniture/01-furniture-catalog-and-store.md) for the catalog. Prototype artwork illustrates layout. Its prices, consumable bags and failure screens do not define PoC behavior.
 
-## 1. Kaiju Habitat Room Screen
+The following PoC layouts share bracketed navigation and a single PID, in the Room header and elsewhere in the footer. The [screen flow](04-screens-flow-and-navigation.md) governs interaction and [Design/02](02-terminal-component-library.md) governs controls. The future concepts below retain their own phase limits.
 
-The primary interaction screen, featuring the two-layer compositing (Flame viewport + UI) where the giant Kaiju resides with its room furniture (bed, chair, desk, kitchen).
+## 1. Room
 
 ```text
-==================================================
-SUB_SYS: TITAN-01 (GODZILLA) V.1.0.4      14:02:33
-==================================================
+PID: 8832                             Credits: 120
+//////////////////////////////////////////////////
+ENERGY  [||||||||..]   FULLNESS  [||||||||..]   JOY  [||||||||..]
 
-VITALS.SATUR   [████████░░] 80%
-VITALS.ENERGY  [██████░░░░] 60%
-VITALS.JOY     [██████████] 100%
+┌                                                ┐
+   Type: Godzilla
 
-      ┌                              ┐
+                   (Flame scene)
+          skyline     kaiju     skyline
+   ____________________________________________
+└                                                ┘
 
-         ( Flame GameWidget )
-         ( 1-Bit Dithered   )
-         ( Godzilla Sprite  )
-         ( Dithered Breath  )
-         ( Ref: Godzila.webp)
+[ 🍴 EAT ]        [ ☾ SLEEP ]         [ 🎮 PLAY ]
 
-      └                              ┘
-
-[ > EAT ]    [ > SLEEP ]    [ > PLAY ]
-
-> INITIALIZING VIRTUAL HABITAT...
-> TITAN SPECIMEN AWAKE & OBSERVED.
---------------------------------------------------
-MEMORY: 48KB/64KB  SECURED_SESSION  PID: 8832
-==================================================
- [01:ROOM]   [02:SHOP]   [03:SWAP]   [04:CONF]
+> Welcome to your kaiju’s room.
+CRAZY_DIAMOND is calmly watching the city.
+//////////////////////////////////////////////////
+    [ROOM]      [SHOP]      [SWAP]      [CONF]
 ```
 
----
-
-## 2. Kaiju Acquisition Screen (KAIJU_LAB)
-
-Where players acquire new Kaijus using their credits.
+## 2. Shop
 
 ```text
-==================================================
-SYS: KAIJU_LAB // ACQUISITION          CR:   240
-==================================================
+                                      Credits: 240
+┌                                                ┐
+   Choose a kaiju
+   Tap a kaiju for details or its price to buy.
 
-AVAILABLE SPECIMENS:
-
-┌──────────────────────────────────────────────┐
-│ ID: TITAN-01   "Godzilla"                    │
-│ PRICE: 120 CR                                │
-│ STATUS: AVAILABLE                            │
-│                                              │
-│ [ > ACQUIRE ]                 [ > CANCEL ]   │
-└──────────────────────────────────────────────┘
-
-┌──────────────────────────────────────────────┐
-│ ID: CYBER-02   "Cyber Godzilla"              │
-│ PRICE: 120 CR                                │
-│ STATUS: AVAILABLE                            │
-│                                              │
-│ [ > ACQUIRE ]                 [ > CANCEL ]   │
-└──────────────────────────────────────────────┘
-
---------------------------------------------------
-MEMORY: 51KB/64KB  SECURED_SESSION  PID: 8832
-==================================================
- [01:ROOM]   [02:SHOP]   [03:SWAP]   [04:CONF]
+   Godzilla                              120 CR
+   Cyber Godzilla                        120 CR
+   An armored kaiju with a reinforced steel
+   body and a built-in laser.
+   Your kaiju gets a name when you acquire it.
+└                                                ┘
 ```
 
----
-
-## 3. Kaiju Switcher / Roster Screen (SWAP_MGR)
-
-Maps to `[03:SWAP]` in the persistent bottom navigation bar. Displays all Kaijus owned by the active group (`SOLO`, `COUPLE`, or `FRIENDS`) and allows switching the group's active Kaiju in the room (`active_group_kaijus`) or opening the static evolution preview. Rename becomes available in CONF in Phase 2. Note: Consumable item bags are excluded from the game design; all feeding, sleeping, and playing occur via direct action plugins in the room.
+Tapping the second price opens this dialog. The catalog remains behind it.
 
 ```text
-==================================================
-SYS: SWAP_MGR // SPECIMEN ROSTER       OWNED: 02
-==================================================
-
-┌──────────────────────────────────────────────┐
-│ * ACTIVE SPECIMEN IN HABITAT                 │
-│ NAME: CRAZY_DIAMOND     TYPE: GODZILLA       │
-│ SATUR: 80%   ENERGY: 60%   JOY: 100%         │
-│                                              │
-│ [ * DEPLOYED ]                [ > EVO_MGR ]  │
-└──────────────────────────────────────────────┘
-
-┌──────────────────────────────────────────────┐
-│ STANDBY SPECIMEN                             │
-│ NAME: KING_CRIMSON      TYPE: CYBER_GODZILLA │
-│ SATUR: 75%   ENERGY: 90%   JOY: 70%          │
-│                                              │
-│ [ > DEPLOY_TO_ROOM ]          [ > EVO_MGR ]  │
-└──────────────────────────────────────────────┘
-
-> ROSTER SYNCED WITH ACTIVE GROUP.
---------------------------------------------------
-MEMORY: 50KB/64KB  SECURED_SESSION  PID: 8832
-==================================================
- [01:ROOM]   [02:SHOP]   [03:SWAP]   [04:CONF]
+Acquire Cyber Godzilla?
+Spend 120 credits? You’ll have 120 credits left.
+                   [ CANCEL ]    [ ACQUIRE ]
 ```
 
----
-
-## 4. Settings Screen (SYS_DIAG)
-
-Hardware and system configurations.
+## 3. Swap
 
 ```text
-==================================================
-SYS_DIAG // HARDWARE CONFIGURATION
-==================================================
+┌                                                ┐
+   CRAZY_DIAMOND
+   Type: Godzilla
 
-AUDIO_OUTPUT
-[████████░░] 80%   [ > MUTE ]
+   Fullness: 80%    Energy: 60%    Joy: 100%
+   [ DEPLOYED ]               [ VIEW GROWTH ]
 
-LUMINANCE (SHADER THRESHOLD)
-[████░░░░░░] 40%
+   KING_CRIMSON_LOOP
+   Type: Cyber Godzilla
 
-REFRESH_RATE (HZ SIMULATION)
-[ 15 ] [ 30 ] [ *60 ]
-
-┌──────────────────────────────────────────────┐
-│ HARDWARE_INFO                                │
-│ OS: UNIX_TAMAGOTCHI V.1.0.4                  │
-│ RENDER: FLAME_ENGINE / BAYER_SHADER          │
-│ UPTIME: 14h 22m                              │
-│ SYNC_STATUS: MULTIPLAYER_OFFLINE             │
-└──────────────────────────────────────────────┘
-
---------------------------------------------------
-MEMORY: 48KB/64KB  SECURED_SESSION  PID: 8832
-==================================================
- [01:ROOM]   [02:SHOP]   [03:SWAP]   [04:CONF]
+   Fullness: 75%    Energy: 90%    Joy: 70%
+   [ DEPLOY ]                 [ VIEW GROWTH ]
+└                                                ┘
 ```
 
----
-
-## 5. Evolution Screen (EVO_MGR)
-
-Static mock data through Phase 2. Phase 3 uses server configuration and real progression.
+## 4. Settings
 
 ```text
-==================================================
-EVO_MGR // GROWTH TIMELINE
-==================================================
+Controls
+Button sound                                  75%
+[ - ]  |||||||||||||||||||                  [ + ]
+Room time                             12:00 (50%)
+[ - ]  ||||||||||||                         [ + ]
+The room clock runs in real time.
 
-SPECIMEN: TITAN-01
-CURRENT STAGE: CHILD (STATIC PREVIEW)
+Game info
+┌                                                ┐
+   Version                                1.0.4
+   Graphics                     1-bit pixel art
+   Theme                Classic Khaki (default)
+   Play mode                            Offline
+└                                                ┘
+                 [ VIEW GROWTH ]
 
-BABY --> CHILD --> YOUNG --> ADULT --> ELDER
+Customize
+Color theme
+Welcome message
+Kaiju name
+              [ RESET ALL SETTINGS ]
+```
 
-METRICS_LOG:
-- AVG_JOY: 92%
-- FEED_RATE: OPTIMAL (HUMAN CLUSTERS CONSUMED)
-- RAMPAGE_EVENTS: 0
+On the same page, Customize shows the palette choices, welcome text and presets, Edit message, the assigned kaiju name and Reset all settings. See [Customization/01](../Customization/01-customization-overview.md).
 
-DNA INTEGRITY: 99.8% STABLE
+## 5. Growth preview
 
-[ > BACK ]
+```text
+KING_CRIMSON_LOOP
+Type: Cyber Godzilla
 
---------------------------------------------------
-MEMORY: 55KB/64KB  SECURED_SESSION  PID: 8832
-==================================================
- [01:ROOM]   [02:SHOP]   [03:SWAP]   [04:CONF]
+Growth stage: Child
+   Baby    [Child]    Young    Adult    Elder
+Growth is a preview. Your kaiju stays at this stage for now.
+
+How your kaiju feels now
+Fullness                                      75%
+Energy                                        90%
+Joy                                           70%
+
+Joy over a week (example)
+      50%   65%   65%   90%   95%   75%   70%
+             (proportional columns)
+      Mon   Tue   Wed   Thu   Fri   Sat   Sun
+                    [ BACK ]
 ```
 
 ---
@@ -202,8 +152,8 @@ TIME_OF_FAILURE: 14:32:11
 │ SYSTEM HALTED.                               │
 │ SPECIMEN CANNOT BE RECOVERED.                │
 │                                              │
-│ [ > EMERGENCY REBOOT ]                       │
-│ [ > ARCHIVE_LOGS ]                           │
+│ [ EMERGENCY REBOOT ]                       │
+│ [ ARCHIVE_LOGS ]                           │
 └──────────────────────────────────────────────┘
 
 \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -230,7 +180,7 @@ SYS: STORE_MGR // HABITAT OUTFITTING   CR: 1,450
 │ TYPE: FURNITURE                              │
 │ BOOSTS: +40 ENERGY                           │
 │ PRICE: 800 CR                                │
-│ [ > ACQUIRE ]                                │
+│ [ ACQUIRE ]                                │
 └──────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────────┐
@@ -238,11 +188,11 @@ SYS: STORE_MGR // HABITAT OUTFITTING   CR: 1,450
 │ TYPE: FURNITURE                              │
 │ BOOSTS: +10 JOY                              │
 │ PRICE: 150 CR                                │
-│ [ > ACQUIRE ]                                │
+│ [ ACQUIRE ]                                │
 └──────────────────────────────────────────────┘
 
 --------------------------------------------------
-MEMORY: 53KB/64KB  SECURED_SESSION  PID: 8832
+PID: 8832
 ==================================================
- [01:ROOM]   [02:SHOP]   [03:SWAP]   [04:CONF]
+ [ROOM]      [SHOP]      [SWAP]      [CONF]
 ```

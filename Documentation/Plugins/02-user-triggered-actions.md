@@ -29,119 +29,13 @@ flowchart LR
 
 ## 2. Dynamic UI Action Injection
 
-Instead of hardcoding static buttons in the containment room, the screen dynamically queries the `PluginRegistry` through a Riverpod provider to generate monospace bracket buttons:
+The [room action provider](../../apps/mobile/lib/features/room/logic/room_actions.dart) obtains enabled actions for the specimen's age and furniture from the registry. The [button row](../../apps/mobile/lib/features/room/widgets/action_button_bar.dart) consumes its label, icon, availability and running state. The manifest's `parameters.icon` selects a supported glyph (`meal`, `moon`, `game`, or the terminal fallback). Keep icon selection independent of plugin IDs.
 
-```dart
-// lib/features/room/widgets/action_button_bar.dart
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../plugins/plugin_registry.dart';
-import '../../../core/widgets/retro_button.dart';
-import '../../../state/kaiju_state_notifier.dart';
+## 3. Generic user action executor
 
-class DynamicActionButtonBar extends ConsumerWidget {
-  const DynamicActionButtonBar({super.key});
+The [executor](../../apps/mobile/lib/plugins/executors/generic_user_action_executor.dart) checks the same [action requirements](../../apps/mobile/lib/plugins/executors/action_requirements.dart) as the room, including status flags and `min_energy`. The [core action rules](../Features/01-core-kaiju-actions.md) use the optional `parameters.recovery_stat` (`hunger`, `energy`, `happiness`) and a positive corresponding delta or timed sleep recovery. Other actions cannot bypass an empty meter. The Energy exception reads the minimum of the eligible Joy action from the same registry.
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final kaiju = ref.watch(gameStateProvider).activeKaiju;
-    if (kaiju == null) return const SizedBox.shrink();
-    final enabledActions = PluginRegistry().getEnabledUserActions(
-      kaijuPhase: kaiju.agePhase,
-    );
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: enabledActions.map((actionConfig) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            child: RetroButton(
-              label: actionConfig.displayName.toUpperCase(),
-              onPressed: () {
-                ref.read(gameStateProvider.notifier).executePluginAction(actionConfig);
-              },
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-```
-
----
-
-## 3. Generic User Action Executor (`lib/plugins/executors/generic_user_action_executor.dart`)
-
-Rather than writing a separate Dart class for every action (`EatActionPlugin`, `CrushTankActionPlugin`), a single generic interpreter evaluates the JSON parameters of any `ActionPluginConfig`:
-
-```dart
-import '../models/action_plugin_config.dart';
-import '../../models/kaiju_state.dart';
-
-class GenericUserActionExecutor {
-  static ActionResult execute({
-    required KaijuInstance currentKaiju,
-    required ActionPluginConfig config,
-    required DateTime triggeredAt,
-  }) {
-    final params = config.parameters;
-
-    // 1. Check blocking status flags (e.g. 'is_exhausted' in Milestone 1.2+, 'is_sick' in Phase 3+)
-    for (final condition in config.blockingConditions) {
-      if (currentKaiju.statusFlags[condition] == true) {
-        return ActionResult(
-          success: false,
-          message: '> [ALERT] ${currentKaiju.nickname} cannot perform ${config.displayName} ($condition).',
-          animationSequence: 'idle',
-          targetScenarioId: currentKaiju.activeScenarioId,
-          duration: Duration.zero,
-        );
-      }
-    }
-
-    // 2. Check minimum energy prerequisite if configured
-    final minEnergy = (params['min_energy'] as num?)?.toInt() ?? 0;
-    if (currentKaiju.energy < minEnergy) {
-      final alertMsg = (params['low_energy_message'] as String?) ??
-          '> [ALERT] ${currentKaiju.nickname} is too exhausted for ${config.displayName}! (Needs $minEnergy% energy)';
-      return ActionResult(
-        success: false,
-        message: alertMsg.replaceAll('{nickname}', currentKaiju.nickname),
-        animationSequence: 'idle',
-        targetScenarioId: currentKaiju.activeScenarioId,
-        duration: Duration.zero,
-      );
-    }
-
-    // 3. Read stat & credit deltas from JSON parameters
-    final hungerDelta = (params['hunger_delta'] as num?)?.toInt() ?? 0;
-    final energyDelta = (params['energy_delta'] as num?)?.toInt() ?? 0;
-    final happinessDelta = (params['happiness_delta'] as num?)?.toInt() ?? 0;
-    final creditReward = (params['credit_reward'] as num?)?.toInt() ?? 0;
-    final animationSeq = (params['animation_sequence'] as String?) ?? 'idle';
-    final durationMs = (params['duration_ms'] as num?)?.toInt() ?? 3000;
-    final targetScenario = (params['scenario_id'] as String?) ?? config.targetScenarioId;
-
-    final rawMessage = (params['success_message'] as String?) ??
-        'Executed ${config.displayName} on ${currentKaiju.nickname}.';
-
-    return ActionResult(
-      success: true,
-      message: rawMessage.replaceAll('{nickname}', currentKaiju.nickname),
-      hungerDelta: hungerDelta,
-      energyDelta: energyDelta,
-      happinessDelta: happinessDelta,
-      creditsEarned: creditReward,
-      animationSequence: animationSeq,
-      targetScenarioId: targetScenario,
-      duration: Duration(milliseconds: durationMs),
-    );
-  }
-}
-```
+The supported `sleeping` animation persists until another allowed action. For this sequence `duration_ms` controls entry and `wake_duration_ms` controls rising. The bundled manifest has one enabled sleeping sequence. Its `recovery_interval_ms` (5000) and `energy_per_interval` (5) define recovery. Use positive intervals and gains. Sleep has no instant Energy delta beyond bringing zero to 1%. For transient sequences `duration_ms` controls the reset timer. A successful tap resolves `{nickname}` and optional `{changes}` in `success_message`. The latter expands to signed percentages after clamping for every configured nonzero core delta. Other messages retain their text.
 
 ### Example Data Configurations (PoC & Event Actions)
 
@@ -155,12 +49,14 @@ class GenericUserActionExecutor {
         "is_enabled": true,
         "target_scenario_id": "default_room",
         "parameters": {
+            "icon": "meal",
+            "recovery_stat": "hunger",
             "hunger_delta": 25,
             "energy_delta": -5,
             "happiness_delta": 5,
             "animation_sequence": "eating",
             "duration_ms": 3500,
-            "success_message": "Fed {nickname} a ball of human people. Hunger +25%"
+            "success_message": "You fed {nickname}. {changes}"
         }
     },
     {

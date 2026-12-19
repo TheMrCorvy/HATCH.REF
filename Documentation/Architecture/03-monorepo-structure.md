@@ -34,7 +34,10 @@ tamagotchi/
 │   │   │   │   └── minigames/            # Parameterized Flame minigame templates (Phase 5+)
 │   │   │   │
 │   │   │   ├── features/                 # Screen feature modules
-│   │   │   │   ├── room/                 # Kaiju Room viewport & dynamic action bar
+│   │   │   │   ├── room/
+│   │   │   │   │   ├── logic/            # Room clock, action selection and scene state
+│   │   │   │   │   ├── view/             # Room composition
+│   │   │   │   │   └── widgets/          # Viewport and dynamic action controls
 │   │   │   │   ├── store/                # Dynamic Kaiju store & credits
 │   │   │   │   ├── switch/               # Kaiju switcher & specimen roster
 │   │   │   │   └── multiplayer/          # Shared Kaiju care (Couples & Friends) & pairing logic
@@ -73,3 +76,7 @@ tamagotchi/
 [apps/mobile/pubspec.yaml](../../apps/mobile/pubspec.yaml) defines the current constraints and registrations. The PoC uses Flutter Riverpod, Flame, Hive and `google_fonts`. It loads `assets/manifests/poc_default_manifest.json` and registers `assets/shaders/bayer_dither.frag` under `flutter.shaders`.
 
 Add the Supabase client in Phase 2 and `in_app_purchase` in Phase 4. The PoC does not require code generation.
+
+## Starting the mobile app
+
+Run `pnpm start` from the monorepo root to launch the Android app on Windows. The root script reuses a connected Android target or starts an Android emulator, waits for it to connect, and then runs Flutter from `apps/mobile`; this is required because the Flutter project is defined by `apps/mobile/pubspec.yaml` and is not a pnpm package. When multiple emulators are configured, it starts the first one unless `ANDROID_AVD` selects another by emulator ID.

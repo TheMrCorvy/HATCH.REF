@@ -4,7 +4,7 @@
 uniform vec2 uResolution;      // floats 0, 1
 uniform vec4 uColorLight;      // floats 2, 3, 4, 5 (Active palette background)
 uniform vec4 uColorDark;       // floats 6, 7, 8, 9 (Active palette foreground/ink)
-uniform float uLuminanceBias;  // float 10 (OS_LUMINANCE offset: -0.35 to +0.35)
+uniform float uLuminanceBias;  // float 10 (room light offset)
 uniform sampler2D uTexture;    // sampler 0 (Off-screen Flame scene texture)
 
 out vec4 fragColor;
@@ -44,15 +44,16 @@ void main() {
         return;
     }
 
-    // Perceived luminance + diagnostic OS_LUMINANCE bias
+    // Perceived luminance and room lighting
     float luminance = clamp(
         dot(texColor.rgb, vec3(0.299, 0.587, 0.114)) + uLuminanceBias,
         0.0,
         1.0
     );
 
-    // Screen-space virtual 256x256 pixel coordinates for chunky 1-bit dithering
-    ivec2 virtualPixel = ivec2(floor(uv * 256.0));
+    // Keep square pixels and a fixed grid at the bottom as extra sky is added.
+    vec2 stage = fragCoord - vec2(0.0, safeRes.y - safeRes.x);
+    ivec2 virtualPixel = ivec2(floor(stage * (256.0 / safeRes.x)));
     float threshold = bayer4x4(virtualPixel);
 
     if (luminance > threshold) {

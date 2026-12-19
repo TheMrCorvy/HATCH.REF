@@ -12,7 +12,7 @@ Instead of ordinary domestic animals, the companions are towering **Kaijus from 
 
 1. **Authentic Hacker Aesthetic**: Monospace typography (`VT323`), ANSI block characters (`█ ▓ ▒ ░`), prompt syntax (`[ > ACTION ]`), and retro hardware audio beeps.
 2. **Progressive Stakes (No Early Permadeath)**:
-    - **Milestone 1.1 (Initial PoC)**: Stress-free companion where stats clamp at 0 and the Kaiju never dies.
+    - **Milestone 1.1 (Initial PoC)**: Empty meters restrict [care actions](../Features/01-core-kaiju-actions.md) until they reach 1%. The kaiju never dies.
     - **Milestone 1.2 (Late Phase 1)**: Introduces **Exhaustion** when vital stats reach 0 (requiring rest/feeding to recover).
     - **Phase 3**: Introduces **Clinic Recovery (`hospital_recovery`)** when a Kaiju suffers prolonged exhaustion or rampage injury.
     - **Phase 5+ (Late Future)**: Permanent Kaiju death (`ERR_SYS`) is pushed as late as possible.
@@ -29,7 +29,7 @@ flowchart TD
         InspectStats["Inspect Stat Meters (Hunger / Energy / Happiness)"]
         ChooseAction["Select Action (Eat / Sleep / Play)"]
         WatchAnimation["Watch Dithered Animation & Hear Retro Sound"]
-        StatUpdate["Meters Update Instantly"]
+        StatUpdate["Apply costs and gains, recover sleeping Energy over time"]
         InspectStats --> ChooseAction --> WatchAnimation --> StatUpdate --> InspectStats
     end
 
@@ -47,7 +47,7 @@ flowchart TD
 
 The Kaiju's emotional state is derived dynamically from its 3 core meters ($0$ to $100$):
 
-Evaluate moods in order of precedence using the first matching condition in `KaijuInstance.mood`. The order is Exhausted, Hungry, Bored, Ecstatic, then Content. The low-energy expression is cosmetic. The persistent [Milestone 1.2 lock](02-balance-curves-and-math.md) blocks Play beyond its normal 15 Energy prerequisite. Phase 3 also checks age and sickness.
+Evaluate moods in order of precedence using the first matching condition in `KaijuInstance.mood`. The order is Exhausted, Hungry, Bored, Ecstatic, then Content. A sleeping specimen's startup log reports that it is asleep. While awake, the low-energy expression is cosmetic. Action eligibility depends on the meters themselves. The persistent [Milestone 1.2 lock](02-balance-curves-and-math.md) blocks Play beyond its normal 15 Energy prerequisite. Phase 3 also checks age and sickness.
 
 | Mood State       | Trigger Condition                  | Visual Dithered Sprite Cue                                      | Terminal Log Message                                                       |
 | :--------------- | :--------------------------------- | :-------------------------------------------------------------- | :------------------------------------------------------------------------- |

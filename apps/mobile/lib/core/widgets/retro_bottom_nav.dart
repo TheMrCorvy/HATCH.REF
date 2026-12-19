@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
+import 'retro_button.dart';
+import 'terminal_sub_tab_bar.dart';
 
 enum AppTab {
-  room('01:ROOM'),
-  shop('02:SHOP'),
-  swap('03:SWAP'),
-  settings('04:CONF');
+  room('ROOM'),
+  shop('SHOP'),
+  swap('SWAP'),
+  settings('CONF');
 
   const AppTab(this.label);
   final String label;
@@ -24,45 +26,17 @@ class RetroBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-
     return Container(
       decoration: BoxDecoration(
         color: palette.background,
-        border: Border(
-          top: BorderSide(color: palette.foreground, width: 1.5),
-        ),
+        border: Border(top: BorderSide(color: palette.foreground, width: 1.5)),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: AppTab.values.map((tab) {
-          final isSelected = currentTab == tab;
-          final label = tab.label;
-
-          return Expanded(
-              child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onTabChanged(tab),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8.0, vertical: 4.0),
-                    color: isSelected ? palette.foreground : Colors.transparent,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '[$label]',
-                        style: TextStyle(
-                          fontFamily: 'VT323',
-                          fontSize: 17,
-                          color: isSelected
-                              ? palette.background
-                              : palette.foreground,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  )));
-        }).toList(),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: TerminalSubTabBar(
+        tabs: [for (final tab in AppTab.values) tab.label],
+        style: RetroButtonStyle.navigation,
+        selectedIndex: currentTab.index,
+        onTabSelected: (index) => onTabChanged(AppTab.values[index]),
       ),
     );
   }

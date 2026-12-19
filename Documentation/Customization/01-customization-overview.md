@@ -80,11 +80,12 @@ flowchart TD
 
 ## Offline preferences
 
-The settings screen separates system controls, customization and boot message
-editing. The dialog owns its text controller. Preset selection compares the
-same trimmed uppercase text used when saving a message.
+Settings has one scrolling page. Button sound steps by 15 points. Zero silences clicks and raising the setting restores them, including for previously muted saves. There is no separate mute control. The OS sets the actual click volume. Haptics continue independently. The refresh simulation has been removed.
+
+Room time replaces the old brightness bias. The initial and reset clock follows the phone's local time. Use plus and minus to step along the 0–100 scale in tens. Positions map to the nearest minute of a 1,440-minute day, capped at 23:59. Zero selects midnight, 50 selects noon and 100 selects 23:59. The readout advances every minute and wraps through midnight. Only the room lighting uses this clock. Adjusting it never changes decay, cooldowns or action durations.
+
+Customize uses the manifest's theme and greeting presets. The editor owns its controller, limits text to 60 characters and disables Save for blank input. Saving trims surrounding whitespace and preserves capitalization. Preset selection compares trimmed text. On load, the three legacy uppercase built-in greetings map to their sentence-case replacements. Other saved messages keep their existing case. A saved greeting appears on the next launch. The automatically assigned kaiju name stays read-only. Reset all settings restores the entire local preference set.
 
 SettingsState restores each field independently from settings_state_json.
 Malformed fields and blank text fall back to their defaults while valid
-preferences survive. Numeric gain and luminance are bounded to 0–100.
-Unsupported simulated refresh rates revert to 60 Hz.
+preferences survive. Numeric gain is bounded to 0–100. Ignore obsolete brightness and refresh fields from older saves. The optional `roomOffsetMs` is the selected time minus the current UTC time of day modulo one day. Invalid offsets fall back to local time. Saving an offset lets elapsed real time advance the room across restarts without saving each tick.

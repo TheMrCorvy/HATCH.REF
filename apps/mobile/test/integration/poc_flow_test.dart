@@ -1,6 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamagotchi_mobile/app.dart';
+import 'package:tamagotchi_mobile/core/sprite_engine/kaiju_definition.dart';
+import 'package:tamagotchi_mobile/core/widgets/retro_button.dart';
+import 'package:tamagotchi_mobile/core/widgets/system_header_bar.dart';
 import 'package:tamagotchi_mobile/plugins/plugin_registry.dart';
 import 'package:tamagotchi_mobile/state/offline_storage_service.dart';
 import 'package:tamagotchi_mobile/state/settings_notifier.dart';
@@ -9,77 +13,152 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-      'Full PoC end-to-end user flow: Shop -> Room -> Actions -> Swap -> Conf -> EvoMgr',
-      (tester) async {
-    await PluginRegistry().loadBundledPocManifest();
-    final storage = OfflineStorageService();
+    'Inspect, cancel, acquire, care, view standby growth and deploy',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await PluginRegistry().loadBundledPocManifest();
+      final storage = OfflineStorageService();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [offlineStorageProvider.overrideWithValue(storage)],
+          child: const UnixTamagotchiApp(useGoogleFontsNetwork: false),
+        ),
+      );
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          offlineStorageProvider.overrideWithValue(storage),
-        ],
-        child: const UnixTamagotchiApp(useGoogleFontsNetwork: false),
-      ),
-    );
-    await tester.pump();
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.pump();
+        await tester.tap(finder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull);
+        expect(find.text('PID: 8832'), findsOneWidget);
+      }
 
-    // 1. Starts on 02:SHOP with 240 CR because no Kaijus are owned yet
-    expect(find.text('CREDITS: 240 CR'), findsOneWidget);
-    expect(find.text('[ > ACQUIRE ]'), findsOneWidget);
+      final prices = find.text('120 CR');
+      final acquire = find.text('[ ACQUIRE ]');
+      expect(find.text('Credits: 240'), findsOneWidget);
+      expect(acquire, findsNothing);
+      expect(
+        find.text(cyberGodzillaDefinition.traitsDescription),
+        findsNothing,
+      );
+      await tap(find.text('Cyber Godzilla'));
+      expect(
+        find.text(cyberGodzillaDefinition.traitsDescription),
+        findsOneWidget,
+      );
+      expect(acquire, findsNothing);
+      await tap(prices.last);
+      expect(find.text('Acquire Cyber Godzilla?'), findsOneWidget);
+      await tap(find.text('[ CANCEL ]'));
+      expect(storage.readGame(), isNull);
+      expect(find.text('Credits: 240'), findsOneWidget);
 
-    // 2. Acquire Godzilla (120 CR) -> auto-navigates to 01:ROOM
-    await tester.tap(find.text('[ > ACQUIRE ]'));
-    await tester.pump();
+      await tap(prices.first);
+      expect(find.text('Acquire Godzilla?'), findsOneWidget);
+      await tap(acquire);
+      expect(find.text('Credits: 120'), findsOneWidget);
+      expect(find.text('Type: Godzilla'), findsOneWidget);
+      expect(find.byType(SystemFooterBar), findsNothing);
+      final pid = tester.getCenter(find.text('PID: 8832'));
+      final credits = tester.getCenter(find.text('Credits: 120'));
+      expect(pid.dx, lessThan(credits.dx));
+      expect(pid.dy, closeTo(credits.dy, 1));
+      expect(find.text('SLEEP'), findsOneWidget);
+      expect(find.text('PLAY'), findsOneWidget);
+      tester.view.physicalSize = const Size(320, 516);
+      await tester.pump();
+      for (final (action, icon) in const [
+        ('EAT', Icons.restaurant),
+        ('SLEEP', Icons.bedtime_outlined),
+        ('PLAY', Icons.sports_esports_outlined),
+      ]) {
+        final label = find.text(action);
+        expect(label.hitTestable(), findsOneWidget);
+        final button = find.ancestor(
+          of: label,
+          matching: find.byType(RetroButton),
+        );
+        final symbol = find.descendant(of: button, matching: find.byIcon(icon));
+        final bounds = tester.getRect(symbol);
+        expect(bounds.right, lessThan(tester.getRect(label).left));
+        expect(bounds.center.dy, closeTo(tester.getCenter(label).dy, 1));
+        expect(tester.getRect(button).contains(bounds.center), isTrue);
+      }
+      tester.view.physicalSize = const Size(360, 720);
+      await tester.pump();
+      await tap(find.text('EAT'));
+      expect(find.text('100%'), findsOneWidget);
+      expect(find.text('75%'), findsOneWidget);
+      expect(find.text('85%'), findsOneWidget);
+      expect(
+        find.textContaining('Fullness +20%').hitTestable(),
+        findsOneWidget,
+      );
+      await tap(find.text('SLEEP'));
+      final sleepButton = find.ancestor(
+        of: find.text('SLEEP'),
+        matching: find.byType(RetroButton),
+      );
+      expect(tester.widget<RetroButton>(sleepButton).onPressed, isNull);
+      expect(find.textContaining('fell asleep').hitTestable(), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tap(find.text('PLAY'));
+      expect(tester.widget<RetroButton>(sleepButton).onPressed, isNotNull);
+      expect(
+        find.textContaining('smashed toy tanks').hitTestable(),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 4));
 
-    expect(find.text('CR: 120'), findsOneWidget);
-    expect(find.text('VITALS.ENERGY'), findsOneWidget);
-    expect(find.text('VITALS.SATUR'), findsOneWidget);
-    expect(find.text('VITALS.JOY'), findsOneWidget);
+      await tap(find.text('[SHOP]'));
+      await tap(prices.last);
+      await tap(acquire);
+      final owned = storage.readGame()!.ownedKaijus;
+      expect(owned, hasLength(2));
+      expect(owned.last.kaijuType, 'cyber_godzilla');
+      expect(find.text('Credits: 0'), findsOneWidget);
+      await tap(find.text('[SHOP]'));
+      await tap(prices.last);
+      final button = find.ancestor(
+        of: acquire,
+        matching: find.byType(RetroButton),
+      );
+      expect(tester.widget<RetroButton>(button).onPressed, isNull);
+      expect(find.textContaining('need 120 more'), findsOneWidget);
+      await tap(find.text('[ CANCEL ]'));
 
-    // 3. Execute [ > EAT ] action from dynamic plugin bar
-    expect(find.text('[ > EAT ]'), findsOneWidget);
-    expect(find.text('[ > SLEEP ]'), findsOneWidget);
-    expect(find.text('[ > PLAY ]'), findsOneWidget);
+      await tap(find.text('[SWAP]'));
+      expect(find.byType(SystemHeaderBar), findsNothing);
+      expect(find.text('[ DEPLOYED ]'), findsOneWidget);
+      await tap(find.text('[ VIEW GROWTH ]').last);
+      expect(find.text(owned.last.nickname), findsOneWidget);
+      expect(find.text('Growth stage: Child'), findsOneWidget);
+      expect(find.text('Joy over a week (example)'), findsOneWidget);
+      expect(storage.readGame()!.activeKaijuId, owned.first.id);
+      await tap(find.text('[ BACK ]'));
+      await tap(find.text('[ DEPLOY ]'));
+      expect(find.text('Type: Cyber Godzilla'), findsOneWidget);
+      expect(storage.readGame()!.activeKaijuId, owned.last.id);
 
-    await tester.tap(find.text('[ > EAT ]'));
-    await tester.pump();
-
-    // Hunger 80 + 25 -> 100%, Energy 80 - 5 -> 75%, Joy 80 + 5 -> 85%
-    expect(find.text('100%'), findsOneWidget);
-    expect(find.text('75%'), findsOneWidget);
-    expect(find.text('85%'), findsOneWidget);
-
-    // Let action duration timer elapse cleanly
-    await tester.pump(const Duration(seconds: 4));
-
-    // 4. Navigate to [03:SWAP] and verify active specimen card
-    await tester.tap(find.text('[03:SWAP]'));
-    await tester.pump();
-    expect(find.text('* ACTIVE SPECIMEN IN HABITAT'), findsOneWidget);
-
-    // 5. Navigate to [04:CONF], switch to CUSTOMIZE sub-tab, select AMBER_MONITOR
-    await tester.tap(find.text('[04:CONF]'));
-    await tester.pump();
-    expect(find.text('SYS_DIAG'), findsOneWidget);
-    expect(find.text('CUSTOMIZE'), findsOneWidget);
-
-    await tester.tap(find.text('CUSTOMIZE'));
-    await tester.pump();
-    expect(find.textContaining('AMBER_MONITOR'), findsOneWidget);
-    await tester.tap(find.textContaining('AMBER_MONITOR'));
-    await tester.pump();
-
-    // 6. Switch back to SYS_DIAG and open EVO_MGR teaser
-    await tester.tap(find.text('SYS_DIAG'));
-    await tester.pump();
-    await tester.ensureVisible(find.text('[ > EVO_MGR // GROWTH_TIMELINE ]'));
-    await tester.pump();
-    await tester.tap(find.text('[ > EVO_MGR // GROWTH_TIMELINE ]'));
-    await tester.pump();
-
-    expect(find.text('HISTORICAL_EVOLUTION'), findsOneWidget);
-    await tester.tap(find.text('[ RETURN ]'));
-    await tester.pump();
-  });
+      await tap(find.text('[CONF]'));
+      expect(find.byType(SystemHeaderBar), findsNothing);
+      expect(find.text('Customize'), findsOneWidget);
+      await tap(find.text('AMBER MONITOR'));
+      expect(
+        storage.readJsonMap(
+          OfflineStorageService.settingsStateKey,
+        )!['activePaletteId'],
+        'palette_amber_monitor',
+      );
+      await tap(find.text('[ VIEW GROWTH ]'));
+      expect(find.text(owned.last.nickname), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Controls'), findsOneWidget);
+    },
+  );
 }

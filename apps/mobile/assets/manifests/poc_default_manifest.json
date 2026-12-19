@@ -14,10 +14,12 @@
             "plugin_id": "core_base",
             "display_name": "Terminal Habitat Room",
             "is_enabled": true,
-            "kaiju_anchor_point": { "x": 128, "y": 148 },
+            "kaiju_anchor_point": { "x": 128, "y": 180 },
             "parameters": {
                 "supports_furniture": true,
                 "ambient_fog": true,
+                "sunrise_minute": 360,
+                "sunset_minute": 1080,
                 "dither_pattern": "bayer4x4"
             },
             "layers": [
@@ -43,12 +45,14 @@
             "priority": 50,
             "blocking_conditions": [],
             "parameters": {
+                "icon": "meal",
+                "recovery_stat": "hunger",
                 "hunger_delta": 25,
                 "energy_delta": -5,
                 "happiness_delta": 5,
                 "animation_sequence": "eating",
                 "duration_ms": 3500,
-                "success_message": "> Fed {nickname} a compressed ball of human people. SATUR +25%, JOY +5%, ENERGY -5%."
+                "success_message": "You fed {nickname}. {changes}"
             }
         },
         {
@@ -61,12 +65,17 @@
             "priority": 50,
             "blocking_conditions": [],
             "parameters": {
+                "icon": "moon",
+                "recovery_stat": "energy",
                 "hunger_delta": -10,
-                "energy_delta": 35,
+                "energy_delta": 0,
+                "energy_per_interval": 5,
+                "recovery_interval_ms": 5000,
                 "happiness_delta": 0,
                 "animation_sequence": "sleeping",
-                "duration_ms": 5000,
-                "success_message": "> {nickname} entered deep reactor dormancy. ENERGY +35%, SATUR -10%."
+                "duration_ms": 3200,
+                "wake_duration_ms": 850,
+                "success_message": "{nickname} fell asleep. {changes}"
             }
         },
         {
@@ -80,6 +89,8 @@
             "priority": 50,
             "blocking_conditions": ["is_sick", "is_exhausted"],
             "parameters": {
+                "icon": "game",
+                "recovery_stat": "happiness",
                 "min_energy": 15,
                 "hunger_delta": -15,
                 "energy_delta": -20,
@@ -87,7 +98,7 @@
                 "animation_sequence": "playing",
                 "duration_ms": 3000,
                 "low_energy_message": "> [ALERT] {nickname} is too exhausted to play! Needs dormancy.",
-                "success_message": "> {nickname} smashed toy tanks with atomic sparks! JOY +30%, SATUR -15%, ENERGY -20%."
+                "success_message": "{nickname} smashed toy tanks! {changes}"
             }
         }
     ],
@@ -96,7 +107,7 @@
             "id": "palette_classic_khaki",
             "plugin_id": "core_base",
             "category": "PALETTE",
-            "display_name": "CLASSIC_KHAKI (DEFAULT)",
+            "display_name": "Classic Khaki (default)",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
@@ -111,7 +122,7 @@
             "id": "palette_amber_monitor",
             "plugin_id": "core_base",
             "category": "PALETTE",
-            "display_name": "AMBER_MONITOR",
+            "display_name": "Amber Monitor",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
@@ -126,7 +137,7 @@
             "id": "palette_game_boy_green",
             "plugin_id": "core_base",
             "category": "PALETTE",
-            "display_name": "GAME_BOY_GREEN",
+            "display_name": "Game Boy Green",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
@@ -141,7 +152,7 @@
             "id": "palette_blue_terminal",
             "plugin_id": "core_base",
             "category": "PALETTE",
-            "display_name": "BLUE_TERMINAL",
+            "display_name": "Blue Terminal",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
@@ -156,33 +167,33 @@
             "id": "boot_default",
             "plugin_id": "core_base",
             "category": "BOOT_MESSAGE",
-            "display_name": "DEFAULT HABITAT BOOT",
+            "display_name": "Default",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
-                "message": "INITIALIZING VIRTUAL HABITAT... TITAN SPECIMEN OBSERVED."
+                "message": "Welcome to your kaiju’s room."
             }
         },
         {
             "id": "boot_neo",
             "plugin_id": "core_base",
             "category": "BOOT_MESSAGE",
-            "display_name": "MATRIX TERMINAL",
+            "display_name": "Wake up",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
-                "message": "WAKE UP, OPERATOR... CONTAINMENT LINK ESTABLISHED."
+                "message": "Wake up, operator... Containment link established."
             }
         },
         {
             "id": "boot_monarch",
             "plugin_id": "core_base",
             "category": "BOOT_MESSAGE",
-            "display_name": "OUTPOST 54 PROTOCOL",
+            "display_name": "Outpost 54",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
-                "message": "OUTPOST_54 ONLINE. RADIATION LEVELS NOMINAL."
+                "message": "Outpost 54 online. Radiation levels nominal."
             }
         }
     ]

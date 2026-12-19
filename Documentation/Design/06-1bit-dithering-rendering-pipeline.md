@@ -70,9 +70,9 @@ Crucially, the modulo operation $(x \bmod N, y \bmod N)$ is calculated using **s
 
 The dithering is handled via a Flutter Fragment Shader (`assets/shaders/bayer_dither.frag`) registered under `flutter.shaders` in `pubspec.yaml`.
 
-> **Impeller Compatibility Note**: To support AOT compilation across both Vulkan/Metal Impeller and Skia backends without dynamic array-indexing restrictions, the 4×4 Bayer threshold is resolved via a helper function (`bayer4x4`) and supports a runtime `uLuminanceBias` uniform driven by the `OS_LUMINANCE` diagnostic control in `04:CONF`.
+> **Impeller Compatibility Note**: To support AOT compilation across both Vulkan/Metal Impeller and Skia backends without dynamic array-indexing restrictions, the 4×4 Bayer threshold is resolved via a helper function (`bayer4x4`) and supports a runtime `uLuminanceBias` uniform driven by [room lighting](../../apps/mobile/lib/core/sprite_engine/room_lighting.dart).
 
-Use the [registered shader source](../../apps/mobile/assets/shaders/bayer_dither.frag) for the exact matrix and sampling logic. It guards against zero resolution, maps alpha below 0.1 to the light color and uses a fixed 256×256 screen-space grid. The luminance setting maps 0, 50 and 100 to −0.30, 0 and +0.30 respectively.
+Use the [registered shader source](../../apps/mobile/assets/shaders/bayer_dither.frag) for the exact matrix and sampling logic. It guards against zero resolution, maps alpha below 0.1 to the light color and uses a 256-pixel-wide screen-space grid. The virtual pixel pitch is width / 256 in both axes. Anchor the matrix at the bottom of the frame so adding sky above the 256-square stage leaves the scene unchanged. The clock drives the grayscale scene before compositing. The shader adds a small scene-wide bias from −0.08 in darkness to 0 in full daylight to retain contrast on both sprite paths. The old linear brightness bias would have made late evening the brightest time.
 
 ---
 
@@ -81,6 +81,6 @@ Use the [registered shader source](../../apps/mobile/assets/shaders/bayer_dither
 To composite the Flame `GameWidget` through `bayer_dither.frag` with crisp nearest-neighbor upscaling:
 
 1. **Load the Shader**: Use `FragmentProgram.fromAsset('assets/shaders/bayer_dither.frag')` to load the AOT-compiled shader.
-2. **Capture each frame**. The [shader filter](../../apps/mobile/lib/core/dither_engine/dither_shader_filter.dart) owns the repaint boundary. Set `GameWidget.addRepaintBoundary` to false so Flame invalidates the filter on every frame. A separate child boundary previously allowed animation to advance while the sampled image stayed unchanged. Finish the off-screen painting context before capturing its temporary offset layer at logical viewport size.
+2. **Capture each frame**. The [shader filter](../../apps/mobile/lib/core/dither_engine/dither_shader_filter.dart) owns the repaint boundary. Set `GameWidget.addRepaintBoundary` to false so Flame invalidates the filter on every frame. A separate child boundary previously allowed animation to advance while the sampled image stayed unchanged. Finish the off-screen painting context including the upper sky before capturing its temporary offset layer at logical viewport size.
 3. **Bind the texture**. Sampler 0 receives the captured image. Float indices 0–1 hold logical size, 2–5 background RGBA, 6–9 foreground RGBA and 10 luminance bias. Both alpha values are 1.
-4. **Draw and release**. Translate to the viewport origin and use `FilterQuality.none`. Restore the canvas and release the layer handle, shader and image even if drawing fails. Keep the same game mounted and paint directly while the program loads or if capture or filtering fails.
+4. **Draw and release**. Translate to the viewport origin and use `FilterQuality.none`. Use the same grayscale sky clear color above and inside the stage to avoid a dithered seam. Restore the canvas and release the layer handle, shader and image even if drawing fails. Keep the same game mounted and paint directly while the program loads or if capture or filtering fails.

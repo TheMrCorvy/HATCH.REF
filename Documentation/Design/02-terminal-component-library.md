@@ -1,237 +1,27 @@
-# Design: 02 Terminal Component Library (Flutter)
+# Terminal component library
 
-This document provides Flutter widget implementations for the unified UI component system used across the **Unix Tamagotchi**, strictly adhering to the industrial terminal aesthetic.
+Use [AppTheme](../../apps/mobile/lib/core/theme/app_theme.dart) and [AppPalette](../../apps/mobile/lib/core/theme/app_palette.dart) for color and typography. The [screen flow](04-screens-flow-and-navigation.md) specifies where these components appear.
 
-> [!IMPORTANT]
-> **Palette Token Rule**: While the reference snippets below show the default Terminal Khaki (`#C5BEAA`), Charcoal (`#141512`), and Copper (`#B85E2B`) values for readability, production widget code must read colors from `Theme.of(context).colorScheme` / `AppPalette` tokens so that unlocking or switching a `PALETTE` customization plugin automatically updates all terminal widgets and shader uniforms.
+## 1. Buttons and choices
 
----
+[RetroButton](../../apps/mobile/lib/core/widgets/retro_button.dart) handles taps, bounds, color, optional icons and accessible labels for all controls. It removes prompt arrows from supplied labels and renders uppercase text. Actions and steppers use spaced brackets. The navigation style uses tight brackets with no surrounding box. The choice style frames presets and prices with a thin square outline and a slightly heavier bottom edge. Selected controls and primary actions invert the current palette. A null callback disables a button.
 
-## 1. `<RetroButton>` (Terminal Action Button)
+The visible surface follows its text, optional icon and compact padding. A transparent touch area keeps controls at least 44 logical pixels high and wide where space permits. Each care button fits the opening bracket, icon, label and closing bracket on one line. Roster actions, palettes and welcome presets wrap onto additional rows.
 
-Renders a terminal prompt button with bracket styling (`[ > ACTION ]`). Active or focused states use the copper accent color.
+[TerminalSubTabBar](../../apps/mobile/lib/core/widgets/terminal_sub_tab_bar.dart) distributes the space around content-sized controls. [RetroBottomNav](../../apps/mobile/lib/core/widgets/retro_bottom_nav.dart) maps the same control to `[ROOM]`, `[SHOP]`, `[SWAP]` and `[CONF]`. The bottom strip has one top rule and a solid background. Only the selected label receives an inverted rectangle. [TerminalDialog](../../apps/mobile/lib/features/shared/terminal_dialog.dart) supplies scrollable content, Cancel and a configurable confirmation action for purchases and welcome messages.
 
-```dart
-import 'package:flutter/material.dart';
+## 2. Frames and rows
 
-class RetroButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onPressed;
-  final bool disabled;
-  final bool isActive;
+[CameraReticleOverlay](../../apps/mobile/lib/core/widgets/camera_reticle_overlay.dart) owns the border, four painted marks and content inset. Text glyphs used to draw over labels and scrolling cards. The new marks start five logical pixels inside the inner canvas and extend eight pixels. A two-pixel outer inset and sixteen-pixel inner gutter keep clipped content clear even during scrolling and text scaling. Only the optional background scene fills the gutters.
 
-  const RetroButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.disabled = false,
-    this.isActive = false,
-  });
+[SpecimenCard](../../apps/mobile/lib/features/shared/terminal_sections.dart) highlights the selected catalog entry or deployed kaiju with a heavier outline and a contrasting fill. [StatRow](../../apps/mobile/lib/features/shared/stat_row.dart) wraps long values below labels in controls, game info and growth. [DottedDivider and TerminalSectionHeader](../../apps/mobile/lib/core/widgets/dotted_divider.dart) separate rows and title sections.
 
-  @override
-  Widget build(BuildContext context) {
-    final textColor = disabled
-        ? const Color(0xFF888888)
-        : (isActive ? const Color(0xFFB85E2B) : const Color(0xFF141512));
+## 3. Shared screen elements
 
-    final borderColor = disabled
-        ? const Color(0xFF888888)
-        : const Color(0xFF141512);
+[TerminalShell](../../apps/mobile/lib/features/shared/terminal_shell.dart) owns the LCD grid, stripes, optional balance and log, PID and navigation. The [shared bars](../../apps/mobile/lib/core/widgets/system_header_bar.dart) show credits on Room and Shop. Room places `PID: 8832` at the left of that bar using the footer's bodySmall style. All other screens show it once in the footer. This placeholder has no account or authentication semantics.
 
-    return InkWell(
-      onTap: disabled ? null : onPressed,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: borderColor, width: 1.5),
-          color: const Color(0xFFC5BEAA), // Khaki Background
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Text(
-          '[ > ${label.toUpperCase()} ]',
-          style: TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 18,
-            color: textColor,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
-}
-```
+[TerminalLogPanel](../../apps/mobile/lib/core/widgets/terminal_log_panel.dart) has three lines of scrollable space at the selected text scale. It strips leading prompts from incoming lines, including older plugin strings, and displays a single `>` before the first entry. The old list stayed at the top as events arrived below the viewport. Follow the newest entry at the bottom on every append, even for repeated results and a full history. Keep older entries scrollable. Briefly fade the latest line into view so a repeated action with identical results remains visible. Built-in messages use sentence case, with names preserved. Custom greetings keep the player's capitalization.
 
----
+## 4. Meters and decorations
 
-## 2. `<TerminalProgressBar>` (Stat Meter Widget)
-
-Renders a segmented bar that simulates shading by fading from solid fill → ticks → checkerboard hatch → empty. Uses the 3-color palette (Charcoal, Khaki, Copper).
-
-```dart
-import 'package:flutter/material.dart';
-
-class TerminalProgressBar extends StatelessWidget {
-  final String label;
-  final int value; // 0 to 100
-  final int totalBlocks;
-
-  const TerminalProgressBar({
-    super.key,
-    required this.label,
-    required this.value,
-    this.totalBlocks = 10,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final clamped = value.clamp(0, 100);
-    final filled = ((clamped / 100) * totalBlocks).round();
-    final empty = totalBlocks - filled;
-
-    // Approximating the dithered shading via text characters for the terminal UI
-    final bar = '█' * filled + '░' * empty;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3.0),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 90,
-            child: Text(
-              label.toUpperCase().padRight(9),
-              style: const TextStyle(
-                fontFamily: 'VT323',
-                fontSize: 18,
-                color: Color(0xFFB85E2B), // Copper accent
-              ),
-            ),
-          ),
-          Text(
-            '[$bar] $clamped%',
-            style: const TextStyle(
-              fontFamily: 'VT323',
-              fontSize: 18,
-              color: Color(0xFF141512), // Charcoal ink
-              letterSpacing: 1.0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-```
-
----
-
-## 3. `<RetroBottomNav>` (Persistent Navigation)
-
-[RetroBottomNav](../../apps/mobile/lib/core/widgets/retro_bottom_nav.dart)
-takes an AppTab selection and a ValueChanged<AppTab> callback. Room, shop,
-swap and settings share the same enum labels and order as the app shell.
-The active tab inverts the palette. Each tap target takes a quarter of the
-available row and its text scales down on narrow displays.
-
-## 4. New Terminal Widgets
-
-### `<HazardStripeDecoration>`
-
-Adds diagonal black/cream stripes for borders and warnings.
-
-```dart
-import 'package:flutter/material.dart';
-
-class HazardStripeDecoration extends StatelessWidget {
-  final double height;
-
-  const HazardStripeDecoration({super.key, this.height = 10.0});
-
-  @override
-  Widget build(BuildContext context) {
-    // CustomPainter or ShaderMask used here to draw diagonal stripes
-    // using Color(0xFF141512) and Color(0xFFC5BEAA).
-    return Container(
-      height: height,
-      color: const Color(0xFF141512), // Placeholder for actual stripe implementation
-      child: const Text(
-        '\\\\\\\\\\\\\\\\',
-        style: TextStyle(color: Color(0xFFC5BEAA), fontSize: 10, letterSpacing: 2)
-      ),
-    );
-  }
-}
-```
-
-### `<TerminalLogPanel>`
-
-A rolling log of system and game events.
-
-```dart
-import 'package:flutter/material.dart';
-
-class TerminalLogPanel extends StatelessWidget {
-  final List<String> logs;
-
-  const TerminalLogPanel({super.key, required this.logs});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 100,
-      padding: const EdgeInsets.all(8.0),
-      color: const Color(0xFF141512), // Charcoal Background
-      child: ListView.builder(
-        itemCount: logs.length,
-        itemBuilder: (context, index) {
-          return Text(
-            '> ${logs[index]}',
-            style: const TextStyle(
-              fontFamily: 'VT323',
-              fontSize: 14,
-              color: Color(0xFFC5BEAA), // Khaki text
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-```
-
-### `<SystemHeaderBar>`
-
-Top diagnostic header showing system status.
-
-The three diagnostic fields share the available width proportionally and stay on
-one line. If labels do not fit, truncate them with an ellipsis; the header must
-not overflow on a 360 logical-pixel-wide phone viewport. Apply the same layout
-rule to the three-field `SystemFooterBar`.
-
-Use [SystemHeaderBar and SystemFooterBar](../../apps/mobile/lib/core/widgets/system_header_bar.dart) for the current three-field implementation. Check long specimen names and diagnostic labels at narrow widths.
-
-### `<CameraReticleOverlay>`
-
-Decorative camera corner marks around the kaiju viewport.
-
-```dart
-import 'package:flutter/material.dart';
-
-class CameraReticleOverlay extends StatelessWidget {
-  final Widget child;
-
-  const CameraReticleOverlay({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        child,
-        const Positioned(top: 0, left: 0, child: Text('┌', style: TextStyle(fontSize: 24, fontFamily: 'VT323'))),
-        const Positioned(top: 0, right: 0, child: Text('┐', style: TextStyle(fontSize: 24, fontFamily: 'VT323'))),
-        const Positioned(bottom: 0, left: 0, child: Text('└', style: TextStyle(fontSize: 24, fontFamily: 'VT323'))),
-        const Positioned(bottom: 0, right: 0, child: Text('┘', style: TextStyle(fontSize: 24, fontFamily: 'VT323'))),
-      ],
-    );
-  }
-}
-```
+[VitalMeterCard and TerminalProgressBar](../../apps/mobile/lib/core/widgets/terminal_progress_bar.dart) share percentage clamping and block rounding. Room uses the three framed meters. [TerminalStripe](../../apps/mobile/lib/features/shared/terminal_sections.dart) wraps [HazardStripeDecoration](../../apps/mobile/lib/core/widgets/hazard_stripe_decoration.dart) in shared padding. All decorations follow the selected palette.

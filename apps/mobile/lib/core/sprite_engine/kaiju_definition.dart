@@ -50,10 +50,10 @@ Map<String, SpriteAnimationData> _standardAnimations() {
 final KaijuDefinition godzillaDefinition = KaijuDefinition(
   itemId: 'item_godzilla',
   kaijuType: 'godzilla',
-  displayName: 'GODZILLA',
+  displayName: 'Godzilla',
   priceCredits: 120,
   traitsDescription:
-      'APEX SAURIAN TITAN. DORSAL PLATES, ATOMIC BREATH DISCHARGE, BALANCED METABOLIC STATS.',
+      'A giant reptile with jagged plates along its back and a powerful atomic breath.',
   spriteSheetAsset: 'kaijus/godzilla_spritesheet.png',
   frameWidth: 128,
   frameHeight: 128,
@@ -63,10 +63,10 @@ final KaijuDefinition godzillaDefinition = KaijuDefinition(
 final KaijuDefinition cyberGodzillaDefinition = KaijuDefinition(
   itemId: 'item_cyber_godzilla',
   kaijuType: 'cyber_godzilla',
-  displayName: 'CYBER_GODZILLA',
+  displayName: 'Cyber Godzilla',
   priceCredits: 120,
   traitsDescription:
-      'CYBERNETIC APEX TITAN CONSTRUCT. REINFORCED STEEL HULL, LASER DISCHARGE, HIGH OUTPUT.',
+      'An armored kaiju with a reinforced steel body and a built-in laser.',
   spriteSheetAsset: 'kaijus/cyber_godzilla_spritesheet.png',
   frameWidth: 128,
   frameHeight: 128,

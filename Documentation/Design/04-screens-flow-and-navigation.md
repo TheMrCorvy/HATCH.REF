@@ -1,80 +1,31 @@
-# Design: 04 Screens Flow and Navigation (Flutter)
+# Screens and navigation
 
-This document specifies the screen navigation architecture, dynamic action bar injection, Flame two-layer compositing, and transition effects for the **Unix Tamagotchi** in Flutter.
+The [app](../../apps/mobile/lib/app.dart) opens Shop for an empty roster and Room for returning owners. The [terminal shell](../../apps/mobile/lib/features/shared/terminal_shell.dart) shows one navbar and one PID on each screen, in the Room header or otherwise in the footer. See [components](02-terminal-component-library.md) and [wireframes](05-1bit-terminal-wireframes.md).
 
----
+| Screen | Credit bar | Log | Main interaction |
+| --- | --- | --- | --- |
+| ROOM | Yes | Yes | Care for the active kaiju or visit the shop when empty |
+| SHOP | Yes | Yes | Inspect a kaiju, tap its price and confirm |
+| SWAP | No | Yes | Deploy an owned kaiju or view its growth |
+| CONF (Settings) | No | No | Change controls or customize the display |
+| Growth | No | No | Inspect the chosen kaiju and return to the originating tab |
 
-## 1. Screen Flow Diagram
+## Room
 
-```mermaid
-flowchart TD
-    AppLaunch([Flutter App Launch]) --> CheckKaijus{Are any kaijus owned?}
+[RoomScreen](../../apps/mobile/lib/features/room/view/room_screen.dart) shows energy, fullness and joy from `energy`, `hunger` and `happiness`. The Flutter overlay keeps just the catalog type at the top left inside the protected frame. The square [Flame scene](03-kaiju-dithered-sprite-engine.md) sits at the bottom of that frame. The sky fills any extra height. A compact layout scrolls the room content below 250 logical pixels of available height.
 
-    CheckKaijus -->|No: Empty Inventory| StoreScreen["02: Kaiju Store Screen\n(Acquire kaiju with 240 credits)"]
-    CheckKaijus -->|Yes: Active Kaiju Selected| RoomScreen["01: Kaiju Room Screen\n(Flame Viewport + Flutter UI overlay)"]
+[DynamicActionButtonBar](../../apps/mobile/lib/features/room/widgets/action_button_bar.dart) renders eligible user actions from the registry. Each button shows an icon inside the brackets to the left of its label. The [room action provider](../../apps/mobile/lib/features/room/logic/room_actions.dart) disables unavailable actions according to the [care rules](../Features/01-core-kaiju-actions.md). Space is distributed around the buttons. Their width limit is an equal share of the row with a floor of 92 logical pixels for that limit. The row scrolls horizontally if its controls exceed the available space. A matching animation sequence highlights the running action while enabled. Sleep stays disabled until the kaiju wakes. Autonomous activities have no direct button.
 
-    subgraph BottomNav["Persistent Bottom Nav Bar"]
-        NavRoom["[01:ROOM]"]
-        NavStore["[02:SHOP]"]
-        NavSwitch["[03:SWAP]"]
-        NavSettings["[04:CONF]"]
-    end
+## Shop and Swap
 
-    RoomScreen <--> BottomNav
-    StoreScreen <--> BottomNav
+The [shop](../Features/02-kaiju-store-and-credits.md) has no preselected item or fixed purchase button. A card reveals details inline and its price opens confirmation for the tapped item. A successful purchase returns to Room. The [roster](../Features/03-kaiju-inventory-and-switching.md) keeps the selected kaiju deployed until a player chooses Deploy on another card. Both lists scroll within the shared corner frame.
 
-    NavRoom --> RoomScreen
-    NavStore --> StoreScreen
-    NavSwitch --> SwitchScreen["03: Kaiju Switcher Screen\n(Scrollable list of all owned kaijus)"]
-    NavSettings --> SettingsScreen["04: Settings Screen\n(Audio, Luminance, Refresh Rate)"]
+## Settings
 
-    subgraph RoomDynamic["Inside Kaiju Room Screen"]
-        CompositingLayer["Two-Layer Compositing\n1. Flame GameWidget (Base)\n2. Flutter UI (Overlay)"]
-        ActionBar["Dynamic Action Button Bar\n(Iterates over PluginRegistry.getEnabledUserActions)"]
-    end
+One scroll view contains Controls, Game info and Customize. Plus and minus adjust button sound and Room time. The clock shows 24-hour time and its position on a 0–100 scale. Game info lists version, graphics, theme and offline play mode. View growth opens the current kaiju when one exists. Customize offers themes, welcome messages, a read-only kaiju name and a settings reset. See [offline preferences](../Customization/01-customization-overview.md#offline-preferences).
 
-    RoomScreen --> RoomDynamic
-```
+## Growth
 
----
+[EvoTeaserScreen](../../apps/mobile/lib/features/evolution/view/evo_teaser_screen.dart) uses the kaiju passed by the roster card or Settings. The app previously lost this selection by looking up the active kaiju again. The preview displays the chosen name, catalog type, current stage and actual fullness, energy and joy. Five equal-width, equal-height cells follow AgePhase order and invert the selected phase. Each label scales within its own cell.
 
-## 2. Dynamic Room Screen Composition
-
-The Kaiju Room screen utilizes a two-layer compositing architecture:
-
-1. **Flame GameWidget Viewport**: A low-resolution render surface where the 1-bit dithered kaiju sprite and scenario exist, processed via a dithering fragment shader.
-2. **Flutter UI Overlay**: High-resolution monospace terminal text, hazard stripes, diagnostic labels, and action buttons overlaid on top of or around the viewport.
-
-The UI also dynamically coordinates an **Action Button Bar** which reads all eligible `USER_TRIGGERED` configurations and renders them horizontally in a scrollable bar.
-
-See the [room screen](../../apps/mobile/lib/features/room/view/room_screen.dart) and [button bar](../../apps/mobile/lib/features/room/widgets/action_button_bar.dart). Render the selected companion in `DitheredViewport`. The labels SATUR, ENERGY and JOY correspond to `hunger`, `energy` and `happiness`. Autonomous activities never appear as direct action buttons.
-
----
-
-## 3. Screen Summaries
-
-- **Kaiju Store Screen (SHOP)**:
-    - Displays available Kaijus from the catalog (e.g., Godzilla 120 credits, Cyber Godzilla 120 credits).
-    - Purchase is permitted as long as `credits >= item.price`.
-- **Kaiju Switcher Screen (SWAP)**:
-    - Displays a scrollable `ListView` of all owned Kaijus.
-    - Tapping `[ > DEPLOY_TO_ROOM ]` invokes `ref.read(gameStateProvider.notifier).switchActiveKaiju(kaiju.id)` and redirects to the Room Screen.
-    - Includes an `[ > EVO_MGR ]` action button to inspect the static Evolution History teaser (`EvoTeaserScreen`) for the specimen.
-- **Settings & Customization Screen (CONF)**:
-    - Uses a top terminal sub-tab bar (`[ SYS_DIAG ]` / `[ CUSTOMIZE ]`):
-        - **`[ SYS_DIAG ]` sub-tab**: Provides immersive hardware controls (`AUDIO_GAIN` + `[ MUTE ]`, `OS_LUMINANCE` controlling the Bayer shader threshold bias, `REFRESH_RATE` displaying a simulated 15/30/60 Hz readout), a `HARDWARE_INFO` diagnostic panel, and a `[ > EVO_MGR // GROWTH_TIMELINE ]` button.
-        - **`[ CUSTOMIZE ]` sub-tab**: Provides per-user `PALETTE` customization plugin selection (dynamically updating `AppPalette` and shader uniforms `uColorLight` / `uColorDark`), `BOOT_MESSAGE` configuration, and read-only specimen designation info through Phase 1. Phase 2 adds the [rename dialog](../Customization/03-kaiju-name-customization.md).
-
-## 4. Compact screen layouts
-
-Settings opens on `SYS_DIAG`. A local enum pairs each tab label with its panel.
-Settings and the evolution preview share `TerminalStripe` with 8 logical pixels
-of horizontal padding and 6 of vertical padding on each side.
-
-Room, shop and roster share the log, stripe and status footer. The shop and roster
-use the same highlighted specimen frame for selection and deployment respectively.
-The shop catalog and pricing scroll together so acquisition remains reachable on
-short screens. Room actions divide the available width equally and scroll below
-100 logical pixels per button. Only a matching animation string highlights an action.
-Evolution phases and archived values wrap on narrow screens. The chart scales
-down as one block to preserve the alignment of its text.
+[JoyChart](../../apps/mobile/lib/features/evolution/view/joy_chart.dart) shows an explicitly labeled example week. Seven columns use the same baseline and percentage scale, each with a numeric value, day and accessibility label. The chart replaces font-dependent ASCII spacing. No history is collected and growth stays static through Phase 2 per [Features/05](../Features/05-kaiju-lifecycle-and-aging.md). Back and Android system back return to the source tab. Selecting a navigation tab closes the preview.

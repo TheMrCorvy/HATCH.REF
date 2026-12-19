@@ -3,6 +3,9 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import '../sprite_engine/kaiju_definition.dart';
+import '../sprite_engine/room_lighting.dart';
+import '../sprite_engine/upper_sky.dart';
+import '../../plugins/models/sleep_config.dart';
 import '../theme/app_palette.dart';
 import 'kaiju_game.dart';
 
@@ -15,14 +18,18 @@ class DitheredViewport extends StatefulWidget {
   final KaijuDefinition kaijuDef;
   final String action;
   final int actionRevision;
-  final double luminanceBias;
+  final RoomLighting lighting;
+  final SleepConfig sleep;
+  final Duration? remainingEntry;
 
   const DitheredViewport({
     super.key,
     required this.kaijuDef,
     required this.action,
     required this.actionRevision,
-    this.luminanceBias = 0.0,
+    this.lighting = const RoomLighting.noon(),
+    this.sleep = const SleepConfig(),
+    this.remainingEntry,
   });
 
   @override
@@ -39,6 +46,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
     _game = KaijuGame(
       kaijuDef: widget.kaijuDef,
       currentAction: widget.action,
+      sleep: widget.sleep,
       actionRevision: widget.actionRevision,
     );
     _loadShader();
@@ -47,7 +55,8 @@ class _DitheredViewportState extends State<DitheredViewport> {
   Future<void> _loadShader() async {
     try {
       final program = await ui.FragmentProgram.fromAsset(
-          'assets/shaders/bayer_dither.frag');
+        'assets/shaders/bayer_dither.frag',
+      );
       if (mounted) {
         setState(() {
           _program = program;
@@ -64,16 +73,26 @@ class _DitheredViewportState extends State<DitheredViewport> {
     _game.updateState(
       kaijuDef: widget.kaijuDef,
       action: widget.action,
+      lighting: widget.lighting,
+      remainingEntry: widget.remainingEntry,
       actionRevision: widget.actionRevision,
-      backgroundColor: palette.background,
     );
 
     return _BayerDitherShaderFilter(
       program: _program,
       lightColor: palette.background,
       darkColor: palette.foreground,
-      luminanceBias: widget.luminanceBias,
-      child: GameWidget(game: _game, addRepaintBoundary: false),
+      luminanceBias: widget.lighting.bias,
+      child: CustomPaint(
+        painter: UpperSky(widget.lighting),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: GameWidget(game: _game, addRepaintBoundary: false),
+          ),
+        ),
+      ),
     );
   }
 }

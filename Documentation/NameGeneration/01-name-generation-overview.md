@@ -190,15 +190,15 @@ Adding a new token to the bank automatically benefits **all** kaiju types that h
 
 ## 8. Name Display in the UI
 
-The kaiju designation is rendered at several locations in the terminal UI, always in uppercase monospace (`VT323` font):
+Generated names keep their uppercase letters and underscores in the VT323 theme. Surrounding labels and log text use normal sentence case.
 
-| Location             | Format                                           | Example                                                   |
-| :------------------- | :----------------------------------------------- | :-------------------------------------------------------- |
-| Main screen header   | `SUB_SYS: [NAME]`                                | `SUB_SYS: CRAZY_DIAMOND_PULSE`                            |
-| Vitals panel label   | `VITALS.[STAT]`                                  | unchanged by name                                         |
-| Log messages         | `> [ALERT] [NAME] is too exhausted to play!`     | `> [ALERT] CRAZY_DIAMOND_PULSE is too exhausted to play!` |
-| Viewport overlay     | `STAT: IDLE_ID_004` + `TYPE: [kaiju_type_label]` | unchanged by name                                         |
-| Kaiju inventory list | `[NAME] — [kaiju_type_label]`                    | `CRAZY_DIAMOND_PULSE — GODZILLA`                          |
+| Location | Example |
+| --- | --- |
+| Swap and growth | `CRAZY_DIAMOND_PULSE` with `Type: Godzilla` on its own line |
+| Customize | `CRAZY_DIAMOND_PULSE (assigned automatically)` |
+| Log | `CRAZY_DIAMOND_PULSE rumbles happily.` |
+
+The shared header carries only credits in Room and Shop. The room overlay shows the type alone. See the [screen flow](../Design/04-screens-flow-and-navigation.md).
 
 ---
 

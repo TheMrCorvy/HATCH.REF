@@ -14,7 +14,8 @@ class DottedDivider extends StatelessWidget {
       width: double.infinity,
       child: CustomPaint(
         painter: _DottedLinePainter(
-            color: palette.foreground.withValues(alpha: 0.55)),
+          color: palette.foreground.withValues(alpha: 0.55),
+        ),
       ),
     );
   }
@@ -27,9 +28,10 @@ class _DottedLinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.0;
+    final paint =
+        Paint()
+          ..color = color
+          ..strokeWidth = 1.0;
 
     final y = size.height / 2;
     for (double x = 0; x < size.width; x += 4.0) {
@@ -55,22 +57,12 @@ class TerminalSectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
         children: [
-          Text(
-            title.toUpperCase(),
-            style: TextStyle(
-              fontFamily: 'VT323',
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: palette.foreground,
-            ),
+          Flexible(
+            flex: 4,
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
           ),
           const SizedBox(width: 8),
-          Expanded(
-            child: Container(
-              height: 1.5,
-              color: palette.foreground,
-            ),
-          ),
+          Expanded(child: Container(height: 1.5, color: palette.foreground)),
         ],
       ),
     );

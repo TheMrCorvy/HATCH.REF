@@ -10,19 +10,18 @@ class GameState {
   final List<KaijuInstance> _ownedKaijus;
   List<KaijuInstance> get ownedKaijus => UnmodifiableListView(_ownedKaijus);
   final String? activeKaijuId;
-  final List<String> _terminalLogs;
-  List<String> get terminalLogs => UnmodifiableListView(_terminalLogs);
+  final UnmodifiableListView<String> terminalLogs;
 
-  const GameState({
+  GameState({
     this.credits = 240,
     List<KaijuInstance> ownedKaijus = const [],
     this.activeKaijuId,
-    List<String> terminalLogs = const [
-      '> INITIALIZING VIRTUAL HABITAT...',
-      '> SYSTEM BOOT SUCCESSFUL.',
-    ],
-  })  : _ownedKaijus = ownedKaijus,
-        _terminalLogs = terminalLogs;
+    List<String> terminalLogs = const ['Your room is ready.'],
+  }) : _ownedKaijus = ownedKaijus,
+       terminalLogs =
+           terminalLogs is UnmodifiableListView<String>
+               ? terminalLogs
+               : UnmodifiableListView(terminalLogs);
 
   KaijuInstance? get activeKaiju {
     if (ownedKaijus.isEmpty) return null;
@@ -44,9 +43,7 @@ class GameState {
       ownedKaijus:
           ownedKaijus == null ? _ownedKaijus : List.unmodifiable(ownedKaijus),
       activeKaijuId: activeKaijuId ?? this.activeKaijuId,
-      terminalLogs: terminalLogs == null
-          ? _terminalLogs
-          : List.unmodifiable(terminalLogs),
+      terminalLogs: terminalLogs ?? this.terminalLogs,
     );
   }
 
@@ -63,18 +60,20 @@ class GameState {
     final rawKaijus = json['ownedKaijus'];
     final rawLogs = json['terminalLogs'];
     return GameState(
-      credits: json.integer('credits') ?? const GameState().credits,
-      ownedKaijus: rawKaijus is List<Object?>
-          ? rawKaijus
-              .whereType<Map<String, Object?>>()
-              .where(KaijuInstance.hasRequiredFields)
-              .map(KaijuInstance.fromJson)
-              .toList(growable: false)
-          : const [],
+      credits: json.integer('credits') ?? GameState().credits,
+      ownedKaijus:
+          rawKaijus is List<Object?>
+              ? rawKaijus
+                  .whereType<Map<String, Object?>>()
+                  .where(KaijuInstance.hasRequiredFields)
+                  .map(KaijuInstance.fromJson)
+                  .toList(growable: false)
+              : const [],
       activeKaijuId: json.text('activeKaijuId'),
-      terminalLogs: rawLogs is List<Object?>
-          ? rawLogs.whereType<String>().toList()
-          : const GameState().terminalLogs,
+      terminalLogs:
+          rawLogs is List<Object?>
+              ? rawLogs.whereType<String>().toList()
+              : GameState().terminalLogs,
     );
   }
 }

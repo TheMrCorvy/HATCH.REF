@@ -65,18 +65,16 @@ class VitalMeterCard extends StatelessWidget {
   final String label;
   final int value;
 
-  const VitalMeterCard({
-    super.key,
-    required this.label,
-    required this.value,
-  });
+  const VitalMeterCard({super.key, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     const totalTicks = 10;
-    final (percent: clamped, filled: filledTicks) =
-        _measureMeter(value, totalTicks);
+    final (percent: clamped, filled: filledTicks) = _measureMeter(
+      value,
+      totalTicks,
+    );
 
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
@@ -87,15 +85,11 @@ class VitalMeterCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: 'VT323',
-              fontSize: 14,
-              color: palette.foreground,
-              fontWeight: FontWeight.bold,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label.toUpperCase(),
+              style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
           const SizedBox(height: 2),
@@ -117,13 +111,13 @@ class VitalMeterCard extends StatelessWidget {
           const SizedBox(height: 2),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(
-              '$clamped%',
-              style: TextStyle(
-                fontFamily: 'VT323',
-                fontSize: 15,
-                color: palette.accent,
-                fontWeight: FontWeight.bold,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$clamped%',
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: palette.accent),
               ),
             ),
           ),

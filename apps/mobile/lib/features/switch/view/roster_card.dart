@@ -1,75 +1,57 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_palette.dart';
+import '../../../core/sprite_engine/kaiju_definition.dart';
 import '../../../core/widgets/retro_button.dart';
 import '../../../models/kaiju_state.dart';
 import '../../shared/terminal_sections.dart';
 
 class RosterCard extends StatelessWidget {
-  const RosterCard(
-      {super.key,
-      required this.kaiju,
-      required this.isActive,
-      required this.onDeploy,
-      this.onOpenEvoMgr});
+  const RosterCard({
+    super.key,
+    required this.kaiju,
+    required this.isActive,
+    required this.onDeploy,
+    required this.onViewGrowth,
+  });
+
   final KaijuInstance kaiju;
   final bool isActive;
   final VoidCallback onDeploy;
-  final VoidCallback? onOpenEvoMgr;
+  final VoidCallback onViewGrowth;
+
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
+    final theme = Theme.of(context).textTheme;
+    final type = getKaijuDefinition(kaiju.kaijuType).displayName;
     return SpecimenCard(
       highlighted: isActive,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            isActive
-                ? '* ACTIVE SPECIMEN IN HABITAT'
-                : 'STANDBY SPECIMEN (0.1X DECAY)',
-            style: TextStyle(
-              fontFamily: 'VT323',
-              fontSize: 15,
-              color: isActive ? palette.accent : palette.foreground,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text(kaiju.nickname, style: theme.titleMedium),
           const SizedBox(height: 4),
-          Text(
-            'NAME: ${kaiju.nickname}    TYPE: ${kaiju.kaijuType.toUpperCase()}',
-            style: TextStyle(
-              fontFamily: 'VT323',
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: palette.foreground,
+          Text('Type: $type'),
+          const SizedBox(height: 12),
+          DefaultTextStyle(
+            style: theme.bodySmall!,
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text('Fullness: ${kaiju.hunger}%'),
+                Text('Energy: ${kaiju.energy}%'),
+                Text('Joy: ${kaiju.happiness}%'),
+              ],
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            'SATUR: ${kaiju.hunger}%   ENERGY: ${kaiju.energy}%   JOY: ${kaiju.happiness}%',
-            style: TextStyle(
-              fontFamily: 'VT323',
-              fontSize: 16,
-              color: palette.foreground,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 10,
             children: [
-              Expanded(
-                child: RetroButton(
-                  label: isActive ? '* DEPLOYED' : 'DEPLOY_TO_ROOM',
-                  includePromptArrow: !isActive,
-                  isActive: isActive,
-                  disabled: isActive,
-                  onPressed: onDeploy,
-                ),
-              ),
-              const SizedBox(width: 8),
               RetroButton(
-                label: 'EVO_MGR',
-                onPressed: onOpenEvoMgr,
+                label: isActive ? 'Deployed' : 'Deploy',
+                onPressed: isActive ? null : onDeploy,
               ),
+              RetroButton(label: 'View growth', onPressed: onViewGrowth),
             ],
           ),
         ],

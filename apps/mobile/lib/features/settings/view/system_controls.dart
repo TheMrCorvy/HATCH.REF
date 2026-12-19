@@ -5,129 +5,67 @@ import '../../../core/widgets/camera_reticle_overlay.dart';
 import '../../../core/widgets/dotted_divider.dart';
 import '../../../core/widgets/retro_button.dart';
 import '../../../state/settings_notifier.dart';
+import '../../shared/stat_row.dart';
+import '../../room/logic/room_clock.dart';
 import 'step_control.dart';
 
 class SystemControls extends ConsumerWidget {
-  final VoidCallback onOpenEvoMgr;
-  const SystemControls({super.key, required this.onOpenEvoMgr});
+  const SystemControls({super.key, required this.onViewGrowth});
+  final VoidCallback? onViewGrowth;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final palette = AppPalette.of(context);
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const TerminalSectionHeader(title: 'SYSTEM_CONTROLS'),
-          StepControl(
-            label: 'AUDIO_GAIN',
-            valueText: settings.isMuted ? 'MUTED' : '${settings.audioGain}%',
-            leftButton: '-',
-            rightButton: '+',
-            onLeft: () => ref
-                .read(settingsProvider.notifier)
-                .setAudioGain(settings.audioGain - 15),
-            onRight: () => ref
-                .read(settingsProvider.notifier)
-                .setAudioGain(settings.audioGain + 15),
-            fraction: settings.isMuted ? 0.0 : settings.audioGain / 100.0,
-          ),
-          const SizedBox(height: 4),
-          Align(
-            alignment: Alignment.centerRight,
-            child: RetroButton(
-              label: settings.isMuted ? 'UNMUTE' : 'MUTE',
-              isActive: settings.isMuted,
-              onPressed: () {
-                ref.read(settingsProvider.notifier).toggleMute();
-              },
-            ),
-          ),
-          const SizedBox(height: 6),
-          StepControl(
-            label: 'OS_LUMINANCE (SHADER THRESHOLD)',
-            valueText: '${settings.osLuminance}%',
-            leftButton: '*',
-            rightButton: '#',
-            onLeft: () => ref
-                .read(settingsProvider.notifier)
-                .setOsLuminance(settings.osLuminance - 10),
-            onRight: () => ref
-                .read(settingsProvider.notifier)
-                .setOsLuminance(settings.osLuminance + 10),
-            fraction: settings.osLuminance / 100.0,
-          ),
-          const SizedBox(height: 6),
-          StepControl(
-            label: 'REFRESH_RATE (HZ SIMULATION)',
-            valueText: '${settings.refreshRateHz} HZ',
-            leftButton: 'S',
-            rightButton: 'F',
-            onLeft: () => ref
-                .read(settingsProvider.notifier)
-                .cycleRefreshRate(faster: false),
-            onRight: () => ref
-                .read(settingsProvider.notifier)
-                .cycleRefreshRate(faster: true),
-            fraction: settings.refreshRateHz / 60.0,
-          ),
-          const SizedBox(height: 10),
-          const TerminalSectionHeader(title: 'HARDWARE_INFO'),
-          CameraReticleOverlay(
-            child: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Column(
-                children: [
-                  _hardwareRow(palette, 'OS', 'UNIX_TAMAGOTCHI V.1.0.4'),
-                  const DottedDivider(height: 10),
-                  _hardwareRow(palette, 'RENDER', 'FLAME_ENGINE / BAYER_4X4'),
-                  const DottedDivider(height: 10),
-                  _hardwareRow(palette, 'PALETTE', palette.displayName),
-                  const DottedDivider(height: 10),
-                  _hardwareRow(
-                      palette, 'SYNC_STATUS', 'MULTIPLAYER_OFFLINE (POC)'),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          RetroButton(
-            label: 'EVO_MGR // GROWTH_TIMELINE',
-            isInverted: true,
-            onPressed: onOpenEvoMgr,
-          ),
-        ],
-      ),
-    );
-  }
+    final controls = ref.read(settingsProvider.notifier);
+    final sound = settings.isMuted ? 0 : settings.audioGain;
+    final clock = ref.watch(roomClockProvider);
 
-  Widget _hardwareRow(AppPalette palette, String key, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Text(
-            key,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: 'VT323',
-              fontSize: 16,
-              color: palette.foreground,
+        StepControl(
+          label: 'Button sound',
+          valueText: sound == 0 ? 'Off' : '$sound%',
+          hint:
+              'Set to zero to turn clicks off. Your phone controls the volume.',
+          decrease: () => controls.setAudioGain(sound - 15),
+          increase: () => controls.setAudioGain(sound + 15),
+          fraction: sound / 100,
+        ),
+        StepControl(
+          label: 'Room time',
+          valueText: '${clock.label} (${clock.percent}%)',
+          hint:
+              'The room clock runs in real time. 0% is midnight and 100% is 23:59.',
+          decrease: () => controls.setRoomTime(clock.previousStep),
+          increase: () => controls.setRoomTime(clock.nextStep),
+          fraction: clock.percent / 100,
+        ),
+        const TerminalSectionHeader(title: 'Game info'),
+        CameraReticleOverlay(
+          child: DefaultTextStyle(
+            style: Theme.of(context).textTheme.bodySmall!,
+            child: Column(
+              children: [
+                const StatRow('Version', '1.0.4'),
+                const DottedDivider(),
+                const StatRow('Graphics', '1-bit pixel art'),
+                const DottedDivider(),
+                StatRow('Theme', AppPalette.of(context).displayName),
+                const DottedDivider(),
+                const StatRow('Play mode', 'Offline'),
+              ],
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        Flexible(
-            child: Text(
-          value,
-          textAlign: TextAlign.end,
-          style: TextStyle(
-            fontFamily: 'VT323',
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: palette.accent,
+        if (onViewGrowth != null) ...[
+          const SizedBox(height: 12),
+          RetroButton(
+            label: 'View growth',
+            isInverted: true,
+            onPressed: onViewGrowth,
           ),
-        )),
+        ],
       ],
     );
   }

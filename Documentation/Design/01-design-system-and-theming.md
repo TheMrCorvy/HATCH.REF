@@ -44,10 +44,10 @@ The default palette uses background, foreground, surface, accent, disabled and e
 
 ### Terminal UI Language
 
-- **Buttons**: Bracket-style syntax with monospace formatting, e.g., `[ EAT ]`, `[ ACQUIRE ]`, `[ CONFIG ]`.
-- **System Diagnostics**: Labels and headers use rigid diagnostic naming conventions like `SYS_DIAG`, `SUB_SYS: TITAN-01`, `SWAP_MGR // V.02`, `PID: 8832`, `SECURED_SESSION`.
+- Use uppercase button labels without a prompt arrow. Brackets frame actions such as `[ EAT ]` and `[ ACQUIRE ]`. Bottom navigation uses compact brackets such as `[ROOM]`, with inverted ink behind the current label. Steppers use `[ - ]` and `[ + ]`. Choices and prices use short fitted frames.
+- Use sentence case for instructions, descriptions, labels and log messages. Keep generated names intact. Room places the small `PID: 8832` at the left of the credits bar. All other screens keep PID in the footer. Only Room and Shop show credits.
 - **Visual Benchmark**: The rendering aesthetic directly mirrors `Desing References/Godzila.webp`, displaying a massive Kaiju looming over city skylines with atomic breath rendered using ordered Bayer matrix dithering.
-- **Decorations**: Hazard caution stripes (diagonal black/cream) mark decorative borders and warnings. Camera reticles (`┌ ┐ └ ┘`) denote viewports.
+- **Decorations**: Hazard caution stripes (diagonal black/cream) mark decorative borders and warnings. Inset corner strokes frame viewports and scrollable panels. See the [component library](02-terminal-component-library.md).
 
 ---
 

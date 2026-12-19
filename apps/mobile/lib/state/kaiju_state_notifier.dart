@@ -8,21 +8,67 @@ import '../plugins/models/action_plugin_config.dart';
 import 'offline_storage_service.dart';
 import 'settings_notifier.dart';
 import 'game_transitions.dart';
+import 'terminal_log.dart';
+import 'sleep_recovery.dart';
+import 'action_timers.dart';
+import 'wall_clock.dart';
+import '../plugins/plugin_registry.dart';
 export '../models/game_state.dart';
 
 class KaijuStateNotifier extends StateNotifier<GameState> {
   final OfflineStorageService _storage;
-  final _resetTimers = <String, Timer>{};
+  final PluginRegistry _registry;
+  final DateTime Function() _now;
+  late final _timers = ActionTimers(_registry.sleepConfig, _now, _onDue);
 
-  KaijuStateNotifier(
-      {OfflineStorageService? storage, String? initialBootMessage})
-      : this._(storage ?? OfflineStorageService(), initialBootMessage);
+  KaijuStateNotifier({
+    OfflineStorageService? storage,
+    String? initialBootMessage,
+    PluginRegistry? registry,
+    DateTime Function() now = DateTime.now,
+  }) : this._(
+         storage ?? OfflineStorageService(),
+         initialBootMessage,
+         registry ?? PluginRegistry(),
+         now,
+       );
 
-  KaijuStateNotifier._(this._storage, String? bootMessage)
-      : super(restoreGame(_storage.readGame(), bootMessage, DateTime.now()));
+  KaijuStateNotifier._(
+    this._storage,
+    String? bootMessage,
+    this._registry,
+    this._now,
+  ) : super(
+        restoreGame(
+          _storage.readGame(),
+          bootMessage,
+          _now(),
+          sleep: _registry.sleepConfig,
+        ),
+      ) {
+    for (final kaiju in state.ownedKaijus.where((k) => k.isSleeping)) {
+      _timers.schedule(kaiju);
+    }
+  }
 
   void _persist() {
     unawaited(_storage.writeGame(state));
+  }
+
+  void resumeSleepRecovery() {
+    final now = _now();
+    var changed = false;
+    final roster =
+        state.ownedKaijus.map((kaiju) {
+          if (!kaiju.isSleeping || kaiju.energy == 100) return kaiju;
+          final rested = kaiju.recoverSleep(now, _timers.sleep);
+          _timers.schedule(rested);
+          if (rested != kaiju) changed = true;
+          return rested;
+        }).toList();
+    if (!changed) return;
+    state = state.copyWith(ownedKaijus: roster);
+    _persist();
   }
 
   bool buyKaiju({
@@ -34,14 +80,14 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
     if (state.credits < price) {
       state = state.copyWith(
         terminalLogs: state.logsWith(
-          '> [ALERT] Insufficient credits! Need $price CR, available: ${state.credits} CR.',
+          'You need $price credits and have ${state.credits}.',
         ),
       );
       return false;
     }
 
     final nickname = generateKaijuName(kaijuType);
-    final now = DateTime.now();
+    final now = _now();
     final newKaiju = KaijuInstance(
       id: 'kaiju_${now.microsecondsSinceEpoch}_${state.ownedKaijus.length + 1}',
       groupId: groupId,
@@ -56,7 +102,7 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
       ownedKaijus: List.unmodifiable(updatedOwned),
       activeKaijuId: state.activeKaijuId ?? newKaiju.id,
       terminalLogs: state.logsWith(
-        '> ACQUIRED SPECIMEN [$nickname] (${kaijuType.toUpperCase()}) FOR $price CR!',
+        'You acquired $nickname for $price credits.',
       ),
     );
     _persist();
@@ -69,9 +115,7 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
 
     state = state.copyWith(
       activeKaijuId: kaijuId,
-      terminalLogs: state.logsWith(
-        '> DEPLOYED SPECIMEN [${target.nickname}] TO HABITAT ROOM.',
-      ),
+      terminalLogs: state.logsWith('${target.nickname} moved into the room.'),
     );
     _persist();
   }
@@ -80,53 +124,60 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
     ActionPluginConfig actionConfig, {
     bool autoResetToIdle = true,
   }) {
-    final kaiju = state.activeKaiju;
+    final now = _now();
+    final kaiju = state.activeKaiju?.recoverSleep(now, _timers.sleep);
     if (kaiju == null) return null;
-
-    final now = DateTime.now();
     final result = GenericUserActionExecutor.execute(
       currentKaiju: kaiju,
       config: actionConfig,
       triggeredAt: now,
+      availableActions: _registry.getEnabledUserActions(
+        kaijuPhase: kaiju.agePhase,
+      ),
     );
 
     state = state.applyAction(kaiju, result, now);
     _persist();
     if (result.success) {
-      _resetTimers.remove(kaiju.id)?.cancel();
-      if (autoResetToIdle) {
-        _resetTimers[kaiju.id] =
-            Timer(result.duration, () => _finishAction(kaiju.id));
-      }
+      _timers.schedule(
+        state.activeKaiju!,
+        resetAfter: autoResetToIdle ? result.duration : null,
+      );
     }
     return result;
   }
 
-  void _finishAction(String id) {
-    _resetTimers.remove(id);
+  void _onDue(String id) {
     final specimen =
         state.ownedKaijus.where((entry) => entry.id == id).firstOrNull;
     if (specimen == null) return;
-    state =
-        state.replaceSpecimen(specimen.copyWith(currentActionState: 'idle'));
-    _persist();
+    final updated =
+        specimen.isSleeping
+            ? specimen.recoverSleep(_now(), _timers.sleep)
+            : specimen.copyWith(currentActionState: 'idle');
+    if (updated != specimen) {
+      state = state.replaceSpecimen(updated);
+      _persist();
+    }
+    if (updated.isSleeping) _timers.schedule(updated);
   }
 
   @override
   void dispose() {
-    for (final timer in _resetTimers.values) {
-      timer.cancel();
-    }
+    _timers.dispose();
     super.dispose();
   }
 }
 
-final gameStateProvider =
-    StateNotifierProvider<KaijuStateNotifier, GameState>((ref) {
+final gameStateProvider = StateNotifierProvider<KaijuStateNotifier, GameState>((
+  ref,
+) {
   final storage = ref.watch(offlineStorageProvider);
   final bootMessage = ref.read(settingsProvider).bootMessage;
   return KaijuStateNotifier(
     storage: storage,
     initialBootMessage: bootMessage,
+    registry: ref.watch(pluginRegistryProvider),
+    now: ref.watch(wallClockProvider),
   );
 });

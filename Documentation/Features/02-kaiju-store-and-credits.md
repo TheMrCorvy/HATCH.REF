@@ -24,7 +24,13 @@ This document specifies the in-game Kaiju store, credit balance economics, and d
 
 ---
 
-## 3. Transaction Logic
+## 3. Shop interaction
+
+Show the balance in the shared header. A fresh visit starts without a selection. Tapping a card reveals its description and naming note below the title. The price is independently tappable and opens a confirmation for that card even when a different one was selected. Removing the detached purchase button keeps the cost and target together.
+
+The dialog names the kaiju and shows the price and remaining credits. Insufficient funds show the shortfall and disable Acquire. Cancel, outside dismissal and system back leave the balance and roster intact. Only a confirmed purchase calls the existing transaction, which checks funds again. Success returns to Room with the first companion selected or the existing deployment preserved.
+
+## 4. Transaction Logic
 
 The core logic for processing a kaiju acquisition in the store ensures that players meet the credit requirement. In the PoC, specimen designations are strictly auto-generated at adoption via `generateKaijuName(catalogItem.kaijuType)` (read-only in PoC; manual rename is unlocked in Phase 2 per [NameGeneration/01](../NameGeneration/01-name-generation-overview.md)):
 

@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/widgets/retro_button.dart';
 import '../../../state/settings_notifier.dart';
+import '../../shared/terminal_dialog.dart';
 
 class BootMessageDialog extends ConsumerStatefulWidget {
-  final String initialMessage;
   const BootMessageDialog({super.key, required this.initialMessage});
+  final String initialMessage;
+
   @override
   ConsumerState<BootMessageDialog> createState() => _BootMessageDialogState();
 }
 
 class _BootMessageDialogState extends ConsumerState<BootMessageDialog> {
   late final controller = TextEditingController(text: widget.initialMessage);
+
   @override
   void dispose() {
     controller.dispose();
@@ -21,52 +22,26 @@ class _BootMessageDialogState extends ConsumerState<BootMessageDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    return AlertDialog(
-      backgroundColor: palette.background,
-      shape: Border.all(color: palette.foreground, width: 2.0),
-      title: Text(
-        'CONFIGURE_BOOT_SEQUENCE',
-        style: TextStyle(
-          fontFamily: 'VT323',
-          fontSize: 20,
-          color: palette.foreground,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
+    return TerminalDialog(
+      title: 'Welcome message',
       content: TextField(
         controller: controller,
         maxLength: 60,
-        style: TextStyle(
-          fontFamily: 'VT323',
-          fontSize: 18,
-          color: palette.foreground,
-        ),
-        decoration: InputDecoration(
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: palette.foreground),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: palette.accent, width: 2.0),
-          ),
-        ),
+        maxLines: 3,
+        style: Theme.of(context).textTheme.bodyMedium,
+        decoration: const InputDecoration(border: OutlineInputBorder()),
+        onChanged: (_) => setState(() {}),
       ),
-      actions: [
-        RetroButton(
-          label: 'CANCEL',
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        RetroButton(
-          label: 'APPLY',
-          isInverted: true,
-          onPressed: () {
-            ref
-                .read(settingsProvider.notifier)
-                .updateBootMessage(controller.text);
-            Navigator.of(context).pop();
-          },
-        ),
-      ],
+      confirmLabel: 'Save',
+      onConfirm:
+          controller.text.trim().isEmpty
+              ? null
+              : () {
+                ref
+                    .read(settingsProvider.notifier)
+                    .updateBootMessage(controller.text);
+                Navigator.pop(context);
+              },
     );
   }
 }

@@ -1,87 +1,119 @@
 import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 
-class RetroButton extends StatelessWidget {
-  final String label;
-  final VoidCallback? onPressed;
-  final bool disabled;
-  final bool isActive;
-  final bool isInverted;
-  final bool includePromptArrow;
-  final IconData? topIcon;
-  final EdgeInsetsGeometry padding;
+enum RetroButtonStyle { action, navigation, choice }
 
+class RetroButton extends StatelessWidget {
   const RetroButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.disabled = false,
     this.isActive = false,
     this.isInverted = false,
-    this.includePromptArrow = true,
-    this.topIcon,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    this.style = RetroButtonStyle.action,
+    this.leadingIcon,
+    this.semanticLabel,
   });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool isActive;
+  final bool isInverted;
+  final RetroButtonStyle style;
+  final IconData? leadingIcon;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+    final enabled = onPressed != null;
+    final inverted = enabled && (isInverted || isActive);
+    final ink = enabled ? palette.foreground : palette.disabled;
+    final color = inverted ? palette.background : ink;
+    final choice = style == RetroButtonStyle.choice;
+    final text = label.replaceAll('>', '').trim().toUpperCase();
+    final caption = switch (style) {
+      RetroButtonStyle.navigation => '[$text]',
+      RetroButtonStyle.action => '[ $text ]',
+      RetroButtonStyle.choice => text,
+    };
 
-    final Color bgColor;
-    final Color fgColor;
-    final Color borderColor;
+    final labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+      fontSize: style == RetroButtonStyle.navigation ? 18 : 16,
+      color: color,
+      letterSpacing: 0.3,
+    );
 
-    if (disabled) {
-      bgColor = palette.background;
-      fgColor = palette.disabled;
-      borderColor = palette.disabled;
-    } else if (isInverted) {
-      bgColor = palette.foreground;
-      fgColor = palette.background;
-      borderColor = palette.foreground;
-    } else if (isActive) {
-      bgColor = palette.surface;
-      fgColor = palette.accent;
-      borderColor = palette.accent;
-    } else {
-      bgColor = palette.surface;
-      fgColor = palette.foreground;
-      borderColor = palette.foreground;
-    }
-
-    final formattedLabel = includePromptArrow
-        ? '[ > ${label.toUpperCase()} ]'
-        : '[ ${label.toUpperCase()} ]';
-
-    return Material(
-      color: bgColor,
-      child: InkWell(
-        onTap: disabled ? null : onPressed,
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: borderColor, width: 1.5),
-          ),
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (topIcon != null) ...[
-                Icon(topIcon, size: 18, color: fgColor),
-                const SizedBox(height: 2),
-              ],
-              Text(
-                formattedLabel,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'VT323',
-                  fontSize: 18,
-                  color: fgColor,
-                  fontWeight: FontWeight.bold,
-                  height: 1.0,
+    // Tight rows and lists can allocate extra width. Keep the ink and hit
+    // target local to the label, with a transparent margin for small targets.
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        selected: isActive,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onPressed,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Ink(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: choice ? 10 : 6,
+                    vertical: choice ? 6 : 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color:
+                        inverted
+                            ? ink
+                            : choice
+                            ? palette.surface
+                            : null,
+                    border:
+                        choice
+                            ? Border(
+                              top: BorderSide(color: ink),
+                              left: BorderSide(color: ink),
+                              right: BorderSide(color: ink),
+                              bottom: BorderSide(color: ink, width: 2),
+                            )
+                            : null,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child:
+                        leadingIcon == null
+                            ? Text(
+                              caption,
+                              semanticsLabel: semanticLabel ?? text,
+                              style: labelStyle,
+                            )
+                            : Semantics(
+                              label: semanticLabel ?? text,
+                              excludeSemantics: true,
+                              child: DefaultTextStyle(
+                                style: labelStyle!,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Text('[ '),
+                                    Icon(leadingIcon, size: 18, color: color),
+                                    const SizedBox(width: 4),
+                                    Text(text),
+                                    const Text(' ]'),
+                                  ],
+                                ),
+                              ),
+                            ),
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

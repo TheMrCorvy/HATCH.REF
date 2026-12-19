@@ -9,7 +9,7 @@ This document details the multi-frame bitmap spritesheet data structures, high-f
 1. **Pixel Art Format**: Kaijus are drawn as authentic pixel art using PNG sprite sheets, rather than ASCII text characters.
 2. **Procedural Pixel-Art Fallback (PoC)**: When PNG sprite sheet assets (`assets/sprites/kaijus/*.png`) are not yet present on disk during the PoC, the engine automatically falls back to `ProceduralKaijuComponent` and `ProceduralScenarioLayerComponent` — Flame components that render multi-frame grayscale pixel-art representations of `godzilla`, `cyber_godzilla`, and room props directly onto the 256×256 Flame `Canvas` so the Bayer dithering shader processes them identically to bitmap sheets.
 3. **Animation Sheets**: Every Kaiju has a PNG sprite sheet (or procedural frame sequence) containing all frames for its animation states (idle, eating, sleeping, rampaging/playing), organized in a consistent grid.
-4. **Framerate**: The default presentation targets **30+ FPS**. The PoC shows 15, 30 or 60 Hz as a simulated diagnostic value. It does not throttle the Flame loop.
+4. **Framerate**: The default presentation targets **30+ FPS**. The room clock changes illumination independently of the Flame loop.
 5. **Visual Standard**: The aesthetic benchmark is defined by `Desing References/Godzila.webp`, depicting Godzilla looming over urban skyscrapers while unleashing a dithered cone of atomic breath.
 6. **Rendering Pipeline**: Sprites are drawn in a Flame game viewport at a low virtual resolution (e.g., 256×256) and upscaled using nearest-neighbor filtering to achieve crisp, chunky pixels. Shading, volume, and energy blasts are processed via a Bayer dithering fragment shader.
 
@@ -27,7 +27,19 @@ Each accepted action advances an in-memory revision. This restarts the animation
 when a player repeats the same action state. The revision is transient and is
 not saved.
 
-The [room layer](../../apps/mobile/lib/core/sprite_engine/procedural_room.dart) and procedural specimen reuse their own paints across frames.
+The [room layer](../../apps/mobile/lib/core/sprite_engine/procedural_room.dart) and procedural specimen reuse grayscale paints across frames. The previous centered square left unused space beneath its floor on tall phones. Room bottom-aligns the square. The [upper sky](../../apps/mobile/lib/core/sprite_engine/upper_sky.dart) continues its sky tone and stars above the square on tall screens. This fills the previously blank band without stretching the specimen or moving the feet. The curled tail has a brighter rim for separation from the body at night. On its 256 × 256 grid the curb moved down from y = 192 to y = 224. The shared center anchor for both procedural and sheet sprites is (128, 180). The 128-square frame places the standing feet at y = 232. Breathing moves the upper body while the feet and shadow stay planted.
+
+The offline fallback uses a layered skyline with rooftop antennas, windows, foreground buildings, a containment bed, road markings, clouds, birds and a striped sun by day and a crescent and stars at night. [RoomLighting](../../apps/mobile/lib/core/sprite_engine/room_lighting.dart) maps the clock to a left-to-right arc between the scenario's sunrise and sunset and a second moon arc spanning midnight. Daylight changes the sky, skyline, lit windows and specimen shading. Keep the two palette colors fixed. The two kaiju share stepped jaws, claws, a swaying tail and dorsal plates with distinct organic shading or cyber armor. Eating, sleeping and playing retain separate poses and effects. The Bayer filter still determines the final two colors.
+
+### Sleep and waking
+
+The [motion module](../../apps/mobile/lib/core/sprite_engine/sleep_motion.dart) interprets the bundled sleep sequence. Its entry lasts 3.2 seconds by default. Walk an oval with alternating feet and a turn at each end, then tuck the legs and lower the head while curling the tail. The resting body breathes above the same floor. Loading an existing sleeper resumes any remaining entry motion, then rests curled up. On waking, open the eye and rise from the current pose over up to 850 ms before showing the requested action. Changing the clock never restarts a sequence. The movement proportions and pixel coordinates belong to the drawing, while the manifest owns timing. See [care](../Features/01-core-kaiju-actions.md) for persistence and eligibility.
+
+The [room scene](../../apps/mobile/lib/features/room/logic/room_scene.dart) supplies the remaining walk and curl time when the viewport opens or the app resumes. If Flame missed frames while the phone was asleep, advance to the current pose without rewinding the transition or restarting the walk.
+
+### Offline scene verification
+
+The [shader pixel test](../../apps/mobile/test/widget/room_shader_test.dart) compares every rendered pixel of a 256 × 353 gradient against the reference Bayer matrix, including the extended sky. The [pose test](../../apps/mobile/test/unit/core/sprite_engine/procedural_pixel_renderer_test.dart) mounts each procedural type with the Flame tester, advances each action and checks the default room anchor against the bundled manifest. With the installed `flame_test 1.19.2` and `flame 1.38.2`, the package entrypoint exports a debug text renderer that fails to implement `TextRenderer.copyWithPaint`. Only this test imports the tester module directly. Recheck the public entrypoint on dependency updates. The production game uses the standard Flame imports.
 
 ## 3. Future sprite sheets
 
