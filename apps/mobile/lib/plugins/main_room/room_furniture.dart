@@ -42,14 +42,14 @@ extension _Bedroom on _RoomArt {
     canvas.restore();
   }
 
-  void plant() {
+  void cristal() {
     canvas.save();
     canvas.translate(48, 64);
     bevel(-16, -14, 40, 40, 8, shadow);
     bevel(-20, -20, 40, 40, 8, _ink);
     bevel(-17, -17, 34, 34, 7, _white);
     bevel(-13, -13, 26, 26, 5, _steel);
-    // Stagger the leaves so the planter rim shows between them.
+    // Stagger the cristal points so the base shows between them.
     for (final (dx, dy, count) in const [
       (-3.0, -2.0, 8),
       (2.0, -3.0, 9),

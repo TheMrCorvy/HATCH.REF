@@ -9,6 +9,8 @@
 
 ## 1. General Explanation & Scope
 
+The [main room cristal rename](Bugfix-room-cristal/README.md) preserves the upper-left furnishing's artwork.
+
 This folder contains the complete, chained technical prompts for implementing **Milestone 1.1 (Initial Offline PoC)** on Android inside `apps/mobile/`:
 
 - **1-Bit Terminal UI & Dynamic Palette Theme**: `VT323` monospace typography (`google_fonts`), bracket buttons (`RetroButton`), diagonal hazard caution stripes (`HazardStripeDecoration`), segmented progress meters (`TerminalProgressBar`), LCD dot-matrix background (`LcdGridBackground`), and dynamic semantic palette tokens (`AppPalette`) driven by `PALETTE` customization plugins (`lib/core/theme/`, `lib/core/widgets/`).

@@ -33,7 +33,7 @@ The city plugin renders the layered skyline with rooftop antennas, windows, fore
 
 ### Overhead room and travel
 
-[MainRoomSceneRenderer](../../apps/mobile/lib/plugins/main_room/main_room_scene_renderer.dart) draws a continuous perimeter around a plank floor, with a bed at upper right, a planter at upper left and a workstation below it. Show the monitor edge and stand, keyboard, mouse and cup on the desktop. Leave a gap to the separate chair with a curved back, seat, casters and armrests. Keep the indoor scene windowless. Furniture shadows and floor contrast preserve silhouettes through the Bayer filter by day and night.
+[MainRoomSceneRenderer](../../apps/mobile/lib/plugins/main_room/main_room_scene_renderer.dart) draws a continuous perimeter around a plank floor, with a bed at upper right, a cristal at upper left and a workstation below it. Show the monitor edge and stand, keyboard, mouse and cup on the desktop. Leave a gap to the separate chair with a curved back, seat, casters and armrests. Keep the indoor scene windowless. Furniture shadows and floor contrast preserve silhouettes through the Bayer filter by day and night.
 
 The [room layout](../../apps/mobile/lib/plugins/main_room/main_room_layout.dart) shares the mattress rectangle, doorway width and fixed hinge with the animation. The visible curled body sits about 28 pixels below its sprite origin. Centering the transparent frame previously left the tail and paws off the bed. The mattress spans 134 × 76 pixels from (98, 29). Place the resting frame at (165, 39), with the snout over the left pillow. The standing anchor (168, 180) leaves the desk and chair clear.
 

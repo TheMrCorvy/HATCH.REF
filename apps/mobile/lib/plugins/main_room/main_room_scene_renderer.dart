@@ -18,7 +18,7 @@ class MainRoomSceneRenderer {
   }) {
     _RoomArt(canvas, lighting)
       ..floorPlan(doorOpen.clamp(0, 1))
-      ..plant()
+      ..cristal()
       ..bed()
       ..desk()
       ..chair();
