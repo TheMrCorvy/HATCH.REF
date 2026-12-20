@@ -31,7 +31,7 @@ class DitheredViewport extends StatefulWidget {
     required this.action,
     this.scenarioKey = 'main_room',
     required this.actionRevision,
-    this.doorCloseDurationMs = 500,
+    this.doorCloseDurationMs = 1200,
     this.transitionDurationMs = 300,
     this.lighting = const RoomLighting.noon(),
     this.sleep = const SleepConfig(),
@@ -97,7 +97,10 @@ class _DitheredViewportState extends State<DitheredViewport> {
           darkColor: palette.foreground,
           luminanceBias: widget.lighting.bias,
           child: CustomPaint(
-            painter: UpperSky(widget.lighting),
+            painter: UpperSky(
+              widget.lighting,
+              showCelestials: widget.scenarioKey != 'city',
+            ),
             child: Align(
               alignment: Alignment.bottomCenter,
               child: AspectRatio(

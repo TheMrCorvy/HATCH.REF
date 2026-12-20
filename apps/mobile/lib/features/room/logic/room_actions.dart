@@ -25,9 +25,8 @@ IconData _icon(Object? name) => switch (name) {
 final roomActionsProvider = Provider.autoDispose<List<RoomAction>>((ref) {
   final kaiju = ref.watch(activeKaijuProvider);
   if (kaiju == null) return const [];
-  final actions = ref
-      .watch(pluginRegistryProvider)
-      .getEnabledUserActions(kaijuPhase: kaiju.agePhase);
+  final registry = ref.watch(pluginRegistryProvider);
+  final actions = registry.getEnabledUserActions(kaijuPhase: kaiju.agePhase);
   final pluginData =
       ref.watch(availablePluginsProvider).asData?.value ??
       const <PluginInterface>[];
@@ -49,12 +48,7 @@ final roomActionsProvider = Provider.autoDispose<List<RoomAction>>((ref) {
     final game = ref.read(gameStateProvider.notifier);
     final kaijuNow = ref.read(activeKaijuProvider);
     if (kaijuNow == null) return;
-    if ({
-      'walking_out',
-      'fade_to_black',
-      'fade_from_black',
-      'closing_door',
-    }.contains(kaijuNow.currentActionState)) {
+    if (ScenarioEngine.transitionStates.contains(kaijuNow.currentActionState)) {
       return;
     }
     ref.read(settingsProvider.notifier).triggerKeystrokeFeedback();
@@ -70,6 +64,8 @@ final roomActionsProvider = Provider.autoDispose<List<RoomAction>>((ref) {
       );
       await const ScenarioEngine().transition(
         targetScenarioKey: targetScenario,
+        wakeDurationMs:
+            kaijuNow.isSleeping ? registry.sleepConfig.wake.inMilliseconds : 0,
         exitDurationMs: transitionMs,
         sceneFadeDurationMs: action.parameters.integer(
           'scene_fade_ms',
@@ -85,12 +81,9 @@ final roomActionsProvider = Provider.autoDispose<List<RoomAction>>((ref) {
     game.executePluginAction(action.copyWith(targetScenarioId: targetScenario));
   }
 
-  final isTransitioning = {
-    'walking_out',
-    'fade_to_black',
-    'fade_from_black',
-    'closing_door',
-  }.contains(kaiju.currentActionState);
+  final isTransitioning = ScenarioEngine.transitionStates.contains(
+    kaiju.currentActionState,
+  );
   return [
     for (final declared in declaredActions)
       if (actions

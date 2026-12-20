@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 class RoomLighting {
+  static const horizonY = 121.0;
+
   final bool isDay;
   final double progress;
   final double daylight;
@@ -26,7 +28,8 @@ class RoomLighting {
   }
 
   double get x => (20 + progress * 216).roundToDouble();
-  double get y => (121 - math.sin(progress * math.pi) * 68).roundToDouble();
+  double get y =>
+      (horizonY - math.sin(progress * math.pi) * 68).roundToDouble();
   double get bias => -0.08 * (1 - daylight);
 
   Color get sky => tone(68, 255);

@@ -1,17 +1,14 @@
 import 'dart:ui';
 import 'room_lighting.dart';
 
-/// Shared pixel-art sky resources used by the city and room window.
-///
-/// Rendering this same scene through a window clip keeps sun, moon, stars,
-/// clouds, and shooting stars visually identical across both scenarios.
+/// Shared pixel-art sky for the city and the space above the room.
 class CelestialSkyResources {
   final _sky = Paint()..isAntiAlias = false;
   final _cloud = Paint()..isAntiAlias = false;
   final _disc = Paint()..isAntiAlias = false;
   final _star = Paint()..isAntiAlias = false;
 
-  void render(Canvas canvas, RoomLighting light) {
+  void render(Canvas canvas, RoomLighting light, {double visibleHeight = 256}) {
     _sky.color = light.sky;
     _cloud.color = light.tone(92, 206);
     _disc.color = light.isDay ? light.tone(45, 112) : light.tone(255, 255);
@@ -21,7 +18,9 @@ class CelestialSkyResources {
 
     block(0, 0, 256, 256, _sky);
     if (!light.isDay) _drawStars(block, light);
-    _drawCelestialDisc(block, light);
+    // Fit the arc in a short sky without flattening the sun or crescent.
+    final arcScale = (visibleHeight / RoomLighting.horizonY).clamp(0.0, 1.0);
+    _drawCelestialDisc(block, light, (light.y * arcScale).roundToDouble());
     if (light.isDay) _drawDayClouds(block);
   }
 
@@ -51,6 +50,7 @@ class CelestialSkyResources {
   void _drawCelestialDisc(
     void Function(double, double, double, double, Paint) block,
     RoomLighting light,
+    double centerY,
   ) {
     for (final (row, radius)
         in const <double>[
@@ -73,7 +73,7 @@ class CelestialSkyResources {
         ].indexed) {
       block(
         light.x - radius,
-        light.y - 24 + row * 3,
+        centerY - 24 + row * 3,
         radius * 2,
         light.isDay && row > 8 ? 2 : 3,
         _disc,
@@ -97,7 +97,7 @@ class CelestialSkyResources {
           11,
           6,
         ].indexed) {
-      block(light.x + 10 - radius, light.y - 25 + row * 3, radius * 2, 3, _sky);
+      block(light.x + 10 - radius, centerY - 25 + row * 3, radius * 2, 3, _sky);
     }
   }
 

@@ -2,13 +2,14 @@ import 'dart:math' as math;
 import '../../plugins/models/sleep_config.dart';
 
 class SleepPose {
-  final double x, y, stride, curl;
+  final double x, y, stride, curl, approach;
   final bool right;
   const SleepPose({
     this.x = 0,
     this.y = 0,
     this.stride = 0,
     this.curl = 0,
+    this.approach = 0,
     this.right = false,
   });
 }
@@ -64,17 +65,22 @@ class SleepMotion {
         right: from.right && weight > 0.5,
         stride: from.stride * weight,
         curl: from.curl * weight,
+        approach: from.approach * weight,
       );
     }
     if (!_sleeping) return const SleepPose();
-    if (resting) return const SleepPose(curl: 1);
+    if (resting) return const SleepPose(approach: 1, curl: 1);
     final progress = _seconds / _entry;
     const walk = 0.68;
     if (progress >= walk) {
-      return SleepPose(curl: _ease((progress - walk) / (1 - walk)));
+      return SleepPose(
+        approach: 1,
+        curl: _ease((progress - walk) / (1 - walk)),
+      );
     }
     final angle = progress / walk * math.pi * 2;
     return SleepPose(
+      approach: _ease(progress / walk),
       x: -42 * math.sin(angle),
       y: 6 * (math.cos(angle) - 1),
       right: math.cos(angle) < 0,

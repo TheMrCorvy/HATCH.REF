@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tamagotchi_mobile/app.dart';
 import 'package:tamagotchi_mobile/core/dither_engine/dithered_viewport.dart';
 import 'package:tamagotchi_mobile/core/widgets/retro_button.dart';
+import 'package:tamagotchi_mobile/engines/plugin_engine.dart';
 import 'package:tamagotchi_mobile/features/room/logic/room_clock.dart';
 import 'package:tamagotchi_mobile/models/kaiju_state.dart';
 import 'package:tamagotchi_mobile/plugins/plugin_registry.dart';
@@ -46,6 +47,8 @@ void main() {
       tester.element(find.byType(UnixTamagotchiApp)),
       listen: false,
     );
+    await scope.read(availablePluginsProvider.future);
+    await tester.pump();
     DitheredViewport scene() => tester.widget(find.byType(DitheredViewport));
     GameState game() => scope.read(gameStateProvider);
     bool enabled(String label) =>

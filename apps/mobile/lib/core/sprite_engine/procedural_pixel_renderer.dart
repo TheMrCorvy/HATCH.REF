@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'procedural_room.dart';
 import 'room_lighting.dart';
 import 'sleep_motion.dart';
+import '../../plugins/main_room/main_room_layout.dart';
 import '../../plugins/models/sleep_config.dart';
 
 export 'procedural_room.dart';
 part 'kaiju_pixels.dart';
+part 'kaiju_overhead.dart';
 
 typedef _Block = void Function(double, double, double, double, Paint);
 
@@ -30,6 +32,7 @@ class ProceduralKaijuComponent extends PositionComponent {
   }
 
   final SleepMotion motion;
+  RoomWalk? roomWalk;
   RoomLighting lighting;
 
   final String kaijuType;
@@ -67,16 +70,11 @@ class ProceduralKaijuComponent extends PositionComponent {
     } else {
       motion.wake();
     }
-    actionState = action;
-    _elapsed = 0;
-    if (!{
-      'walking_out',
-      'closing_door',
-      'fade_to_black',
-      'fade_from_black',
-    }.contains(action)) {
-      position = roomAnchor();
+    // Entry crosses two presentation phases in one continuous stride.
+    if (actionState != 'fade_from_black' || action != 'closing_door') {
+      _elapsed = 0;
     }
+    actionState = action;
   }
 
   @override
@@ -105,23 +103,34 @@ class ProceduralKaijuComponent extends PositionComponent {
             : sway / 4 - pose.stride.abs() * 0.6;
 
     canvas.save();
-    canvas.translate(pose.x.roundToDouble(), pose.y.roundToDouble());
     if (pose.right) {
       canvas.translate(128, 0);
       canvas.scale(-1, 1);
     }
+    // Three pixels per block leave clearance for the swinging door.
+    final unit = roomWalk == null ? 4.0 : 3.0;
     void block(double x, double y, double w, double h, Paint paint) {
       canvas.drawRect(
         Rect.fromLTWH(
-          (x * 4).roundToDouble(),
-          (y * 4).roundToDouble(),
-          (w * 4).roundToDouble(),
-          (h * 4).roundToDouble(),
+          (x * unit).roundToDouble(),
+          (y * unit).roundToDouble(),
+          (w * unit).roundToDouble(),
+          (h * unit).roundToDouble(),
         ),
         paint,
       );
     }
 
+    if (roomWalk case final direction?) {
+      if (direction == RoomWalk.down) {
+        canvas.translate(128, 128);
+        canvas.scale(-1, -1);
+      }
+      canvas.translate(16, 16);
+      _overheadWalk(block, armor, cyber, walkPhase);
+      canvas.restore();
+      return;
+    }
     block(6 - curl, 28, 20 + 2 * curl, 1.5, _scale);
     if (curl < 0.5) _tail(block, armor, sway, curl);
     _legs(block, armor, stride, curl);

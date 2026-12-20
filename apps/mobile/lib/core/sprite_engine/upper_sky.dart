@@ -1,10 +1,14 @@
 import 'package:flutter/rendering.dart';
+import 'celestial_sky_resources.dart';
 import 'room_lighting.dart';
 
-/// Continues the 256-square room above the stage on portrait phones.
+/// The city already draws its sun or moon inside the square. The room
+/// uses the space above its roof for that same sky.
 class UpperSky extends CustomPainter {
-  const UpperSky(this.light);
+  const UpperSky(this.light, {this.showCelestials = false});
   final RoomLighting light;
+  final bool showCelestials;
+  static final _sky = CelestialSkyResources();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -17,8 +21,11 @@ class UpperSky extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, height + 1), paint);
     final pixel = size.width / 256;
     canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, size.width, height));
     canvas.scale(pixel);
-    if (light.isDay) {
+    if (showCelestials) {
+      _sky.render(canvas, light, visibleHeight: height / pixel);
+    } else if (light.isDay) {
       paint.color = light.tone(92, 206);
       for (final (x, y) in const [(168.0, 31.0), (32.0, 71.0)]) {
         canvas.drawRect(Rect.fromLTWH(x, y, 43, 2), paint);
@@ -36,5 +43,7 @@ class UpperSky extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(UpperSky oldDelegate) => oldDelegate.light != light;
+  bool shouldRepaint(UpperSky oldDelegate) =>
+      oldDelegate.light != light ||
+      oldDelegate.showCelestials != showCelestials;
 }

@@ -14,8 +14,12 @@
             "plugin_id": "core_base",
             "display_name": "Main Room",
             "is_enabled": true,
-            "kaiju_anchor_point": { "x": 128, "y": 180 },
-            "parameters": { "sunrise_minute": 360, "sunset_minute": 1080, "visual": "main_room" },
+            "kaiju_anchor_point": { "x": 168, "y": 180 },
+            "parameters": {
+                "sunrise_minute": 360,
+                "sunset_minute": 1080,
+                "visual": "main_room"
+            },
             "layers": []
         },
         {
@@ -24,7 +28,11 @@
             "display_name": "City",
             "is_enabled": true,
             "kaiju_anchor_point": { "x": 128, "y": 180 },
-            "parameters": { "sunrise_minute": 360, "sunset_minute": 1080, "visual": "city" },
+            "parameters": {
+                "sunrise_minute": 360,
+                "sunset_minute": 1080,
+                "visual": "city"
+            },
             "layers": []
         },
         {

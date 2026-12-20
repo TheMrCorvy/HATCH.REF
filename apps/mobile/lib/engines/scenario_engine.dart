@@ -1,10 +1,18 @@
-import '../plugins/interfaces/plugin_interface.dart';
 import 'dart:async';
+import '../plugins/interfaces/plugin_interface.dart';
 
 /// Resolves public numeric scenario IDs to stable persisted scenario keys.
 /// Existing Hive saves keep their string keys; server contracts stay numeric.
 class ScenarioEngine {
   const ScenarioEngine();
+
+  static const transitionStates = {
+    'waking',
+    'walking_out',
+    'fade_to_black',
+    'fade_from_black',
+    'closing_door',
+  };
 
   String? keyForScenario(int scenarioId, List<PluginInterface> plugins) {
     for (final plugin in plugins) {
@@ -25,6 +33,7 @@ class ScenarioEngine {
 
   Future<void> transition({
     required String targetScenarioKey,
+    int wakeDurationMs = 0,
     required int exitDurationMs,
     required int sceneFadeDurationMs,
     required int doorCloseDurationMs,
@@ -35,6 +44,10 @@ class ScenarioEngine {
     })
     present,
   }) async {
+    if (wakeDurationMs > 0) {
+      present('waking', durationMs: wakeDurationMs);
+      await Future<void>.delayed(Duration(milliseconds: wakeDurationMs));
+    }
     // Leave several seconds for a readable walk cycle and full stage exit.
     final safeExitDurationMs = exitDurationMs < 2000 ? 2000 : exitDurationMs;
     final safeFadeMs = sceneFadeDurationMs < 1 ? 1 : sceneFadeDurationMs;

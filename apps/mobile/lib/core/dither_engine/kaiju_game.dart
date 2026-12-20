@@ -3,11 +3,13 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
-import '../sprite_engine/room_lighting.dart';
+import '../../plugins/main_room/main_room_layout.dart';
 import '../../plugins/models/sleep_config.dart';
-import '../sprite_engine/sprite_sheet_loader.dart';
 import '../sprite_engine/kaiju_definition.dart';
 import '../sprite_engine/procedural_pixel_renderer.dart';
+import '../sprite_engine/room_lighting.dart';
+import '../sprite_engine/sleep_motion.dart';
+import '../sprite_engine/sprite_sheet_loader.dart';
 
 class KaijuGame extends FlameGame {
   KaijuDefinition _kaijuDef;
@@ -15,10 +17,10 @@ class KaijuGame extends FlameGame {
   int _actionRevision;
   final SleepConfig sleep;
   Duration? _remainingEntry;
-  double _doorCloseElapsed = 0;
-  int _doorCloseDurationMs = 500;
-  int _walkOutDurationMs = 2200;
+  double _elapsed = 0;
+  int _durationMs = 2200;
   late final ProceduralScenarioLayerComponent _room;
+  final _street = roomAnchor();
 
   PositionComponent? _kaijuComponent;
   final _loader = SpriteSheetLoader();
@@ -50,15 +52,36 @@ class KaijuGame extends FlameGame {
   @override
   void update(double dt) {
     super.update(dt);
-    if (_currentAction == 'walking_out' && _kaijuComponent != null) {
-      final seconds = (_walkOutDurationMs / 1000).clamp(0.1, 30.0);
-      _kaijuComponent!.position.x -= 208 / seconds * dt;
+    _elapsed += dt;
+    _placeKaiju();
+  }
+
+  void _placeKaiju() {
+    final component = _kaijuComponent;
+    if (component == null) return;
+    final progress = (_elapsed * 1000 / _durationMs).clamp(0.0, 1.0);
+    final specimen = component is ProceduralKaijuComponent ? component : null;
+    if (_room.layerKey == 'city') {
+      final exit = switch (_currentAction) {
+        'walking_out' => progress,
+        'fade_to_black' => 1.0,
+        _ => 0.0,
+      };
+      _room.doorOpen = 0;
+      specimen?.roomWalk = null;
+      component.position.setValues(_street.x - (208 * exit).round(), _street.y);
+      return;
     }
-    if (_currentAction == 'closing_door') {
-      _doorCloseElapsed += dt;
-      _room.doorOpen = (1 - _doorCloseElapsed / (_doorCloseDurationMs / 1000))
-          .clamp(0, 1);
-    }
+
+    final pose =
+        specimen?.motion.pose ??
+        (_currentAction == 'sleeping'
+            ? const SleepPose(approach: 1, curl: 1)
+            : const SleepPose());
+    final frame = MainRoomLayout.frame(_currentAction, progress, pose);
+    _room.doorOpen = frame.doorOpen;
+    specimen?.roomWalk = frame.walk;
+    component.position.setValues(frame.x, frame.y);
   }
 
   @override
@@ -90,12 +113,12 @@ class KaijuGame extends FlameGame {
                 _kaijuDef.frameWidth.toDouble(),
                 _kaijuDef.frameHeight.toDouble(),
               ),
-              position: roomAnchor(),
               anchor: Anchor.center,
               priority: 50,
               paint: Paint()..filterQuality = FilterQuality.none,
             );
     _kaijuComponent = component;
+    _placeKaiju();
     world.add(component);
   }
 
@@ -115,22 +138,11 @@ class KaijuGame extends FlameGame {
     Duration? remainingEntry,
   }) {
     _room.lighting = lighting;
-    _doorCloseDurationMs = doorCloseDurationMs;
-    if (action == 'walking_out') {
-      _walkOutDurationMs =
-          transitionDurationMs > 0 ? transitionDurationMs : 2200;
-    }
+    final duration =
+        action == 'closing_door' ? doorCloseDurationMs : transitionDurationMs;
+    _durationMs = duration > 0 ? duration : 1;
+    final sceneChanged = _room.layerKey != scenarioKey;
     _room.layerKey = scenarioKey;
-    if (action == 'walking_out') {
-      _room.doorOpen = scenarioKey == 'main_room' ? 1 : 0;
-    } else if (action == 'closing_door') {
-      _doorCloseElapsed = 0;
-      _room.doorOpen = 1;
-    } else if (action == 'fade_from_black' && scenarioKey == 'main_room') {
-      _room.doorOpen = 1;
-    } else if (scenarioKey != 'main_room') {
-      _room.doorOpen = 0;
-    }
     _remainingEntry = remainingEntry;
     final current = _kaijuComponent;
     if (current is ProceduralKaijuComponent) current.lighting = lighting;
@@ -138,6 +150,9 @@ class KaijuGame extends FlameGame {
     final typeChanged = kaijuDef.kaijuType != _kaijuDef.kaijuType;
     final actionChanged = action != _currentAction;
     final actionRestarted = actionRevision != _actionRevision;
+    if (sceneChanged || typeChanged || actionChanged || actionRestarted) {
+      _elapsed = 0;
+    }
     _kaijuDef = kaijuDef;
     _currentAction = action;
     _actionRevision = actionRevision;
@@ -148,24 +163,16 @@ class KaijuGame extends FlameGame {
       _sheet = null;
       _selectKaiju();
     } else if (actionChanged || actionRestarted) {
-      final component = _kaijuComponent;
       final sheet = _sheet;
-      if (component is ProceduralKaijuComponent) {
-        component.startAction(action);
-      } else if (component is SpriteAnimationComponent && sheet != null) {
-        component.animation = _animation(sheet);
-      }
-      if (!{
-        'walking_out',
-        'closing_door',
-        'fade_to_black',
-        'fade_from_black',
-      }.contains(action)) {
-        component?.position.setFrom(roomAnchor());
+      if (current is ProceduralKaijuComponent) {
+        current.startAction(action);
+      } else if (current is SpriteAnimationComponent && sheet != null) {
+        current.animation = _animation(sheet);
       }
     }
     if (!typeChanged && current is ProceduralKaijuComponent) {
       current.motion.catchUp(remainingEntry);
     }
+    _placeKaiju();
   }
 }

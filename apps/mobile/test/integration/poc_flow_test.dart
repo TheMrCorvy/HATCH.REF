@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamagotchi_mobile/app.dart';
+import 'package:tamagotchi_mobile/core/dither_engine/dithered_viewport.dart';
 import 'package:tamagotchi_mobile/core/sprite_engine/kaiju_definition.dart';
 import 'package:tamagotchi_mobile/core/widgets/retro_button.dart';
 import 'package:tamagotchi_mobile/core/widgets/system_header_bar.dart';
@@ -35,6 +36,27 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
         expect(find.text('PID: 8832'), findsOneWidget);
+      }
+
+      Future<void> travel(String destination, {bool wake = false}) async {
+        DitheredViewport scene() =>
+            tester.widget(find.byType(DitheredViewport));
+        // tap() has already advanced the first presentation by 400 ms.
+        var elapsed = 400;
+        Future<void> finish(String action) async {
+          expect(scene().action, action);
+          final remaining = scene().transitionDurationMs - elapsed;
+          await tester.pump(Duration(milliseconds: remaining));
+          elapsed = 0;
+        }
+
+        if (wake) await finish('waking');
+        await finish('walking_out');
+        await finish('fade_to_black');
+        expect(scene().scenarioKey, destination);
+        await finish('fade_from_black');
+        if (destination == 'main_room') await finish('closing_door');
+        await tester.pump();
       }
 
       final prices = find.text('120 CR');
@@ -91,6 +113,7 @@ void main() {
       tester.view.physicalSize = const Size(360, 720);
       await tester.pump();
       await tap(find.text('EAT'));
+      await travel('city');
       expect(find.text('100%'), findsOneWidget);
       expect(find.text('75%'), findsOneWidget);
       expect(find.text('85%'), findsOneWidget);
@@ -99,6 +122,7 @@ void main() {
         findsOneWidget,
       );
       await tap(find.text('SLEEP'));
+      await travel('main_room');
       final sleepButton = find.ancestor(
         of: find.text('SLEEP'),
         matching: find.byType(RetroButton),
@@ -107,6 +131,7 @@ void main() {
       expect(find.textContaining('fell asleep').hitTestable(), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
       await tap(find.text('PLAY'));
+      await travel('city', wake: true);
       expect(tester.widget<RetroButton>(sleepButton).onPressed, isNotNull);
       expect(
         find.textContaining('smashed toy tanks').hitTestable(),

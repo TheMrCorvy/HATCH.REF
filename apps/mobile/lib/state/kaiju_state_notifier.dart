@@ -136,6 +136,9 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
       actionRevision: kaiju.actionRevision + 1,
       activeScenarioId: scenarioKey,
     );
+    // Cancel the previous action's reset or recovery tick before it can
+    // replace a transition pose with idle.
+    _timers.schedule(updated);
     state = state.replaceSpecimen(updated);
     _persist();
   }

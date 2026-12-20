@@ -40,6 +40,10 @@ void main() {
     motion.advance(0.4);
     expect(motion.pose.curl, inExclusiveRange(0, 1));
     motion.advance(0.5);
+    expect(motion.pose.curl, closeTo(0.5, 0.001));
+    expect(motion.pose.approach, closeTo(0.5, 0.001));
+    motion.advance(0.9);
+    expect(motion.pose.approach, 0);
     expect(motion.pose.curl, 0);
     expect(motion.waking, isFalse);
   });
