@@ -1,7 +1,7 @@
-# `agent_prompts/Bugfix-<feature-name>/` — Bugfix Entrypoint Guide (Template)
+# `agent_prompts/<Active-Phase>/Bugfix-<feature-name>/` — Bugfix Entrypoint Guide (Template)
 
-> **How to use this template**: Copy this folder to `agent_prompts/Bugfix-<feature-name>/` whenever a bug, regression, or specification mismatch needs to be fixed by an AI agent.  
-> **Single Source of Truth Rule**: Every bugfix or behavior change **MUST** update the corresponding specification file(s) in [`../../Documentation/`](../../Documentation/README.md) so the documentation and codebase never drift apart.
+> **How to use this template**: Copy this folder to `agent_prompts/<Active-Phase>/Bugfix-<feature-name>/` whenever a bug, regression, or specification mismatch needs a new plan. Use the user's stated phase when provided; otherwise determine it from `Documentation/Features/04-poc-scope-and-future-roadmap.md` and repository state. Continue an existing bugfix plan for follow-up messages in the same conversation/session instead of creating another folder.
+> **Single Source of Truth Rule**: Every bugfix or behavior change **MUST** update the corresponding specification file(s) in [`../../../Documentation/`](../../../Documentation/README.md) so the documentation and codebase never drift apart.
 
 ---
 

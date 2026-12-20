@@ -48,6 +48,21 @@ The `Documentation/` directory is the canonical, living specification of the **U
 
 All implementation plans, phase rollouts, and bugfix instructions passed to AI models live in the root `agent_prompts/` directory.
 
+**Keep new work plans phase-scoped and session-scoped.** Use the user's stated
+phase when provided; otherwise determine it from
+`Documentation/Features/04-poc-scope-and-future-roadmap.md` and the current
+repository state. Create a new plan under
+`agent_prompts/<Active-Phase>/<workstream>/` (for example,
+`agent_prompts/PoC/<workstream>/README.md` and its technical files); do not add
+feature or bugfix plan folders or implementation files directly under the
+`agent_prompts/` root. For follow-up messages in the same conversation/session,
+continue and update that session's existing plan instead of creating another
+folder or prompt chain. Create a separate plan only for a distinct workstream
+or a new session that needs its own independently reviewable execution chain.
+Keep the phase folder's existing `README.md` as its phase index and link new
+workstream plans there when appropriate. Existing root-level bugfix folders
+are legacy; place new bugfix plans under the active phase.
+
 1. **Folder Organization**:
     - `agent_prompts/PoC/` — Milestone 1.1: Initial PoC (Android offline, 3 core stats, 3 direct actions, `default_room`, Kaiju Store, Kaiju Switcher, Palette/Boot-Message customization, local JSON manifest).
     - `agent_prompts/Phase-1/` — Milestone 1.2: Late Phase 1 (Kaiju Exhaustion state when vital stats reach `0` and offline polish).
@@ -55,9 +70,9 @@ All implementation plans, phase rollouts, and bugfix instructions passed to AI m
     - `agent_prompts/Phase-3/` — iOS Launch, Kaiju Aging, Extended Stats (`INTEL`, `COMFORT`, `HYDRATION`, `HP`) + gated furniture (`WORK_STN` / `itm_desk`), and Clinic Recovery (`hospital_recovery`).
     - `agent_prompts/Phase-4/` — Multiplayer Shared Care (`COUPLE` & `FRIENDS` groups, per-group active Kaiju, first-time physical NFC/BLE phone-touch pairing + single-use fallback code) & Native IAP.
     - `agent_prompts/Phase-5/` — Minigame Plugins (`stomp_skyscraper`, `atomic_sweep`, `skyline_demolition_race`) & Late-stage Permanent Death (`ERR_SYS`).
-    - `agent_prompts/Bugfix-<feature-name>/` — Dedicated folder for any bugfix or post-implementation adjustment.
+    - `agent_prompts/<Active-Phase>/Bugfix-<feature-name>/` — Dedicated folder for a new bugfix or post-implementation adjustment; existing root-level bugfix folders are legacy.
 
-2. **Inside Each `agent_prompts/<Folder>/` (The Chained Prompt Structure)**:
+2. **Inside Each `agent_prompts/<Phase>/<Workstream>/` (The Chained Prompt Structure)**:
     - **One `README.md` (The Entrypoint Guide)**:
         - Explains the high-level objective of what needs to be implemented or fixed.
         - Lists the authoritative `Documentation/` files that govern the work.

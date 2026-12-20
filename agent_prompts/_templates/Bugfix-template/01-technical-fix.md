@@ -43,7 +43,7 @@ Add or update the corresponding test in `test/<unit|widget|integration>/<file>_t
 
 ### 2. Mandatory `Documentation/` Sync Check (Single Source of Truth)
 
-Check [`../../Documentation/`](../../Documentation/README.md):
+Check [`../../../Documentation/`](../../../Documentation/README.md):
 
 - Does this fix alter any schema, state model, API signature, balance constant, or architectural flow documented in `Documentation/`?
 - Was this bug caused by an ambiguity or error in `Documentation/`?

@@ -22,7 +22,14 @@ There must always be **one Single Source of Truth (`Documentation/`)**, and the 
 
 ## 2. Folder Structure of `agent_prompts/`
 
-The `agent_prompts/` directory is divided into milestone/phase folders and feature-specific bugfix folders:
+The `agent_prompts/` directory is organized by milestone/phase, then by workstream. New workstream plans, including bugfix plans, belong inside the active phase folder:
+
+### Plan placement and reuse
+
+- Determine the active phase from the user's stated scope first; otherwise use `Documentation/Features/04-poc-scope-and-future-roadmap.md` and the repository's current implementation state. Put each newly needed workstream plan under that phase, for example `agent_prompts/PoC/<workstream>/README.md` plus its technical files. Do not create new plan files or feature/bugfix folders directly at the `agent_prompts/` root.
+- Treat a conversation/session as one planning context: when the user sends follow-up messages in that same session, revise or extend its existing plan and chain. Do not create one prompt folder per message. Start another plan only for a distinct workstream or a new session requiring an independent plan.
+- Keep each phase's existing `README.md` as its index and link a new plan from it when useful. Existing root-level bugfix folders are legacy; put new bugfix plans beneath the active phase.
+- When execution resumes in another conversation, inspect the phase folders for the plan already covering that work and continue it if applicable. Do not duplicate a plan just because the conversation changed.
 
 ```text
 agent_prompts/
@@ -39,20 +46,21 @@ agent_prompts/
 │   └── README.md                      ← Entrypoint guide chaining Phase-4 implementation files
 ├── Phase-5/                           ← Phase 5+: Minigame Plugins & Late-Stage Permanent Death (ERR_SYS)
 │   └── README.md                      ← Entrypoint guide chaining Phase-5 implementation files
-├── _templates/                        ← Reusable templates for new phases & Bugfix-<feature-name> folders
+├── _templates/                        ← Reusable templates for new phases & phase-scoped Bugfix-<feature-name> folders
 │   └── Bugfix-template/
 │       ├── README.md                  ← Template entrypoint guide
 │       └── 01-technical-fix.md        ← Template technical implementation file with chained steps
-└── Bugfix-<feature-name>/             ← Created whenever a specific feature bug or adjustment is needed
-    ├── README.md                      ← Explains the issue & points to Step 1 of the first technical file
-    └── 01-<fix-details>.md            ← Hardcore technical instructions, diffs, tests, and Doc Sync step
+└── <Active-Phase>/
+    └── Bugfix-<feature-name>/         ← New bugfix plans are created under the active phase
+        ├── README.md                  ← Explains the issue & points to Step 1 of the first technical file
+        └── 01-<fix-details>.md        ← Technical instructions, diffs, verification, and Doc Sync step
 ```
 
 ---
 
 ## 3. How Every Subfolder Works (The Chained Execution Protocol)
 
-Every folder inside `agent_prompts/` (`PoC`, `Phase-1`, `Phase-2`, `Bugfix-<feature-name>`, etc.) **MUST** follow a strict chained structure:
+Every workstream folder inside a phase in `agent_prompts/` (`PoC/<workstream>`, `Phase-1/<workstream>`, etc.) **MUST** follow a strict chained structure:
 
 ### A. One `README.md` (The Entrypoint Guide)
 

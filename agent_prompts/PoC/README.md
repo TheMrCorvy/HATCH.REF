@@ -3,6 +3,8 @@
 > **Universal Agent Rule**: Before starting, read [`../../AGENTS.md`](../../AGENTS.md), [`../../CLAUDE.md`](../../CLAUDE.md), and [`../README.md`](../README.md).  
 > **Single Source of Truth**: If anything during implementation needs to be fixed, adjusted, or deviates from [`../../Documentation/`](../../Documentation/README.md), you **MUST** update the corresponding file in `Documentation/` in the exact same turn/commit so the codebase and documentation strictly mirror each other.
 
+> **Workstream Plans**: Keep the existing PoC chain in this folder as the shared PoC baseline. For a separately scoped workstream, create its chained plan beneath `agent_prompts/PoC/<workstream>/`; add follow-up requests in the same conversation/session to that existing plan instead of creating a new folder per message. Link independent workstream plans from this README when useful. Do not create new plan files directly under `agent_prompts/`.
+
 ---
 
 ## 1. General Explanation & Scope

@@ -4,7 +4,7 @@
 
 ## Step 1: Automate Android Startup
 
-Update the root `start` script to run `scripts/start-mobile.ps1`. The script must reuse a connected Android target or start a configured Android emulator, wait for Flutter to detect it, then run the Flutter app from `apps/mobile`. Support `ANDROID_AVD` for selecting a configured emulator.
+Update the root `start` script to run `scripts/start-mobile.ps1`. The script must reuse a connected Android target or start a configured Android emulator, wait for Flutter to detect it, then run the Flutter app from `apps/mobile`. If emulator startup or detection fails, recursively retry once for a maximum of two attempts, then throw the last error. Support `ANDROID_AVD` for selecting a configured emulator. Document that pnpm must be run from the repository root because it needs `package.json` before invoking the launcher.
 
 > **NEXT STEP**: Once the launcher works with an emulator initially stopped, proceed to **[Step 2: Documentation Sync & Verification](#step-2-documentation-sync--verification)**.
 

@@ -12,7 +12,9 @@
     - **Mandatory Sync Rule**: At any moment that something has to be fixed, adjusted, or implemented in a way that differs from or is not yet covered by `Documentation/`, **you MUST update the relevant Markdown file(s) inside `Documentation/` alongside the code change**. Never allow the codebase and `Documentation/` to drift apart.
 2. **Follow the `agent_prompts/` Chained Execution Protocol**:
     - All implementation prompts for features, phases, and bugfixes live in [`agent_prompts/`](agent_prompts/README.md).
-    - Each subfolder (`PoC/`, `Phase-1/`, `Phase-2/`, `Phase-3/`, `Phase-4/`, `Phase-5/`, `Bugfix-<feature-name>/`) contains one `README.md` entrypoint guide and one or more technical `.md` files.
+    - Put every new workstream plan under its active phase folder (for example, `agent_prompts/PoC/<workstream>/`); never add new plan folders or implementation files directly at the `agent_prompts/` root. Use the user's stated phase when provided; otherwise determine it from `Documentation/Features/04-poc-scope-and-future-roadmap.md` and repository state.
+    - Reuse and update the existing plan for follow-up messages in the same conversation/session. Create a separate chain only for a distinct workstream or a new session that needs an independent plan. Existing root-level bugfix folders are legacy; new bugfix plans belong under the active phase.
+    - Each phase folder (`PoC/`, `Phase-1/`, etc.) is the index for its workstream folders. Each workstream folder, including new `Bugfix-<feature-name>/` folders, contains one `README.md` entrypoint guide and one or more technical `.md` files.
     - Always begin by reading the subfolder's `README.md`, which points to **Implementation File 1, Step 1**, and follow the explicit step-by-step chain (`README.md` → `File 1, Step 1` → `File 1, Step 2` → `File 2, Step 1` → ... → `Final Verification & Documentation Sync`).
 3. **Human-in-the-Loop Clarity**:
     - Keep all documentation, prompt chains, and architectural decisions clean, explicit, and well-structured so the human operator can inspect, steer, and hand off tasks across different AI models effortlessly.
@@ -38,7 +40,7 @@ tamagotchi/
 │   ├── Phase-3/           ← Phase 3: iOS, Aging, Extended Stats + Study Desk, Clinic
 │   ├── Phase-4/           ← Phase 4: Couple & Friends Shared Care + Touch Pairing + IAP
 │   ├── Phase-5/           ← Phase 5+: Minigame Plugins & Late-Stage Permanent Death
-│   └── _templates/        ← Reusable template for Bugfix-<feature-name> & new phases
+│   └── _templates/        ← Reusable template for phase-scoped Bugfix-<feature-name> plans & new phases
 └── Documentation/         ← Single Source of Truth: all design decisions, contracts, and specs
     ├── Architecture/
     ├── Contracts/

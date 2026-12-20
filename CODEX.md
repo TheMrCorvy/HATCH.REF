@@ -34,6 +34,14 @@ navigation and working guidance without replacing that contract.
   implementation procedure. Do not infer future-phase behavior from a phase
   title when its technical prompt files or governing specification are not
   present.
+- Place a new workstream plan under the active phase folder, such as
+  `agent_prompts/PoC/<workstream>/`. Use the user's stated phase when provided;
+  otherwise use the roadmap and repository state. Do not create new plans
+  directly under `agent_prompts/`.
+  Reuse and update the plan already created for this conversation/session as
+  follow-up requests arrive; make a separate chain only for distinct work or a
+  new session needing an independent plan. New bugfix plans also belong under
+  the active phase; existing root-level bugfix folders are legacy.
 - Keep changes within the user's request. Preserve existing local edits and
   inspect the diff before finishing.
 - Follow the active prompt chain's required verification steps. Use its listed
