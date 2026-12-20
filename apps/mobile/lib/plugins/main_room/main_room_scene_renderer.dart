@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/sprite_engine/celestial_sky_resources.dart';
 import '../../core/sprite_engine/room_lighting.dart';
 
+/// Draws the home as a small top-down floor plan on the shared 256px stage.
 class MainRoomSceneRenderer {
   const MainRoomSceneRenderer._();
 
@@ -9,42 +11,72 @@ class MainRoomSceneRenderer {
     RoomLighting lighting, {
     double doorOpen = 0,
   }) {
-    final wall = _paint(lighting.tone(214, 74));
-    final panel = _paint(lighting.tone(232, 100));
+    final floor = _paint(lighting.tone(184, 66));
+    final alternateFloor = _paint(lighting.tone(198, 78));
+    final wall = _paint(lighting.tone(94, 34));
     final dark = _paint(const Color(0xff181818));
-    final floor = _paint(lighting.tone(132, 40));
     final light = _paint(const Color(0xffeeeeee));
+    final glow = _paint(lighting.isDay ? const Color(0xffdedede) : dark.color);
     void block(double x, double y, double w, double h, Paint paint) =>
         canvas.drawRect(Rect.fromLTWH(x, y, w, h), paint);
 
-    block(0, 0, 256, 256, wall);
-    block(0, 0, 256, 5, dark);
-    // Window and sill: a broad 128-pixel furnishing, matching the kaiju scale.
-    block(24, 34, 128, 68, dark);
-    block(29, 39, 118, 58, light);
-    block(34, 44, 108, 48, lighting.isDay ? panel : dark);
-    block(85, 44, 5, 48, dark);
-    block(34, 65, 108, 4, dark);
-    block(18, 101, 140, 7, dark);
-    // Desk, legs, and a small terminal on the right.
-    block(120, 142, 128, 10, dark);
-    block(124, 152, 7, 16, dark);
-    block(236, 152, 7, 16, dark);
-    block(160, 100, 64, 38, dark);
-    block(164, 104, 56, 30, panel);
-    block(0, 211, 256, 45, floor);
-    block(0, 211, 256, 5, dark);
-    // Bed is kaiju-width; the sleeping pose rests on its mattress.
-    block(64, 169, 128, 45, dark);
-    block(70, 175, 116, 31, light);
-    block(74, 180, 42, 20, panel);
-    block(64, 210, 10, 12, dark);
-    block(182, 210, 10, 12, dark);
-    // Door on the left, with knob kept visible in the closed room state.
-    block(3, 116, 43, 95, dark);
-    final doorWidth = 33 * (1 - doorOpen.clamp(0, 1) * 0.82);
-    block(8, 121, doorWidth, 85, panel);
-    block(32, 165, 4, 4, dark);
+    // Overhead floor tiles and a continuous boundary wall.
+    block(0, 0, 256, 256, floor);
+    for (int y = 16; y < 248; y += 32) {
+      for (int x = 16; x < 248; x += 32) {
+        if ((x ~/ 32 + y ~/ 32).isEven) {
+          block(x.toDouble(), y.toDouble(), 30, 30, alternateFloor);
+        }
+      }
+    }
+    block(0, 0, 256, 8, dark);
+    block(0, 8, 8, 240, dark);
+    block(248, 8, 8, 240, dark);
+    block(0, 248, 256, 8, dark);
+
+    // Large trapezoid window reuses the exact city sky resource through a clip.
+    final window =
+        Path()
+          ..moveTo(54, 4)
+          ..lineTo(202, 4)
+          ..lineTo(226, 78)
+          ..lineTo(30, 78)
+          ..close();
+    canvas.save();
+    canvas.clipPath(window);
+    canvas.translate(30, 4);
+    canvas.scale(196 / 256, 74 / 256);
+    CelestialSkyResources().render(canvas, lighting);
+    canvas.restore();
+    canvas.drawPath(
+      window,
+      Paint()
+        ..color = dark.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..isAntiAlias = false,
+    );
+
+    // Desk occupies a 128px footprint; screen, keyboard and chair are top surfaces.
+    block(16, 88, 128, 56, dark);
+    block(21, 93, 118, 46, floor);
+    block(41, 98, 78, 24, dark);
+    block(46, 102, 68, 16, glow);
+    block(40, 127, 80, 9, dark);
+    block(60, 129, 40, 4, light);
+
+    // Bed is kaiju-width. The pillow and blanket remain visible around its curl.
+    block(64, 150, 128, 60, dark);
+    block(70, 156, 116, 48, light);
+    block(76, 162, 104, 36, alternateFloor);
+    block(81, 168, 21, 26, light);
+    block(108, 166, 72, 32, floor);
+
+    // Bottom-left door opens into the room, matching the kaiju's facing.
+    block(8, 172, 44, 76, dark);
+    final panelWidth = 34 * (1 - doorOpen.clamp(0, 1) * 0.82);
+    block(12, 178, panelWidth, 64, wall);
+    block(40, 206, 5, 5, light);
   }
 
   static Paint _paint(Color color) =>

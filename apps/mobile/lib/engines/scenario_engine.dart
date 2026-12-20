@@ -26,15 +26,34 @@ class ScenarioEngine {
   Future<void> transition({
     required String targetScenarioKey,
     required int exitDurationMs,
+    required int sceneFadeDurationMs,
     required int doorCloseDurationMs,
-    required void Function(String action, {String? scenarioKey}) present,
+    required void Function(
+      String action, {
+      String? scenarioKey,
+      int? durationMs,
+    })
+    present,
   }) async {
-    present('walking_out');
-    // A 128-pixel kaiju needs at least 900 ms to fully leave the 256-pixel stage.
-    final safeExitDurationMs = exitDurationMs < 900 ? 900 : exitDurationMs;
+    // Leave several seconds for a readable walk cycle and full stage exit.
+    final safeExitDurationMs = exitDurationMs < 2000 ? 2000 : exitDurationMs;
+    final safeFadeMs = sceneFadeDurationMs < 1 ? 1 : sceneFadeDurationMs;
+    present('walking_out', durationMs: safeExitDurationMs);
     await Future<void>.delayed(Duration(milliseconds: safeExitDurationMs));
+    present('fade_to_black', durationMs: safeFadeMs);
+    await Future<void>.delayed(Duration(milliseconds: safeFadeMs));
+    present(
+      'fade_from_black',
+      scenarioKey: targetScenarioKey,
+      durationMs: safeFadeMs,
+    );
+    await Future<void>.delayed(Duration(milliseconds: safeFadeMs));
     if (targetScenarioKey == 'main_room') {
-      present('closing_door', scenarioKey: targetScenarioKey);
+      present(
+        'closing_door',
+        scenarioKey: targetScenarioKey,
+        durationMs: doorCloseDurationMs,
+      );
       await Future<void>.delayed(Duration(milliseconds: doorCloseDurationMs));
     }
   }

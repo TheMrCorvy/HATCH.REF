@@ -17,6 +17,7 @@ class KaijuGame extends FlameGame {
   Duration? _remainingEntry;
   double _doorCloseElapsed = 0;
   int _doorCloseDurationMs = 500;
+  int _walkOutDurationMs = 2200;
   late final ProceduralScenarioLayerComponent _room;
 
   PositionComponent? _kaijuComponent;
@@ -50,8 +51,8 @@ class KaijuGame extends FlameGame {
   void update(double dt) {
     super.update(dt);
     if (_currentAction == 'walking_out' && _kaijuComponent != null) {
-      final direction = _room.layerKey == 'main_room' ? -1 : 1;
-      _kaijuComponent!.position.x += direction * 220 * dt;
+      final seconds = (_walkOutDurationMs / 1000).clamp(0.1, 30.0);
+      _kaijuComponent!.position.x -= 208 / seconds * dt;
     }
     if (_currentAction == 'closing_door') {
       _doorCloseElapsed += dt;
@@ -110,15 +111,22 @@ class KaijuGame extends FlameGame {
     required int actionRevision,
     required RoomLighting lighting,
     required int doorCloseDurationMs,
+    required int transitionDurationMs,
     Duration? remainingEntry,
   }) {
     _room.lighting = lighting;
     _doorCloseDurationMs = doorCloseDurationMs;
+    if (action == 'walking_out') {
+      _walkOutDurationMs =
+          transitionDurationMs > 0 ? transitionDurationMs : 2200;
+    }
     _room.layerKey = scenarioKey;
     if (action == 'walking_out') {
       _room.doorOpen = scenarioKey == 'main_room' ? 1 : 0;
     } else if (action == 'closing_door') {
       _doorCloseElapsed = 0;
+      _room.doorOpen = 1;
+    } else if (action == 'fade_from_black' && scenarioKey == 'main_room') {
       _room.doorOpen = 1;
     } else if (scenarioKey != 'main_room') {
       _room.doorOpen = 0;
@@ -147,7 +155,12 @@ class KaijuGame extends FlameGame {
       } else if (component is SpriteAnimationComponent && sheet != null) {
         component.animation = _animation(sheet);
       }
-      if (action != 'walking_out' && action != 'closing_door') {
+      if (!{
+        'walking_out',
+        'closing_door',
+        'fade_to_black',
+        'fade_from_black',
+      }.contains(action)) {
         component?.position.setFrom(roomAnchor());
       }
     }

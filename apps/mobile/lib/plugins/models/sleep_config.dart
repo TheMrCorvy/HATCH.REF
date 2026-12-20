@@ -8,7 +8,7 @@ class SleepConfig {
 
   const SleepConfig({
     this.entry = const Duration(milliseconds: 3200),
-    this.wake = const Duration(milliseconds: 850),
+    this.wake = const Duration(milliseconds: 1800),
     this.interval = const Duration(seconds: 5),
     this.gain = 5,
   });

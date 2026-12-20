@@ -70,7 +70,8 @@
                 "happiness_delta": 5,
                 "animation_sequence": "eating",
                 "duration_ms": 3500,
-                "scenario_transition_ms": 900,
+                "scenario_transition_ms": 2200,
+                "scene_fade_ms": 800,
                 "success_message": "You fed {nickname}. {changes}"
             }
         },
@@ -93,9 +94,10 @@
                 "happiness_delta": 0,
                 "animation_sequence": "sleeping",
                 "duration_ms": 3200,
-                "scenario_transition_ms": 900,
-                "door_close_ms": 500,
-                "wake_duration_ms": 850,
+                "scenario_transition_ms": 2200,
+                "scene_fade_ms": 800,
+                "door_close_ms": 1200,
+                "wake_duration_ms": 1800,
                 "success_message": "{nickname} fell asleep. {changes}"
             }
         },
@@ -118,7 +120,8 @@
                 "happiness_delta": 30,
                 "animation_sequence": "playing",
                 "duration_ms": 3000,
-                "scenario_transition_ms": 900,
+                "scenario_transition_ms": 2200,
+                "scene_fade_ms": 800,
                 "low_energy_message": "> [ALERT] {nickname} is too exhausted to play! Needs dormancy.",
                 "success_message": "{nickname} smashed toy tanks! {changes}"
             }

@@ -20,6 +20,7 @@ class DitheredViewport extends StatefulWidget {
   final String scenarioKey;
   final int actionRevision;
   final int doorCloseDurationMs;
+  final int transitionDurationMs;
   final RoomLighting lighting;
   final SleepConfig sleep;
   final Duration? remainingEntry;
@@ -31,6 +32,7 @@ class DitheredViewport extends StatefulWidget {
     this.scenarioKey = 'main_room',
     required this.actionRevision,
     this.doorCloseDurationMs = 500,
+    this.transitionDurationMs = 300,
     this.lighting = const RoomLighting.noon(),
     this.sleep = const SleepConfig(),
     this.remainingEntry,
@@ -83,23 +85,37 @@ class _DitheredViewportState extends State<DitheredViewport> {
       remainingEntry: widget.remainingEntry,
       actionRevision: widget.actionRevision,
       doorCloseDurationMs: widget.doorCloseDurationMs,
+      transitionDurationMs: widget.transitionDurationMs,
     );
 
-    return _BayerDitherShaderFilter(
-      program: _program,
-      lightColor: palette.background,
-      darkColor: palette.foreground,
-      luminanceBias: widget.lighting.bias,
-      child: CustomPaint(
-        painter: UpperSky(widget.lighting),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: GameWidget(game: _game, addRepaintBoundary: false),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _BayerDitherShaderFilter(
+          program: _program,
+          lightColor: palette.background,
+          darkColor: palette.foreground,
+          luminanceBias: widget.lighting.bias,
+          child: CustomPaint(
+            painter: UpperSky(widget.lighting),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: GameWidget(game: _game, addRepaintBoundary: false),
+              ),
+            ),
           ),
         ),
-      ),
+        IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: widget.action == 'fade_to_black' ? 1 : 0,
+            duration: Duration(milliseconds: widget.transitionDurationMs),
+            curve: Curves.linear,
+            child: const ColoredBox(color: Colors.black),
+          ),
+        ),
+      ],
     );
   }
 }

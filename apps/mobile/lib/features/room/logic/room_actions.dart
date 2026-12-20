@@ -49,8 +49,12 @@ final roomActionsProvider = Provider.autoDispose<List<RoomAction>>((ref) {
     final game = ref.read(gameStateProvider.notifier);
     final kaijuNow = ref.read(activeKaijuProvider);
     if (kaijuNow == null) return;
-    if (kaijuNow.currentActionState == 'walking_out' ||
-        kaijuNow.currentActionState == 'closing_door') {
+    if ({
+      'walking_out',
+      'fade_to_black',
+      'fade_from_black',
+      'closing_door',
+    }.contains(kaijuNow.currentActionState)) {
       return;
     }
     ref.read(settingsProvider.notifier).triggerKeystrokeFeedback();
@@ -62,14 +66,18 @@ final roomActionsProvider = Provider.autoDispose<List<RoomAction>>((ref) {
     if (isScenarioChange) {
       final transitionMs = action.parameters.integer(
         'scenario_transition_ms',
-        fallback: 900,
+        fallback: 2200,
       );
       await const ScenarioEngine().transition(
         targetScenarioKey: targetScenario,
         exitDurationMs: transitionMs,
+        sceneFadeDurationMs: action.parameters.integer(
+          'scene_fade_ms',
+          fallback: 800,
+        ),
         doorCloseDurationMs: action.parameters.integer(
           'door_close_ms',
-          fallback: 500,
+          fallback: 1200,
         ),
         present: game.setActionPresentation,
       );
@@ -77,9 +85,12 @@ final roomActionsProvider = Provider.autoDispose<List<RoomAction>>((ref) {
     game.executePluginAction(action.copyWith(targetScenarioId: targetScenario));
   }
 
-  final isTransitioning =
-      kaiju.currentActionState == 'walking_out' ||
-      kaiju.currentActionState == 'closing_door';
+  final isTransitioning = {
+    'walking_out',
+    'fade_to_black',
+    'fade_from_black',
+    'closing_door',
+  }.contains(kaiju.currentActionState);
   return [
     for (final declared in declaredActions)
       if (actions

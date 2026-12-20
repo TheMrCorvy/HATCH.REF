@@ -29,7 +29,7 @@ flowchart LR
 
 ## 2. Dynamic UI Action Injection
 
-The [room action provider](../../apps/mobile/lib/features/room/logic/room_actions.dart) joins action effects from the registry with public labels and restrictions supplied by `PluginEngine`. `plugins_should_know_public_action_info` makes an action visible in both plugin contexts. `only_from_associated_scenario` binds execution to the owning plugin scenario; the `ActionEngine` routes a tap through `ScenarioEngine` before it executes when the kaiju is elsewhere. The [button row](../../apps/mobile/lib/features/room/widgets/action_button_bar.dart) consumes the public label, icon, availability and running state. The effect manifest's `parameters.icon` selects a supported glyph (`meal`, `moon`, `game`, or the terminal fallback). Keep icon selection independent of plugin IDs.
+The [room action provider](../../apps/mobile/lib/features/room/logic/room_actions.dart) joins action effects from the registry with public labels and restrictions supplied by `PluginEngine`. `plugins_should_know_public_action_info` makes an action visible in both plugin contexts. `only_from_associated_scenario` binds execution to the owning plugin scenario; the `ActionEngine` routes a tap through `ScenarioEngine` before it executes when the kaiju is elsewhere. The kaiju walks offstage, the Flutter overlay fades to black, the scenario state changes, and the destination fades back in. The [button row](../../apps/mobile/lib/features/room/widgets/action_button_bar.dart) consumes the public label, icon, availability and running state. The effect manifest's `parameters.icon` selects a supported glyph (`meal`, `moon`, `game`, or the terminal fallback). Keep icon selection independent of plugin IDs.
 
 ## 3. Generic user action executor
 

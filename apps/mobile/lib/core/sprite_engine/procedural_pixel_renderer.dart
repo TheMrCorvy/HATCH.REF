@@ -69,7 +69,12 @@ class ProceduralKaijuComponent extends PositionComponent {
     }
     actionState = action;
     _elapsed = 0;
-    if (action != 'walking_out' && action != 'closing_door') {
+    if (!{
+      'walking_out',
+      'closing_door',
+      'fade_to_black',
+      'fade_from_black',
+    }.contains(action)) {
       position = roomAnchor();
     }
   }
@@ -84,9 +89,20 @@ class ProceduralKaijuComponent extends PositionComponent {
     _silver.color = lighting.tone(125, 160);
     final armor = cyber ? _silver : _scale;
     final fin = actionState == 'playing' && frame.isEven ? _light : armor;
-    final sway = (frame ~/ 2 % 4 - 2).abs().toDouble();
+    final walking = actionState == 'walking_out';
+    final walkPhase = _elapsed * 13;
+    final stride = walking ? math.sin(walkPhase) * 2.4 : pose.stride;
+    final sway =
+        walking
+            ? (math.sin(walkPhase).abs() * 2).roundToDouble()
+            : (frame ~/ 2 % 4 - 2).abs().toDouble();
     final breath = math.sin(_elapsed * 2.5) * 0.42;
-    final bob = motion.resting ? breath : sway / 4 - pose.stride.abs() * 0.6;
+    final bob =
+        motion.resting
+            ? breath
+            : walking
+            ? -math.sin(walkPhase * 2).abs() * 0.8
+            : sway / 4 - pose.stride.abs() * 0.6;
 
     canvas.save();
     canvas.translate(pose.x.roundToDouble(), pose.y.roundToDouble());
@@ -108,7 +124,7 @@ class ProceduralKaijuComponent extends PositionComponent {
 
     block(6 - curl, 28, 20 + 2 * curl, 1.5, _scale);
     if (curl < 0.5) _tail(block, armor, sway, curl);
-    _legs(block, armor, pose.stride, curl);
+    _legs(block, armor, stride, curl);
 
     // Fold the spine over the hips. Feet remain on the street.
     for (var i = 0; i < 4; i++) {

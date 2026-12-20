@@ -18,6 +18,7 @@ class RoomViewport extends StatelessWidget {
       :sleep,
       :remainingEntry,
       :doorCloseDurationMs,
+      :transitionDurationMs,
     ) = scene;
     return CameraReticleOverlay(
       background: ColoredBox(
@@ -35,6 +36,7 @@ class RoomViewport extends StatelessWidget {
                     action: kaiju.currentActionState,
                     actionRevision: kaiju.actionRevision,
                     doorCloseDurationMs: doorCloseDurationMs,
+                    transitionDurationMs: transitionDurationMs,
                     lighting: lighting,
                     sleep: sleep,
                     remainingEntry: remainingEntry,

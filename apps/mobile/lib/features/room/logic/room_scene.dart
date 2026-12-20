@@ -6,6 +6,7 @@ import '../../../plugins/models/manifest_fields.dart';
 import '../../../plugins/models/sleep_config.dart';
 import '../../../plugins/plugin_registry.dart';
 import '../../../state/inventory_notifier.dart';
+import '../../../state/kaiju_state_notifier.dart';
 import '../../../state/wall_clock.dart';
 import 'room_clock.dart';
 
@@ -18,6 +19,7 @@ typedef RoomScene =
       SleepConfig sleep,
       Duration? remainingEntry,
       int doorCloseDurationMs,
+      int transitionDurationMs,
     });
 
 final roomSceneProvider = Provider.autoDispose<RoomScene?>((ref) {
@@ -32,7 +34,7 @@ final roomSceneProvider = Provider.autoDispose<RoomScene?>((ref) {
           .where((action) => action.id == 'sleep')
           .firstOrNull;
   final configuredDoorCloseMs =
-      sleepAction?.parameters['door_close_ms'] as int? ?? 500;
+      sleepAction?.parameters['door_close_ms'] as int? ?? 1200;
   return (
     kaiju: kaiju,
     scenarioKey:
@@ -45,7 +47,9 @@ final roomSceneProvider = Provider.autoDispose<RoomScene?>((ref) {
       ref.watch(wallClockProvider)(),
     ),
     doorCloseDurationMs:
-        configuredDoorCloseMs > 0 ? configuredDoorCloseMs : 500,
+        configuredDoorCloseMs > 0 ? configuredDoorCloseMs : 1200,
+    transitionDurationMs:
+        ref.read(gameStateProvider.notifier).presentationDurationMs,
     lighting: RoomLighting.at(
       ref.watch(roomClockProvider).minute,
       sunrise: params.integer('sunrise_minute', fallback: 360),

@@ -61,8 +61,8 @@ executor use the same [plugin requirements](../Plugins/02-user-triggered-actions
 ### Action 2: Sleep (Dormancy / Slumber)
 
 - **Plugin ID**: `'sleep'`
-- **Target Scenario**: `main_room`. From `city`, the kaiju walks off screen, the room door closes, and the kaiju curls up on the bed.
-- **Visual Animation**: Walk in a small circle, turn, tuck the paws, curve the tail around the body and lower the head. Keep breathing with closed eyes until an eligible Eat or Play tap. Rise before showing the requested animation. Disable Sleep during entry and rest. A blocked tap, navigation or switching never wakes a sleeper.
+- **Target Scenario**: `main_room`. From `city`, the kaiju walks off screen, the scene fades to black during the swap, the room fades in, the door closes, and the kaiju curls up on the bed.
+- **Visual Animation**: Walk in a small circle, turn, tuck the paws, curve the tail around the body and lower the head. Keep breathing with closed eyes until an eligible Eat or Play tap. Rise over the configured 1.8-second wake duration before walking left through the room door. Disable Sleep during entry and rest. A blocked tap, navigation or switching never wakes a sleeper.
 - **Stat Deltas**:
     - **Energy**: If empty, start at 1%. Otherwise keep the current value. Starting when the curl-up ends, restore 5 percentage points per complete five seconds of real sleep, up to 100%. Count offline time and standby sleep. Sleeping replaces Energy decay. Fullness and Joy keep their usual offline decay.
     - **Hunger**: $-10$ (Metabolism during rest).

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/sprite_engine/room_lighting.dart';
-import '../../core/sprite_engine/room_sky.dart';
+import '../../core/sprite_engine/celestial_sky_resources.dart';
 
 class CitySceneRenderer {
   const CitySceneRenderer._();
@@ -13,7 +13,7 @@ class CitySceneRenderer {
     void block(double x, double y, double w, double h, Paint paint) =>
         canvas.drawRect(Rect.fromLTWH(x, y, w, h), paint);
 
-    RoomSky().render(canvas, lighting);
+    CelestialSkyResources().render(canvas, lighting);
     const base = 224.0;
     for (int i = 0; i < 18; i++) {
       final height = 28.0 + (i * 37) % 58;

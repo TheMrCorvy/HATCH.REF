@@ -19,6 +19,8 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
   final OfflineStorageService _storage;
   final PluginRegistry _registry;
   final DateTime Function() _now;
+  int _presentationDurationMs = 300;
+  int get presentationDurationMs => _presentationDurationMs;
   late final _timers = ActionTimers(_registry.sleepConfig, _now, _onDue);
 
   KaijuStateNotifier({
@@ -121,7 +123,12 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
   }
 
   /// Updates a non-persistent presentation pose while a plugin scenario changes.
-  void setActionPresentation(String action, {String? scenarioKey}) {
+  void setActionPresentation(
+    String action, {
+    String? scenarioKey,
+    int? durationMs,
+  }) {
+    if (durationMs != null) _presentationDurationMs = durationMs;
     final kaiju = state.activeKaiju;
     if (kaiju == null) return;
     final updated = kaiju.copyWith(
