@@ -16,14 +16,18 @@ tamagotchi/
 │   │   ├── ios/                          # Native iOS project (Xcode, Podfile)
 │   │   ├── assets/
 │   │   │   ├── manifests/
-│   │   │   │   └── poc_default_manifest.json # Bundled PoC plugin manifest (offline Phase 1)
+│   │   │   │   ├── manifests/poc_default_manifest.json # Action effects, scenarios and customizations
+│   │   │   │   └── plugin_data/              # Backend-shaped plugin response records
 │   │   │   ├── shaders/
 │   │   │   └── sprites/
 │   │   ├── lib/
 │   │   │   ├── main.dart                 # Application entry point & Riverpod Scope
 │   │   │   ├── app.dart                  # MaterialApp, themes & routes
 │   │   │   │
-│   │   │   ├── plugins/                  # GENERIC DATA-DRIVEN PLUGIN ENGINE
+│   │   │   ├── const/                    # Immutable API routes and restriction identifiers
+│   │   │   ├── handlers/                 # Offline API facade; replaceable by Phase 2 client
+│   │   │   ├── engines/                  # Plugin, action and scenario orchestration
+│   │   │   ├── plugins/                  # Generic contracts and scenario plugin modules
 │   │   │   │   ├── plugin_registry.dart  # Central data-driven plugin registry & manifest loader
 │   │   │   │   ├── models/               # Data models: PluginBundle, ScenarioConfig, ActionConfig, CustomizationConfig
 │   │   │   │   ├── executors/            # Generic interpreters (no hardcoded event classes)
@@ -74,6 +78,8 @@ tamagotchi/
 ## Flutter dependencies and assets
 
 [apps/mobile/pubspec.yaml](../../apps/mobile/pubspec.yaml) defines the current constraints and registrations. The PoC uses Flutter Riverpod, Flame, Hive and `google_fonts`. It loads `assets/manifests/poc_default_manifest.json` and registers `assets/shaders/bayer_dither.frag` under `flutter.shaders`.
+
+The offline fake backend reads independent JSON records from `assets/plugin_data/`. `lib/handlers/call_fake_backend_handler.dart` returns a backend-shaped response. `PluginEngine` validates and publishes available plugin records through Riverpod; `ActionEngine` evaluates action restrictions; `ScenarioEngine` sequences scenario transitions. Numeric scenario IDs in that public contract map to stable string keys in the existing Hive save so stored PoC data remains compatible. `plugins/city/` and `plugins/main_room/` own their scenario renderers. Authored mobile folders contain a README describing their responsibility.
 
 Add the Supabase client in Phase 2 and `in_app_purchase` in Phase 4. The PoC does not require code generation.
 

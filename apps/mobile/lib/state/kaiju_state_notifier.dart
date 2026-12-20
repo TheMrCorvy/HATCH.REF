@@ -120,6 +120,19 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
     _persist();
   }
 
+  /// Updates a non-persistent presentation pose while a plugin scenario changes.
+  void setActionPresentation(String action, {String? scenarioKey}) {
+    final kaiju = state.activeKaiju;
+    if (kaiju == null) return;
+    final updated = kaiju.copyWith(
+      currentActionState: action,
+      actionRevision: kaiju.actionRevision + 1,
+      activeScenarioId: scenarioKey,
+    );
+    state = state.replaceSpecimen(updated);
+    _persist();
+  }
+
   ActionResult? executePluginAction(
     ActionPluginConfig actionConfig, {
     bool autoResetToIdle = true,

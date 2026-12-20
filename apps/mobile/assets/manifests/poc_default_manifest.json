@@ -10,6 +10,24 @@
     ],
     "scenarios": [
         {
+            "id": "main_room",
+            "plugin_id": "core_base",
+            "display_name": "Main Room",
+            "is_enabled": true,
+            "kaiju_anchor_point": { "x": 128, "y": 180 },
+            "parameters": { "sunrise_minute": 360, "sunset_minute": 1080, "visual": "main_room" },
+            "layers": []
+        },
+        {
+            "id": "city",
+            "plugin_id": "core_base",
+            "display_name": "City",
+            "is_enabled": true,
+            "kaiju_anchor_point": { "x": 128, "y": 180 },
+            "parameters": { "sunrise_minute": 360, "sunset_minute": 1080, "visual": "city" },
+            "layers": []
+        },
+        {
             "id": "default_room",
             "plugin_id": "core_base",
             "display_name": "Terminal Habitat Room",
@@ -41,7 +59,7 @@
             "display_name": "EAT",
             "action_type": "USER_TRIGGERED",
             "is_enabled": true,
-            "target_scenario_id": "default_room",
+            "target_scenario_id": "city",
             "priority": 50,
             "blocking_conditions": [],
             "parameters": {
@@ -52,6 +70,7 @@
                 "happiness_delta": 5,
                 "animation_sequence": "eating",
                 "duration_ms": 3500,
+                "scenario_transition_ms": 900,
                 "success_message": "You fed {nickname}. {changes}"
             }
         },
@@ -61,7 +80,7 @@
             "display_name": "SLEEP",
             "action_type": "USER_TRIGGERED",
             "is_enabled": true,
-            "target_scenario_id": "default_room",
+            "target_scenario_id": "main_room",
             "priority": 50,
             "blocking_conditions": [],
             "parameters": {
@@ -74,6 +93,8 @@
                 "happiness_delta": 0,
                 "animation_sequence": "sleeping",
                 "duration_ms": 3200,
+                "scenario_transition_ms": 900,
+                "door_close_ms": 500,
                 "wake_duration_ms": 850,
                 "success_message": "{nickname} fell asleep. {changes}"
             }
@@ -84,7 +105,7 @@
             "display_name": "PLAY",
             "action_type": "USER_TRIGGERED",
             "is_enabled": true,
-            "target_scenario_id": "default_room",
+            "target_scenario_id": "city",
             "min_age_phase": "child",
             "priority": 50,
             "blocking_conditions": ["is_sick", "is_exhausted"],
@@ -97,6 +118,7 @@
                 "happiness_delta": 30,
                 "animation_sequence": "playing",
                 "duration_ms": 3000,
+                "scenario_transition_ms": 900,
                 "low_energy_message": "> [ALERT] {nickname} is too exhausted to play! Needs dormancy.",
                 "success_message": "{nickname} smashed toy tanks! {changes}"
             }

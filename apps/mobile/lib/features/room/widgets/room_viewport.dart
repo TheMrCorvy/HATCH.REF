@@ -10,7 +10,15 @@ class RoomViewport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:type, :kaiju, :lighting, :sleep, :remainingEntry) = scene;
+    final (
+      :type,
+      :kaiju,
+      :scenarioKey,
+      :lighting,
+      :sleep,
+      :remainingEntry,
+      :doorCloseDurationMs,
+    ) = scene;
     return CameraReticleOverlay(
       background: ColoredBox(
         color: AppPalette.of(context).background,
@@ -23,8 +31,10 @@ class RoomViewport extends StatelessWidget {
                   height: bounds.maxHeight,
                   child: DitheredViewport(
                     kaijuDef: type,
+                    scenarioKey: scenarioKey,
                     action: kaiju.currentActionState,
                     actionRevision: kaiju.actionRevision,
+                    doorCloseDurationMs: doorCloseDurationMs,
                     lighting: lighting,
                     sleep: sleep,
                     remainingEntry: remainingEntry,

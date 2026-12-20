@@ -34,6 +34,7 @@ flutter:
     uses-material-design: true
     assets:
         - assets/manifests/poc_default_manifest.json
+        - assets/plugin_data/
         - assets/sprites/kaijus/
         - assets/sprites/scenarios/
     shaders:

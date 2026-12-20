@@ -1,0 +1,23 @@
+{
+  "plugin_key": "city",
+  "plugin_id": 2,
+  "plugin_actions": [
+    {
+      "action_key": "eat",
+      "action_id": 1,
+      "action_label": "EAT",
+      "action_plugin": "city",
+      "plugin_id": 2,
+      "action_restrictions": ["only_from_associated_scenario", "plugins_should_know_public_action_info"]
+    },
+    {
+      "action_key": "play",
+      "action_id": 3,
+      "action_label": "PLAY",
+      "action_plugin": "city",
+      "plugin_id": 2,
+      "action_restrictions": ["only_from_associated_scenario", "plugins_should_know_public_action_info"]
+    }
+  ],
+  "plugin_scenario": 2
+}

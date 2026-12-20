@@ -69,6 +69,9 @@ class ProceduralKaijuComponent extends PositionComponent {
     }
     actionState = action;
     _elapsed = 0;
+    if (action != 'walking_out' && action != 'closing_door') {
+      position = roomAnchor();
+    }
   }
 
   @override

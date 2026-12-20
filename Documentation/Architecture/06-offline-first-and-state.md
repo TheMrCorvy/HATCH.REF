@@ -41,6 +41,8 @@ entries without a string ID, type or nickname, ignores malformed log, stat and
 flag entries, and uses defaults for invalid optional scalar fields. Restored
 rosters, logs, extended stats and flags are read-only, including indexed writes.
 
+Plugin metadata exposes numeric `plugin_scenario` IDs through the backend-facing contract. The current offline save continues to store the active scenario as its stable string key (`main_room` or `city`); `ScenarioEngine` resolves between these forms. Older `default_room` values restore as `main_room`. Scenario transitions update the same persisted `KaijuInstance` state as action results, while temporary `walking_out` and `closing_door` poses use the existing action-state and revision fields.
+
 OfflineStorageService reads and writes that model. [Game transitions](../../apps/mobile/lib/state/game_transitions.dart)
 restore the roster and apply action results without Hive. A missing or stale
 selection falls back to the first owned specimen for both display and active

@@ -77,7 +77,16 @@ lib/plugins/
 └── minigames/                                  # Parameterized Flame minigame engines (Phase 5+)
 ```
 
-> **Phase 1 (Offline PoC) Note**: During the offline PoC, `PluginRegistry` loads a bundled local JSON file (`assets/manifests/poc_default_manifest.json`) containing the initial 3 actions (`eat`, `sleep`, `play`), `default_room` scenario, and palette and boot presets. Loading the room definition and rendering its layers are separate steps. See [Plugins/04](04-scenarios-and-environments.md) for integration status.
+> **Offline PoC Note**: `PluginRegistry` continues to load action effects, scenario parameters and customization presets from `assets/manifests/poc_default_manifest.json`. In parallel, `PluginEngine` loads backend-shaped plugin/action visibility records from `assets/plugin_data/main_room.json` and `city.json` through `callFakeBackendHandler(ApiRoute.plugins)`. `ActionEngine` exposes public actions to both scenarios and checks their associated plugin scenario. `ScenarioEngine` sequences exits and room door closure. The public contract uses numeric scenario IDs while persisted `KaijuInstance.activeScenarioId` remains a string key for Hive compatibility. The Phase 2 remote adapter will replace the fake handler without changing these interfaces.
+
+### Offline public action contract
+
+`PluginInterface` contains `plugin_key`, integer `plugin_id`, nullable `plugin_actions`, and integer `plugin_scenario`. Each `ActionInterface` contains `action_key`, integer `action_id`, `action_label`, `action_plugin`, integer owning `plugin_id`, and nullable `action_restrictions`. The restriction enum in `lib/const/api_routes.dart` currently defines `only_from_associated_scenario` and `plugins_should_know_public_action_info`.
+
+- `only_from_associated_scenario`: the owning plugin's `plugin_scenario` is the execution destination. If the current scenario differs, `ScenarioEngine` completes the configured scene exit and destination transition before the effect executes.
+- `plugins_should_know_public_action_info`: other available plugins expose the action in their action toolbar. The action key and label are public; its execution details remain in the owning action configuration.
+
+The PoC uses `main_room` / plugin 1 / scenario 1 for Sleep, and `city` / plugin 2 / scenario 2 for Eat and Play. Both action restrictions are present on all three core actions, so all buttons render in both scenarios.
 
 ---
 

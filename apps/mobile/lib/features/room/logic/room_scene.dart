@@ -12,10 +12,12 @@ import 'room_clock.dart';
 typedef RoomScene =
     ({
       KaijuInstance kaiju,
+      String scenarioKey,
       KaijuDefinition type,
       RoomLighting lighting,
       SleepConfig sleep,
       Duration? remainingEntry,
+      int doorCloseDurationMs,
     });
 
 final roomSceneProvider = Provider.autoDispose<RoomScene?>((ref) {
@@ -24,13 +26,26 @@ final roomSceneProvider = Provider.autoDispose<RoomScene?>((ref) {
   final registry = ref.watch(pluginRegistryProvider);
   final params =
       registry.getScenario(kaiju.activeScenarioId)?.parameters ?? const {};
+  final sleepAction =
+      registry
+          .getEnabledUserActions(kaijuPhase: kaiju.agePhase)
+          .where((action) => action.id == 'sleep')
+          .firstOrNull;
+  final configuredDoorCloseMs =
+      sleepAction?.parameters['door_close_ms'] as int? ?? 500;
   return (
     kaiju: kaiju,
+    scenarioKey:
+        kaiju.activeScenarioId == 'default_room'
+            ? 'main_room'
+            : kaiju.activeScenarioId,
     type: getKaijuDefinition(kaiju.kaijuType),
     sleep: registry.sleepConfig,
     remainingEntry: kaiju.sleepCheckpoint?.difference(
       ref.watch(wallClockProvider)(),
     ),
+    doorCloseDurationMs:
+        configuredDoorCloseMs > 0 ? configuredDoorCloseMs : 500,
     lighting: RoomLighting.at(
       ref.watch(roomClockProvider).minute,
       sunrise: params.integer('sunrise_minute', fallback: 360),

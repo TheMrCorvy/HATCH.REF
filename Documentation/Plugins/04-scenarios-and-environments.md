@@ -6,7 +6,7 @@ This document specifies the data-driven architecture, generic Flame scene builde
 
 ## 1. Architectural Concept: Data-Driven Decoupled Scenarios
 
-**Current Android PoC and Milestone 1.2.** The registry parses `default_room`, but [KaijuGame.onLoad](../../apps/mobile/lib/core/dither_engine/kaiju_game.dart) constructs the procedural wall directly. The [room scene provider](../../apps/mobile/lib/features/room/logic/room_scene.dart) reads `sunrise_minute` and `sunset_minute` from the scenario parameters. These are local room minutes with 0 ≤ sunrise < sunset < 1440, defaulting to 360 and 1080 for invalid or missing pairs. Editing the layer list alone cannot change the live viewport. The bundled default room anchor (128, 180) mirrors the [procedural scene](../Design/03-kaiju-dithered-sprite-engine.md).
+**Current Android PoC.** The app has two active scenarios: `main_room` (public plugin scenario 1) and `city` (scenario 2). `PluginEngine` reads their backend-shaped records through the fake API handler. The Flame layer delegates rendering to `plugins/main_room/MainRoomSceneRenderer` or `plugins/city/CitySceneRenderer`. The room draws a bed, desk, window and door; the city retains the existing skyline scene. Both use the shared 256×256 stage and kaiju renderer. The room scene provider reads configured sunrise and sunset minutes, defaulting to 360 and 1080 for invalid or missing pairs. Existing saved `default_room` keys migrate to `main_room` while numeric public scenario IDs remain at the engine boundary.
 
 **Phase 2.** Connect the selected `ScenarioPluginConfig` to `GenericScenarioBuilder` with the remote manifest rollout. Pass the configured layers, anchor point and placed furniture to the active Flame scene. Keep the procedural renderer for missing assets. Verify a manifest change moves the anchor without a client rebuild and that disabling the target scenario removes dependent actions.
 
@@ -28,7 +28,7 @@ flowchart TD
 
 ---
 
-Scenario availability follows the release plan. The PoC only renders `default_room`. Phase 2 events may use `metropolis_ruins`. Work and the `hospital_bed` clinic scenario arrive in Phase 3. Rebinding an environment preserves the action’s eligibility checks.
+Scenario availability follows the release plan. The PoC renders `main_room` and `city`. Eat and Play are associated with `city`; Sleep is associated with `main_room`. Public action metadata keeps all three buttons visible in both contexts. Choosing an action from the other context first plays the room exit transition and updates the active scenario through `ScenarioEngine`. The exit duration is configurable, with a 900 ms minimum so the 128-pixel kaiju clears the 256-pixel stage. Sleep closes the room door before its existing curl-up animation. Eat and Play remain in the city after their action completes. Phase 2 events may add scenarios such as `metropolis_ruins`; work and the `hospital_bed` clinic scenario arrive in Phase 3.
 
 ## 2. Unified 1-Bit Dithered Scene Rendering
 

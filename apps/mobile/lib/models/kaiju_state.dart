@@ -36,7 +36,7 @@ class KaijuInstance {
     this.ageInDays = 1,
     this.agePhase = AgePhase.child,
     this.currentActionState = 'idle',
-    this.activeScenarioId = 'default_room',
+    this.activeScenarioId = 'main_room',
     required this.lastInteractionTimestamp,
     this.actionRevision = 0,
     this.sleepCheckpoint,
@@ -167,7 +167,10 @@ class KaijuInstance {
           AgePhaseName.fromString(json.text('agePhase')) ?? AgePhase.child,
       currentActionState: json.text('currentActionState') ?? 'idle',
       sleepCheckpoint: DateTime.tryParse(json.text('sleepCheckpoint') ?? ''),
-      activeScenarioId: (json.text('activeScenarioId')) ?? 'default_room',
+      activeScenarioId: switch (json.text('activeScenarioId')) {
+        null || 'default_room' => 'main_room',
+        final value => value,
+      },
       lastInteractionTimestamp:
           DateTime.tryParse((json.text('lastInteractionTimestamp')) ?? '') ??
           DateTime.now(),

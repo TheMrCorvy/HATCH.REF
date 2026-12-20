@@ -17,7 +17,9 @@ part 'dither_shader_filter.dart';
 class DitheredViewport extends StatefulWidget {
   final KaijuDefinition kaijuDef;
   final String action;
+  final String scenarioKey;
   final int actionRevision;
+  final int doorCloseDurationMs;
   final RoomLighting lighting;
   final SleepConfig sleep;
   final Duration? remainingEntry;
@@ -26,7 +28,9 @@ class DitheredViewport extends StatefulWidget {
     super.key,
     required this.kaijuDef,
     required this.action,
+    this.scenarioKey = 'main_room',
     required this.actionRevision,
+    this.doorCloseDurationMs = 500,
     this.lighting = const RoomLighting.noon(),
     this.sleep = const SleepConfig(),
     this.remainingEntry,
@@ -45,6 +49,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
     super.initState();
     _game = KaijuGame(
       kaijuDef: widget.kaijuDef,
+      scenarioKey: widget.scenarioKey,
       currentAction: widget.action,
       sleep: widget.sleep,
       actionRevision: widget.actionRevision,
@@ -73,9 +78,11 @@ class _DitheredViewportState extends State<DitheredViewport> {
     _game.updateState(
       kaijuDef: widget.kaijuDef,
       action: widget.action,
+      scenarioKey: widget.scenarioKey,
       lighting: widget.lighting,
       remainingEntry: widget.remainingEntry,
       actionRevision: widget.actionRevision,
+      doorCloseDurationMs: widget.doorCloseDurationMs,
     );
 
     return _BayerDitherShaderFilter(

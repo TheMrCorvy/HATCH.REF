@@ -1,0 +1,15 @@
+{
+  "plugin_key": "main_room",
+  "plugin_id": 1,
+  "plugin_actions": [
+    {
+      "action_key": "sleep",
+      "action_id": 2,
+      "action_label": "SLEEP",
+      "action_plugin": "main_room",
+      "plugin_id": 1,
+      "action_restrictions": ["only_from_associated_scenario", "plugins_should_know_public_action_info"]
+    }
+  ],
+  "plugin_scenario": 1
+}

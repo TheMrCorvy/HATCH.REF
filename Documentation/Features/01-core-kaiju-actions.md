@@ -48,7 +48,7 @@ executor use the same [plugin requirements](../Plugins/02-user-triggered-actions
 ### Action 1: Eat (Devour Ball of Humans)
 
 - **Plugin ID**: `'eat'`
-- **Target Scenario**: `default_room` (Terminal Habitat Room, configurable by backend)
+- **Target Scenario**: `city`. From `main_room`, the kaiju walks through the room exit before eating and remains in the city when the action ends.
 - **Visual Animation**: Eating sprite sequence (1-bit dithered bitmap animation: giant Kaiju lifting and devouring a compressed ball of human people, with micro-silhouette particle dispersal rendered via stipple dithering).
 - **Stat Deltas**:
     - **Hunger**: $+25$ (Clamped at $100$).
@@ -61,7 +61,7 @@ executor use the same [plugin requirements](../Plugins/02-user-triggered-actions
 ### Action 2: Sleep (Dormancy / Slumber)
 
 - **Plugin ID**: `'sleep'`
-- **Target Scenario**: `default_room`
+- **Target Scenario**: `main_room`. From `city`, the kaiju walks off screen, the room door closes, and the kaiju curls up on the bed.
 - **Visual Animation**: Walk in a small circle, turn, tuck the paws, curve the tail around the body and lower the head. Keep breathing with closed eyes until an eligible Eat or Play tap. Rise before showing the requested animation. Disable Sleep during entry and rest. A blocked tap, navigation or switching never wakes a sleeper.
 - **Stat Deltas**:
     - **Energy**: If empty, start at 1%. Otherwise keep the current value. Starting when the curl-up ends, restore 5 percentage points per complete five seconds of real sleep, up to 100%. Count offline time and standby sleep. Sleeping replaces Energy decay. Fullness and Joy keep their usual offline decay.
@@ -74,7 +74,7 @@ executor use the same [plugin requirements](../Plugins/02-user-triggered-actions
 ### Action 3: Play (Demolition Practice / Smash Toys)
 
 - **Plugin ID**: `'play'`
-- **Target Scenario**: `default_room`
+- **Target Scenario**: `city`. From `main_room`, the kaiju walks out before play and stays in the city after the action.
 - **Visual Animation**: Playful destruction sprite sequence (1-bit dithered bitmap animation: Kaiju playfully swatting miniature tanks, stomping toy skyscrapers, and flashing mini atomic sparks with ordered Bayer matrix fading).
 - **Stat Deltas**:
     - **Happiness**: $+30$ (Clamped at $100$).

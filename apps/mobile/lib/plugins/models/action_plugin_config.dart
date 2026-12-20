@@ -47,9 +47,27 @@ class ActionPluginConfig {
   }
 
   bool hasRequiredFurniture(List<String> placedFurnitureIds) {
-    return requiredFurniture
-        .every((reqId) => placedFurnitureIds.contains(reqId));
+    return requiredFurniture.every(
+      (reqId) => placedFurnitureIds.contains(reqId),
+    );
   }
+
+  ActionPluginConfig copyWith({String? targetScenarioId}) => ActionPluginConfig(
+    id: id,
+    pluginId: pluginId,
+    displayName: displayName,
+    actionType: actionType,
+    isEnabled: isEnabled,
+    validFrom: validFrom,
+    validUntil: validUntil,
+    targetScenarioId: targetScenarioId ?? this.targetScenarioId,
+    minAgePhase: minAgePhase,
+    maxAgePhase: maxAgePhase,
+    requiredFurniture: requiredFurniture,
+    priority: priority,
+    blockingConditions: blockingConditions,
+    parameters: parameters,
+  );
 
   static ActionType _parseActionType(String? raw) {
     switch (raw?.toUpperCase()) {
@@ -73,8 +91,10 @@ class ActionPluginConfig {
       } else {
         final rule = manifestObject(item, 'blocking_conditions');
         if (rule.optional<bool>('blocks') == true) {
-          parsedBlocking.add(rule.optional<String>('condition') ??
-              (throw const FormatException('Missing blocking condition')));
+          parsedBlocking.add(
+            rule.optional<String>('condition') ??
+                (throw const FormatException('Missing blocking condition')),
+          );
         }
       }
     }
@@ -92,10 +112,12 @@ class ActionPluginConfig {
       validUntil: json.date('valid_until'),
       targetScenarioId:
           json.optional<String>('target_scenario_id') ?? 'default_room',
-      minAgePhase:
-          AgePhaseName.fromString(json.optional<String>('min_age_phase')),
-      maxAgePhase:
-          AgePhaseName.fromString(json.optional<String>('max_age_phase')),
+      minAgePhase: AgePhaseName.fromString(
+        json.optional<String>('min_age_phase'),
+      ),
+      maxAgePhase: AgePhaseName.fromString(
+        json.optional<String>('max_age_phase'),
+      ),
       requiredFurniture: List<String>.unmodifiable(furniture),
       priority: json.integer('priority', fallback: 50),
       blockingConditions: List.unmodifiable(parsedBlocking),

@@ -3,6 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../plugins/executors/action_requirements.dart';
 import '../../../plugins/models/action_plugin_config.dart';
 import '../../../plugins/plugin_registry.dart';
+import '../../../engines/action_engine.dart';
+import '../../../engines/plugin_engine.dart';
+import '../../../engines/scenario_engine.dart';
+import '../../../plugins/interfaces/plugin_interface.dart';
+import '../../../plugins/models/manifest_fields.dart';
 import '../../../state/inventory_notifier.dart';
 import '../../../state/kaiju_state_notifier.dart';
 import '../../../state/settings_notifier.dart';
@@ -23,22 +28,78 @@ final roomActionsProvider = Provider.autoDispose<List<RoomAction>>((ref) {
   final actions = ref
       .watch(pluginRegistryProvider)
       .getEnabledUserActions(kaijuPhase: kaiju.agePhase);
+  final pluginData =
+      ref.watch(availablePluginsProvider).asData?.value ??
+      const <PluginInterface>[];
+  final declaredActions = ref
+      .watch(actionEngineProvider)
+      .actionsForScenario(
+        activeScenarioKey:
+            kaiju.activeScenarioId == 'default_room'
+                ? 'main_room'
+                : kaiju.activeScenarioId,
+        plugins: pluginData,
+      );
 
-  void run(ActionPluginConfig action) {
+  Future<void> run(
+    ActionPluginConfig action,
+    String targetScenario, {
+    required bool changeScenario,
+  }) async {
+    final game = ref.read(gameStateProvider.notifier);
+    final kaijuNow = ref.read(activeKaijuProvider);
+    if (kaijuNow == null) return;
+    if (kaijuNow.currentActionState == 'walking_out' ||
+        kaijuNow.currentActionState == 'closing_door') {
+      return;
+    }
     ref.read(settingsProvider.notifier).triggerKeystrokeFeedback();
-    ref.read(gameStateProvider.notifier).executePluginAction(action);
+    final isScenarioChange =
+        changeScenario &&
+        kaijuNow.activeScenarioId != targetScenario &&
+        !(kaijuNow.activeScenarioId == 'default_room' &&
+            targetScenario == 'main_room');
+    if (isScenarioChange) {
+      final transitionMs = action.parameters.integer(
+        'scenario_transition_ms',
+        fallback: 900,
+      );
+      await const ScenarioEngine().transition(
+        targetScenarioKey: targetScenario,
+        exitDurationMs: transitionMs,
+        doorCloseDurationMs: action.parameters.integer(
+          'door_close_ms',
+          fallback: 500,
+        ),
+        present: game.setActionPresentation,
+      );
+    }
+    game.executePluginAction(action.copyWith(targetScenarioId: targetScenario));
   }
 
+  final isTransitioning =
+      kaiju.currentActionState == 'walking_out' ||
+      kaiju.currentActionState == 'closing_door';
   return [
-    for (final action in actions)
-      (
-        label: action.displayName,
-        icon: _icon(action.parameters['icon']),
-        active: kaiju.currentActionState == action.animation,
-        execute:
-            action.blockReason(kaiju, actions) == null
-                ? () => run(action)
-                : null,
-      ),
+    for (final declared in declaredActions)
+      if (actions
+              .where((item) => item.id == declared.action.actionKey)
+              .firstOrNull
+          case final action?)
+        (
+          label: declared.action.actionLabel,
+          icon: _icon(action.parameters['icon']),
+          active: kaiju.currentActionState == action.animation,
+          execute:
+              !isTransitioning &&
+                      action.blockReason(kaiju, actions) == null &&
+                      declared.targetScenarioKey != null
+                  ? () => run(
+                    action,
+                    declared.targetScenarioKey!,
+                    changeScenario: !declared.isAllowedHere,
+                  )
+                  : null,
+        ),
   ];
 });
