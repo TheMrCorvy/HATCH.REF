@@ -7,6 +7,10 @@
 
 ## 1. General Explanation & Scope
 
+The [mobile type contracts plan](mobile-type-contracts/README.md) covers
+offline preparation for 1.2 against the working 1.1 PoC. It has its own
+execution chain and keeps the existing care rules until the exhaustion rollout.
+
 This folder contains the chained technical prompts for **Milestone 1.2 (Late Phase 1)**, immediately following the initial PoC:
 
 - **Kaiju Exhaustion State (`statusFlags['is_exhausted']`)**:

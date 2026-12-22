@@ -115,3 +115,36 @@ jobs:
 
 > [!NOTE]
 > **iOS CI/CD is scheduled for Phase 3.** The initial PoC targets Android only. iOS build pipeline (Xcode, code signing, TestFlight, App Store Connect) will be documented in a future `03-ios-build-and-release-pipeline.md`.
+
+## 4. Proposed mobile contract checks
+
+The workflow above is illustrative. No workflow is checked in at revision
+`3a0ef16`. Before enabling it, target the actual integration branch
+(`master` at review), pin a Flutter and Dart pair that satisfies **both**
+constraints in `apps/mobile/pubspec.lock` and verify the lockfile stays
+unchanged. The [mobile plan](../../agent_prompts/Phase-1/mobile-type-contracts/README.md)
+was checked against Flutter 3.47.9 with Dart 3.13.7. Use the same SDK and
+commands locally and in CI. Resolve dependencies once before offline checks.
+
+For every change to a [mobile contract](../Architecture/08-mobile-type-contracts.md),
+record the governing rule, fixed input, expected output, permitted side
+effects and fields that must stay unchanged. Derive expectations from the
+specification independently of the implementation. Add the failing example
+before the fix. For a refactor, run the same examples before and after.
+
+1. Run strict analysis and check valid and deliberately invalid calls against
+   the production declarations. A negative case passes only for the intended
+   diagnostic at the intended line. An import or tool failure fails the check.
+2. Feed real assets and small malformed variants through the production
+   decoders. Replay fixed commands with controlled time, generated identities
+   and an isolated store. Compare snapshots, typed outcomes, logs and timer
+   behavior. Run the full suite in normal order and with a fixed second seed.
+3. Verify test sensitivity on an isolated copy when introducing a critical
+   rule. Changing the Play check from `>=` to `>` must fail the 15 Energy case.
+   Redirecting completion to the active ID must fail the standby test.
+   Discard the temporary edits.
+4. Have a reviewer inspect changes to expected values, disabled checks,
+   analyzer exclusions and the verification script alongside the feature
+   diff. Attach test names, commands, versions, seeds and results to the
+   review. Coverage helps locate untested paths. Correctness depends on
+   explicit assertions.

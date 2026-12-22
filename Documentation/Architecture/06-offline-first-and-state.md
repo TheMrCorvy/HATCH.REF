@@ -68,6 +68,21 @@ owns the prompt prefix. Restoring settings recognizes the three former built-in
 greetings as described in [Customization/01](../Customization/01-customization-overview.md#offline-preferences).
 The PID shown in the prototype is a display placeholder with no new save field.
 
+### Pending actions during a switch
+
+The current [room callback](../../apps/mobile/lib/features/room/logic/room_actions.dart)
+awaits travel. The [notifier](../../apps/mobile/lib/state/kaiju_state_notifier.dart)
+reads the active companion again for each pose and the final effect. Switching
+during the walk can therefore leave the first companion walking and give the
+meal to the second. The existing per-specimen reset timers cover completed
+actions only in this sequence.
+
+The [planned contract](08-mobile-type-contracts.md) captures the original ID
+at acceptance and keeps travel progress per companion, including its duration.
+[Switching](../Features/03-kaiju-inventory-and-switching.md#4-offline-switching-contract)
+does not cancel that work. Keep pending operations in memory and preserve the
+existing Hive format and restart rules.
+
 ## 3. Authority by release
 
 Milestone 1.2 remains local. Evaluate the persistent exhaustion flag after hydration and stat changes. See [GameDesign/02](../GameDesign/02-balance-curves-and-math.md).

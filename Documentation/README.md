@@ -24,7 +24,8 @@ Documentation/
 │   ├── 04-backend-and-realtime.md         # Supabase PostgreSQL, Realtime & plugin configuration
 │   ├── 05-database-and-auth.md            # PostgreSQL ERD with plugin tables & dynamic kaiju capacity
 │   ├── 06-offline-first-and-state.md      # Flutter Riverpod state store, Hive & plugin registry
-│   └── 07-engineering-principles.md      # KISS, small files, and dynamic configuration
+│   ├── 07-engineering-principles.md       # KISS, small files, and dynamic configuration
+│   └── 08-mobile-type-contracts.md        # Proposed Dart boundaries and deterministic checks
 │
 ├── Plugins/                               # Action & Scenario Plugin Architecture
 │   ├── 01-plugin-architecture-overview.md # Plugin interfaces, registry, lifecycle & discovery
