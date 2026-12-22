@@ -29,11 +29,11 @@ flowchart LR
 
 ## 2. Dynamic UI Action Injection
 
-The [room action provider](../../apps/mobile/lib/features/room/logic/room_actions.dart) joins action effects from the registry with public labels and restrictions supplied by `PluginEngine`. `plugins_should_know_public_action_info` makes an action visible in both plugin contexts. `only_from_associated_scenario` binds execution to the owning plugin scenario; the `ActionEngine` routes a tap through `ScenarioEngine` before it executes when the kaiju is elsewhere. The kaiju walks offstage, the Flutter overlay fades to black, the scenario state changes, and the destination fades back in. The [button row](../../apps/mobile/lib/features/room/widgets/action_button_bar.dart) consumes the public label, icon, availability and running state. The effect manifest's `parameters.icon` selects a supported glyph (`meal`, `moon`, `game`, or the terminal fallback). Keep icon selection independent of plugin IDs.
+The [room action provider](../../apps/mobile/lib/features/room/logic/room_actions.dart) reads public labels, restrictions and effects joined in the validated snapshot during boot. `plugins_should_know_public_action_info` makes an action visible in both plugin contexts. `only_from_associated_scenario` binds execution to the owning plugin scenario; the notifier routes a tap through `ScenarioEngine` when `resolveCare` returns `TravelTo`. The kaiju walks offstage, the Flutter overlay fades to black, the scenario state changes, and the destination fades back in. The [button row](../../apps/mobile/lib/features/room/widgets/action_button_bar.dart) consumes the public label, icon, availability and running state. The effect manifest's `parameters.icon` selects a supported glyph (`meal`, `moon`, `game`, or the terminal fallback). Keep icon selection independent of plugin IDs.
 
 ## 3. Generic user action executor
 
-The [executor](../../apps/mobile/lib/plugins/executors/generic_user_action_executor.dart) checks the same [action requirements](../../apps/mobile/lib/plugins/executors/action_requirements.dart) as the room, including status flags and `min_energy`. The [core action rules](../Features/01-core-kaiju-actions.md) use the optional `parameters.recovery_stat` (`hunger`, `energy`, `happiness`) and a positive corresponding delta or timed sleep recovery. Other actions cannot bypass an empty meter. The Energy exception reads the minimum of the eligible Joy action from the same registry.
+The [decision function](../../apps/mobile/lib/engines/action_engine.dart) checks the same [action requirements](../../apps/mobile/lib/plugins/executors/action_requirements.dart) for both the button and the command, including status flags and `min_energy`. The [executor](../../apps/mobile/lib/plugins/executors/generic_user_action_executor.dart) produces a `CareEffect` for the accepted target. The notifier applies that effect exactly once, even if the selection changed during travel. The [core action rules](../Features/01-core-kaiju-actions.md) use the optional `parameters.recovery_stat` (`hunger`, `energy`, `happiness`) and a positive corresponding delta or timed sleep recovery. Other actions cannot bypass an empty meter. The Energy exception reads the minimum of the eligible Joy action from the same registry.
 
 The supported `sleeping` animation persists until another allowed action. For this sequence `duration_ms` controls entry and `wake_duration_ms` controls rising. The bundled manifest has one enabled sleeping sequence. Its `recovery_interval_ms` (5000) and `energy_per_interval` (5) define recovery. Use positive intervals and gains. Sleep has no instant Energy delta beyond bringing zero to 1%. For transient sequences `duration_ms` controls the reset timer. A successful tap resolves `{nickname}` and optional `{changes}` in `success_message`. The latter expands to signed percentages after clamping for every configured nonzero core delta. Other messages retain their text.
 
@@ -47,7 +47,7 @@ The supported `sleeping` animation persists until another allowed action. For th
         "display_name": "Eat",
         "action_type": "USER_TRIGGERED",
         "is_enabled": true,
-        "target_scenario_id": "default_room",
+        "target_scenario_id": "city",
         "parameters": {
             "icon": "meal",
             "recovery_stat": "hunger",

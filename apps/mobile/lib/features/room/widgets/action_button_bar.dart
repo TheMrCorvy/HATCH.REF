@@ -1,3 +1,4 @@
+import '../../../models/care_outcome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/retro_button.dart';
@@ -5,6 +6,21 @@ import '../logic/room_actions.dart';
 
 class DynamicActionButtonBar extends ConsumerWidget {
   const DynamicActionButtonBar({super.key});
+
+  Future<void> _run(Future<CareOutcome> Function() execute) async {
+    try {
+      // The notifier owns the terminal log for both success and rejection.
+      await execute();
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'room actions',
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,7 +49,10 @@ class DynamicActionButtonBar extends ConsumerWidget {
                         label: action.label,
                         leadingIcon: action.icon,
                         isActive: action.active,
-                        onPressed: action.execute,
+                        onPressed:
+                            action.execute == null
+                                ? null
+                                : () => _run(action.execute!),
                       ),
                     ),
                   ),

@@ -2,7 +2,7 @@
 
 ## Step 1. Check real signatures
 
-In `test/unit/command_contract_test.dart` assign the production method
+In `test/unit/kaiju_state_notifier_test.dart` assign the production method
 tear-offs to explicit function types. For example, given a notifier `game`,
 these assignments must analyze. Also call the functions with fixtures and
 match the exact result variants. A function accepting a broader input can
@@ -14,18 +14,19 @@ final PurchaseOutcome Function(CatalogItemId) buy = game.buyKaiju;
 final SwitchResult Function(KaijuId) select = game.switchActiveKaiju;
 ```
 
-Add `tool/check_contracts.dart` using `dart:io`. For each case, create
-a temporary Dart file under the mobile package, import the real declarations
-and run `dart analyze --format machine --fatal-infos <file>`. Analyze one
-valid control first. Keep invalid samples in strings, generate them only
-during this check and clean up the temporary files in `finally`. Require the
+Use `tool/check_contracts.dart` to generate one valid caller and a second
+file with distinct invalid calls in a temporary directory under `tool/`.
+Run `dart analyze --format machine --fatal-infos <directory>` and clean up
+both files in `finally`. Require the
 expected diagnostic code and line, no unexpected diagnostics and a nonzero
-exit for every negative case. Never count an unresolved import as success.
+exit for the batch. Never count an unresolved import as success.
 
 | Negative sample                                             | Expected analyzer code             |
 | ----------------------------------------------------------- | ---------------------------------- |
 | `game.executePluginAction(const ScenarioKey('city'))`       | `ARGUMENT_TYPE_NOT_ASSIGNABLE`     |
 | `game.switchActiveKaiju(const CatalogItemId('item_1'))`     | `ARGUMENT_TYPE_NOT_ASSIGNABLE`     |
+| `game.buyKaiju(const KaijuId('A'))`                         | `ARGUMENT_TYPE_NOT_ASSIGNABLE`     |
+| `game.buyKaiju(const CatalogItemId('x'), price: 0)`         | `UNDEFINED_NAMED_PARAMETER`        |
 | `SwitchResult broken() => false;`                           | `RETURN_OF_INVALID_TYPE`           |
 | Switch expression over `CareOutcome` omitting `NoCompanion` | `NON_EXHAUSTIVE_SWITCH_EXPRESSION` |
 
@@ -71,26 +72,31 @@ a previously locked companion remains locked and a previously unlocked one
 stays unlocked. At (20, 20, 80) both are unlocked. Test both zero triggers,
 Joy alone, restart, recovery in standby and access to Eat and Sleep.
 
-> **NEXT STEP** — [Step 3](#step-3-documentation-sync-and-verification).
+> **NEXT STEP** — [Step 3](#step-3-automate-quality-checks).
 
-## Step 3. Documentation sync and verification
+## Step 3. Automate quality checks
+
+In `package.json` and `.github/workflows/ci.yml` run the [same locked checks](../../../Documentation/DevOps/01-github-actions-ci-cd.md) locally and in CI. Record the command in `AGENTS.md`. From `apps/mobile` verify declared packages, registered assets, static reachability and unused declarations. Review each retained finding in `tool/reviewed_usage.json`. Keep complexity and duplicates visible for review. Profile performance separately on Android.
+
+> **NEXT STEP** — [Step 4](#step-4-documentation-sync-and-verification).
+
+## Step 4. Documentation sync and verification
 
 > **FINAL STEP — DOCUMENTATION SYNC & VERIFICATION**
 
-From `apps/mobile/` with the locked dependencies available, run these after
-implementing the proposed checks. Fail the job on any unexpected exit.
+From the repository root run the following after implementation.
 
 ```sh
-dart analyze --fatal-infos lib test tool
-dart run tool/check_contracts.dart
-flutter analyze --no-pub
-flutter test --no-pub
-flutter test --no-pub --test-randomize-ordering-seed=17
+pnpm install --frozen-lockfile
+pnpm quality
+git diff --check
 ```
 
-Run `pnpm run format:check` and `git diff --check` at the repository root.
+Review [unused code and resources](../../../Documentation/DevOps/01-github-actions-ci-cd.md#5-finding-unused-code-and-resources)
+against the previous revision. Separate test helpers, deferred features and
+indirect plugin references from confirmed leftovers.
 Review existing formatter differences separately. Follow the
-[review checks](../../../Documentation/DevOps/01-github-actions-ci-cd.md#4-proposed-mobile-contract-checks)
+[review checks](../../../Documentation/DevOps/01-github-actions-ci-cd.md#4-mobile-contract-checks)
 and record the exact results. Reconcile the changed signatures, asset
 validation, switching behavior and save policy with every governing spec
 in the [entrypoint](README.md). Update outdated examples, mark only delivered

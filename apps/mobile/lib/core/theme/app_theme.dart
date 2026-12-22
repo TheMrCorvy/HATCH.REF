@@ -47,18 +47,9 @@ class AppTheme {
         color: palette.foreground,
         fontWeight: FontWeight.bold,
       ),
-      bodyLarge: terminalStyle(
-        fontSize: 20,
-        color: palette.foreground,
-      ),
-      bodyMedium: terminalStyle(
-        fontSize: 17,
-        color: palette.foreground,
-      ),
-      bodySmall: terminalStyle(
-        fontSize: 14,
-        color: palette.foreground,
-      ),
+      bodyLarge: terminalStyle(fontSize: 20, color: palette.foreground),
+      bodyMedium: terminalStyle(fontSize: 17, color: palette.foreground),
+      bodySmall: terminalStyle(fontSize: 14, color: palette.foreground),
       labelLarge: terminalStyle(
         fontSize: 18,
         color: palette.foreground,
@@ -83,9 +74,7 @@ class AppTheme {
         surface: palette.surface,
         onSurface: palette.foreground,
       ),
-      extensions: [
-        palette,
-      ],
+      extensions: [palette],
     );
   }
 }

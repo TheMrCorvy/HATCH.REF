@@ -46,21 +46,23 @@ class _HazardStripePainter extends CustomPainter {
     final bgPaint = Paint()..color = backgroundColor;
     canvas.drawRect(Offset.zero & size, bgPaint);
 
-    final fgPaint = Paint()
-      ..color = stripeColor
-      ..style = PaintingStyle.fill;
+    final fgPaint =
+        Paint()
+          ..color = stripeColor
+          ..style = PaintingStyle.fill;
 
     const double stripeWidth = 10.0;
     const double gapWidth = 10.0;
     const double step = stripeWidth + gapWidth;
 
     for (double x = -size.height; x < size.width + size.height; x += step) {
-      final path = Path()
-        ..moveTo(x, size.height)
-        ..lineTo(x + stripeWidth, size.height)
-        ..lineTo(x + stripeWidth + size.height, 0)
-        ..lineTo(x + size.height, 0)
-        ..close();
+      final path =
+          Path()
+            ..moveTo(x, size.height)
+            ..lineTo(x + stripeWidth, size.height)
+            ..lineTo(x + stripeWidth + size.height, 0)
+            ..lineTo(x + size.height, 0)
+            ..close();
       canvas.drawPath(path, fgPaint);
     }
   }

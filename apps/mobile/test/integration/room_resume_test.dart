@@ -1,10 +1,11 @@
+import 'package:tamagotchi_mobile/models/identifiers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamagotchi_mobile/app.dart';
 import 'package:tamagotchi_mobile/core/dither_engine/dithered_viewport.dart';
 import 'package:tamagotchi_mobile/core/widgets/retro_button.dart';
-import 'package:tamagotchi_mobile/engines/plugin_engine.dart';
+
 import 'package:tamagotchi_mobile/features/room/logic/room_clock.dart';
 import 'package:tamagotchi_mobile/models/kaiju_state.dart';
 import 'package:tamagotchi_mobile/plugins/plugin_registry.dart';
@@ -17,18 +18,18 @@ void main() {
   testWidgets('resume catches up the sky and sleepers before the next timer', (
     tester,
   ) async {
-    await PluginRegistry().loadBundledPocManifest();
+    final snapshot = await PluginRegistry().loadBundledPocManifest();
     final storage = OfflineStorageService();
     var now = DateTime(2026, 12, 19, 5, 59, 55);
     final active = KaijuInstance(
-      id: 'one',
-      kaijuType: 'godzilla',
+      id: const KaijuId('one'),
+      kaijuType: const KaijuTypeKey('godzilla'),
       nickname: 'Kai',
       lastInteractionTimestamp: now,
       energy: 0,
     );
     final standby = active.copyWith(
-      id: 'two',
+      id: const KaijuId('two'),
       energy: 40,
       currentActionState: 'sleeping',
       sleepCheckpoint: now,
@@ -37,6 +38,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          pluginRegistryProvider.overrideWithValue(snapshot),
           offlineStorageProvider.overrideWithValue(storage),
           wallClockProvider.overrideWithValue(() => now),
         ],
@@ -47,7 +49,7 @@ void main() {
       tester.element(find.byType(UnixTamagotchiApp)),
       listen: false,
     );
-    await scope.read(availablePluginsProvider.future);
+
     await tester.pump();
     DitheredViewport scene() => tester.widget(find.byType(DitheredViewport));
     GameState game() => scope.read(gameStateProvider);
@@ -85,7 +87,10 @@ void main() {
     expect(game().activeKaiju!.energy, 16);
     expect(game().ownedKaijus.last.energy, 55);
     expect(enabled('PLAY'), isTrue);
-    expect(storage.readGame()!.activeKaiju!.energy, 16);
+    expect(
+      storage.readGame(now: tester.binding.clock.now())!.activeKaiju!.energy,
+      16,
+    );
     lifecycle(AppLifecycleState.inactive);
     lifecycle(AppLifecycleState.resumed);
     await tester.pump();

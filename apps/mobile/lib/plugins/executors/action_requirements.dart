@@ -1,47 +1,70 @@
 import '../../models/kaiju_state.dart';
+import '../../models/care_outcome.dart';
+import '../../models/core_stats.dart';
+import '../models/user_action.dart';
 import '../models/action_plugin_config.dart';
 import '../models/manifest_fields.dart';
 
-extension ActionRequirements on ActionPluginConfig {
-  String get animation =>
-      parameters.optional<String>('animation_sequence') ?? 'idle';
-  int get minimumEnergy => parameters.integer('min_energy');
-  String? get recoveryStat => parameters.optional<String>('recovery_stat');
+typedef Denial = ({CareBlock cause, String message});
 
-  String? blockReason(
-    KaijuInstance kaiju,
-    Iterable<ActionPluginConfig> actions,
-  ) {
-    final flag = activeBlocker(kaiju);
-    if (flag != null) {
-      return '> [ALERT] {nickname} cannot perform $displayName ($flag).';
+Denial? blockReason(
+  KaijuInstance k,
+  UserAction action,
+  Iterable<UserAction> eligible,
+) {
+  Denial deny(CareBlock cause, String text) => (
+    cause: cause,
+    message: text.replaceAll('{nickname}', k.nickname),
+  );
+  for (final flag in action.blockers) {
+    if (k.statusFlags[flag] == true) {
+      return deny(
+        CareBlock.status,
+        '> [ALERT] {nickname} cannot perform ${action.displayName} ($flag).',
+      );
     }
-    if (kaiju.isSleeping && animation == 'sleeping') {
-      return '{nickname} is already asleep.';
-    }
-    if (!hasEnoughEnergy(kaiju)) {
-      return parameters.optional<String>('low_energy_message') ??
-          '> [ALERT] {nickname} is too exhausted to ${displayName.toLowerCase()}! Needs dormancy.';
-    }
-
-    final empty = {
-      if (kaiju.hunger == 0) 'hunger': 'Fullness',
-      if (kaiju.energy == 0) 'energy': 'Energy',
-      if (kaiju.happiness == 0) 'happiness': 'Joy',
-    };
-    if (empty.isEmpty) return null;
-
-    final stat = recoveryStat;
-    final needsEnergy =
-        kaiju.happiness == 0 && kaiju.energy < actions.joyEnergyMinimum;
-    if ((empty.containsKey(stat) || (stat == 'energy' && needsEnergy)) &&
-        (parameters.integer('${stat}_delta') > 0 ||
-            (stat == 'energy' && animation == 'sleeping'))) {
-      return null;
-    }
-    return 'Restore ${empty.values.join(' or ')} first.';
   }
+  if (k.isSleeping && action.sleep != null) {
+    return deny(CareBlock.alreadyAsleep, '{nickname} is already asleep.');
+  }
+  if (k.energy < action.minimumEnergy) {
+    return deny(
+      CareBlock.lowEnergy,
+      action.lowEnergyMessage ??
+          '> [ALERT] {nickname} is too exhausted to ${action.displayName.toLowerCase()}! Needs dormancy.',
+    );
+  }
+  final empty = {
+    if (k.hunger == 0) CoreStat.hunger: 'Fullness',
+    if (k.energy == 0) CoreStat.energy: 'Energy',
+    if (k.happiness == 0) CoreStat.happiness: 'Joy',
+  };
+  if (empty.isEmpty) return null;
+  final role = action.recoveryStat;
+  final restores = switch (role) {
+    CoreStat.hunger => action.delta.hunger > 0,
+    CoreStat.energy => action.sleep != null || action.delta.energy > 0,
+    CoreStat.happiness => action.delta.happiness > 0,
+    null => false,
+  };
+  final joyMinimum =
+      eligible
+          .where((a) => a.recoveryStat == CoreStat.happiness)
+          .firstOrNull
+          ?.minimumEnergy ??
+      0;
+  final needsEnergy =
+      role == CoreStat.energy && k.happiness == 0 && k.energy < joyMinimum;
+  if (restores && (empty.containsKey(role) || needsEnergy)) return null;
+  return deny(
+    CareBlock.emptyMeter,
+    'Restore ${empty.values.join(' or ')} first.',
+  );
+}
 
+// Shared prerequisites for future autonomous previews.
+extension AutonomousRequirements on ActionPluginConfig {
+  int get minimumEnergy => parameters.integer('min_energy');
   String? activeBlocker(KaijuInstance kaiju) {
     for (final flag in blockingConditions) {
       if (kaiju.statusFlags[flag] == true) return flag;
@@ -50,12 +73,4 @@ extension ActionRequirements on ActionPluginConfig {
   }
 
   bool hasEnoughEnergy(KaijuInstance kaiju) => kaiju.energy >= minimumEnergy;
-}
-
-extension CareRequirements on Iterable<ActionPluginConfig> {
-  int get joyEnergyMinimum =>
-      where(
-        (a) => a.recoveryStat == 'happiness',
-      ).map((a) => a.minimumEnergy).firstOrNull ??
-      0;
 }

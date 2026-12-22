@@ -9,7 +9,8 @@ This document specifies how the **3 core Tamagotchi actions** (**Eat**, **Sleep*
 In accordance with the plugin engine architecture:
 
 - Core actions are **modular plugins** described by `ActionPluginConfig` and interpreted by `GenericUserActionExecutor`.
-- The UI renders them dynamically by querying the registry of enabled user actions.
+- The UI reads visible actions from the validated plugin snapshot. The notifier accepts only an `ActionKey` and repeats the shared eligibility check at tap time.
+- Apply an accepted action immediately in its own scene or once on arrival after travel. Keep the [original target](03-kaiju-inventory-and-switching.md#4-offline-switching-contract) through completion. The diagram below shows the effects after routing.
 - Future actions (e.g. `Crush Tanks`, `Search for Artifact`) plug into this exact same pipeline.
 
 ```mermaid

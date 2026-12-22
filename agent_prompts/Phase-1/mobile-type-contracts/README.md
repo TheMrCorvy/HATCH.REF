@@ -1,6 +1,6 @@
 # Mobile type contracts before Milestone 1.2
 
-**Status — proposed implementation plan.** Start with the Android 1.1 PoC.
+**Implemented for the Android 1.1 PoC.** Run `pnpm quality` from the repository root.
 Make invalid calls fail analysis, validate content before play and test what
 each accepted or rejected command actually changes. The first regression to
 capture is feeding the wrong companion after a switch.
@@ -24,7 +24,7 @@ Phase 2 prerequisites without adding network, schema or backend code.
   [actions](../../../Documentation/Plugins/02-user-triggered-actions.md),
   [scenarios](../../../Documentation/Plugins/04-scenarios-and-environments.md),
   [travel](../../../Documentation/Design/03-kaiju-dithered-sprite-engine.md#overhead-room-and-travel)
-  and [verification](../../../Documentation/DevOps/01-github-actions-ci-cd.md#4-proposed-mobile-contract-checks).
+  and [verification](../../../Documentation/DevOps/01-github-actions-ci-cd.md#4-mobile-contract-checks).
 - For the Phase 2 handoff, compare [remote publication](../../../Documentation/Plugins/05-backend-control-and-schemas.md)
   and [OpenAPI](../../../Documentation/Contracts/01-openapi-spec.yaml).
 

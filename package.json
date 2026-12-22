@@ -4,6 +4,13 @@
     "packageManager": "pnpm@11.1.1",
     "scripts": {
         "start": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/start-mobile.ps1",
+        "quality": "pnpm run quality:prepare && pnpm run format:check && pnpm run quality:analyze && pnpm run quality:test && pnpm run quality:usage",
+        "quality:prepare": "cd apps/mobile && flutter pub get --enforce-lockfile",
+        "quality:analyze": "cd apps/mobile && dart analyze --fatal-infos && dart run tool/check_contracts.dart && dart run dependency_validator && dart run tool/check_assets.dart",
+        "quality:test": "cd apps/mobile && flutter test --no-pub --reporter expanded && flutter test --no-pub --reporter expanded --test-randomize-ordering-seed=17",
+        "quality:usage": "cd apps/mobile && dart run tool/check_usage.dart",
+        "quality:size": "cd apps/mobile && flutter build apk --release --target-platform android-arm64 --analyze-size",
+        "quality:profile": "cd apps/mobile && flutter run --profile",
         "format": "pnpm run format:dart && pnpm run format:prettier",
         "format:dart": "dart format apps/mobile",
         "format:prettier": "prettier --write \"**/*.{md,json,yaml,yml}\"",

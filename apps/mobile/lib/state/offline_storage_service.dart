@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:hive/hive.dart' show Box;
+import 'package:hive_flutter/hive_flutter.dart' hide Box;
+import '../features/settings/settings_state.dart';
 import '../models/game_state.dart';
 import 'dart:convert';
-import 'package:hive_flutter/hive_flutter.dart';
 
 class OfflineStorageService {
   static const String boxName = 'tamagotchi_poc_box';
@@ -18,15 +22,49 @@ class OfflineStorageService {
     return OfflineStorageService(box);
   }
 
-  GameState? readGame() {
-    final snapshot = readJsonMap(gameStateKey);
-    return snapshot == null ? null : GameState.fromJson(snapshot);
+  GameState? readGame({required DateTime now}) {
+    final snapshot = _readJsonMap(gameStateKey);
+    return snapshot == null ? null : GameState.fromJson(snapshot, now: now);
   }
 
   Future<void> writeGame(GameState game) =>
-      writeJsonMap(gameStateKey, game.toJson());
+      _writeJsonMap(gameStateKey, game.toJson());
 
-  Map<String, Object?>? readJsonMap(String key) {
+  SettingsState readSettings() {
+    final map = _readJsonMap(settingsStateKey);
+    return map == null ? const SettingsState() : SettingsState.fromJson(map);
+  }
+
+  Future<void> writeSettings(SettingsState settings) =>
+      _writeJsonMap(settingsStateKey, settings.toJson());
+
+  final _pending = <Future<void>>{};
+  void track(Future<void> write) {
+    _pending.add(write);
+    unawaited(
+      write.then<void>(
+        (_) {
+          _pending.remove(write);
+        },
+        onError: (Object error, StackTrace stack) {
+          _pending.remove(write);
+          FlutterError.reportError(
+            FlutterErrorDetails(
+              exception: error,
+              stack: stack,
+              library: 'offline storage',
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> flush() async {
+    await Future.wait(_pending.toList());
+  }
+
+  Map<String, Object?>? _readJsonMap(String key) {
     final raw = _box != null ? _box.get(key) : _memoryFallback[key];
     if (raw == null || raw.isEmpty) return null;
     try {
@@ -38,7 +76,7 @@ class OfflineStorageService {
     return null;
   }
 
-  Future<void> writeJsonMap(String key, Map<String, Object?> data) async {
+  Future<void> _writeJsonMap(String key, Map<String, Object?> data) async {
     final encoded = jsonEncode(data);
     if (_box != null && _box.isOpen) {
       await _box.put(key, encoded);

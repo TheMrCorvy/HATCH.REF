@@ -1,31 +1,38 @@
+import '../../models/identifiers.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 import 'manifest_fields.dart';
 
+typedef ScenePoint = ({double x, double y});
+typedef RoomLightingConfig = ({int sunrise, int sunset});
+
 @immutable
 class ScenarioLayerConfig {
   final String spriteAssetOrUrl;
-  final Vector2 position;
-  final Vector2 size;
+  final ScenePoint _position;
+  final ScenePoint _size;
+  Vector2 get position => Vector2(_position.x, _position.y);
+  Vector2 get size => Vector2(_size.x, _size.y);
   final int priority;
 
   const ScenarioLayerConfig({
     required this.spriteAssetOrUrl,
-    required this.position,
-    required this.size,
+    required ScenePoint position,
+    required ScenePoint size,
     required this.priority,
-  });
+  }) : _position = position,
+       _size = size;
 
   factory ScenarioLayerConfig.fromJson(Map<String, Object?> json) {
     return ScenarioLayerConfig(
       spriteAssetOrUrl: json.optional<String>('sprite') ?? '',
-      position: Vector2(
-        json.decimal('x', fallback: 0.0),
-        json.decimal('y', fallback: 0.0),
+      position: (
+        x: json.decimal('x', fallback: 0.0),
+        y: json.decimal('y', fallback: 0.0),
       ),
-      size: Vector2(
-        json.decimal('w', fallback: 256.0),
-        json.decimal('h', fallback: 256.0),
+      size: (
+        x: json.decimal('w', fallback: 256.0),
+        y: json.decimal('h', fallback: 256.0),
       ),
       priority: json.integer('priority', fallback: 0),
     );
@@ -34,38 +41,48 @@ class ScenarioLayerConfig {
 
 @immutable
 class ScenarioPluginConfig {
-  final String id;
-  final String? pluginId;
+  final ScenarioKey id;
+  final BundleId? pluginId;
   final String displayName;
   final bool isEnabled;
-  final Vector2 kaijuAnchorPoint;
+  final ScenePoint _anchor;
+  Vector2 get kaijuAnchorPoint => Vector2(_anchor.x, _anchor.y);
+  final RoomLightingConfig lighting;
+  final bool supportsFurniture;
   final List<ScenarioLayerConfig> layers;
-  final Map<String, Object?> parameters;
 
   const ScenarioPluginConfig({
     required this.id,
     this.pluginId,
     required this.displayName,
     this.isEnabled = true,
-    required this.kaijuAnchorPoint,
+    required ScenePoint kaijuAnchorPoint,
     this.layers = const [],
-    this.parameters = const {},
-  });
+    required this.lighting,
+    required this.supportsFurniture,
+  }) : _anchor = kaijuAnchorPoint;
 
   factory ScenarioPluginConfig.fromJson(Map<String, Object?> json) {
     final anchorMap = json.fields('kaiju_anchor_point');
 
+    final p = json.fields('parameters');
+    final sunrise = p.integer('sunrise_minute', fallback: 360);
+    final sunset = p.integer('sunset_minute', fallback: 1080);
     return ScenarioPluginConfig(
-      id: json.identifier,
-      pluginId: json.optional<String>('plugin_id'),
+      id: ScenarioKey(json.identifier),
+      pluginId: json.bundleId,
       displayName: json.displayName,
       isEnabled: json.enabled,
-      kaijuAnchorPoint: Vector2(
-        anchorMap.decimal('x', fallback: 128.0),
-        anchorMap.decimal('y', fallback: 148.0),
+      kaijuAnchorPoint: (
+        x: anchorMap.decimal('x', fallback: 128.0),
+        y: anchorMap.decimal('y', fallback: 148.0),
       ),
       layers: json.records('layers', ScenarioLayerConfig.fromJson),
-      parameters: json.fields('parameters'),
+      lighting:
+          sunrise >= 0 && sunset < 1440 && sunrise < sunset
+              ? (sunrise: sunrise, sunset: sunset)
+              : (sunrise: 360, sunset: 1080),
+      supportsFurniture: p.optional<bool>('supports_furniture') ?? false,
     );
   }
 }

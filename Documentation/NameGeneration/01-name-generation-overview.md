@@ -192,11 +192,11 @@ Adding a new token to the bank automatically benefits **all** kaiju types that h
 
 Generated names keep their uppercase letters and underscores in the VT323 theme. Surrounding labels and log text use normal sentence case.
 
-| Location | Example |
-| --- | --- |
+| Location        | Example                                                     |
+| --------------- | ----------------------------------------------------------- |
 | Swap and growth | `CRAZY_DIAMOND_PULSE` with `Type: Godzilla` on its own line |
-| Customize | `CRAZY_DIAMOND_PULSE (assigned automatically)` |
-| Log | `CRAZY_DIAMOND_PULSE rumbles happily.` |
+| Customize       | `CRAZY_DIAMOND_PULSE (assigned automatically)`              |
+| Log             | `CRAZY_DIAMOND_PULSE rumbles happily.`                      |
 
 The shared header carries only credits in Room and Shop. The room overlay shows the type alone. See the [screen flow](../Design/04-screens-flow-and-navigation.md).
 

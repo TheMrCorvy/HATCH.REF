@@ -56,9 +56,7 @@ const Map<String, List<String>> pocRareNamePools = {
 };
 
 const Map<String, List<String>> pocLegendaryNamePools = {
-  'cyber_godzilla': [
-    'GOLD_EXPERIENCE_REQUIEM',
-  ],
+  'cyber_godzilla': ['GOLD_EXPERIENCE_REQUIEM'],
 };
 
 String _namePoolKey(String type) =>

@@ -13,7 +13,7 @@ In the initial PoC (Milestone 1.1), each digital Kaiju specimen possesses **3 pr
 | Attribute                     | Normal Decay Rate (Active) | Standby Decay Rate (Inactive) | Replenished By                          | Depleted By                                              |
 | :---------------------------- | :------------------------- | :---------------------------- | :-------------------------------------- | :------------------------------------------------------- |
 | **Hunger / Saturation ($H$)** | $-5\text{ points / hour}$  | $-0.5\text{ points / hour}$   | **Eat Action** ($+25$) (Ball of humans) | Natural metabolism, Sleep ($-10$), Play ($-15$), Rampage |
-| **Energy ($E$)**              | $-4\text{ points / hour}$  | $-0.4\text{ points / hour}$   | **Sleep** (+5 every 5 seconds of rest)     | Awake time, Play ($-20$), Eat ($-5$)                     |
+| **Energy ($E$)**              | $-4\text{ points / hour}$  | $-0.4\text{ points / hour}$   | **Sleep** (+5 every 5 seconds of rest)  | Awake time, Play ($-20$), Eat ($-5$)                     |
 | **Happiness / Joy ($M$)**     | $-6\text{ points / hour}$  | $-0.6\text{ points / hour}$   | **Play Action** ($+30$), Eat ($+5$)     | Natural boredom                                          |
 
 At 0%, [matching care](../Features/01-core-kaiju-actions.md) applies to each of the three meters. It clears at 1%. Play still needs its manifest Energy minimum. Immediate deltas apply once per accepted tap. Logs show the difference between the new bounded value and the previous value.

@@ -30,6 +30,14 @@ Every agent and harness MUST follow them. In order of priority:
 These practices guide implementation without overriding the documented phase
 boundaries, security rules, or source-of-truth specifications.
 
+Before declaring implementation work complete, run `pnpm quality` from the
+repository root and report the result. Fix failures and rerun. Keep evidence
+for changed expectations, analyzer settings and usage exceptions in the
+review. Justify a new abstraction without a current consumer by naming the
+governing feature and when to revisit it. Never delete code solely because a
+scanner reports it. Follow the [mobile quality checks](Documentation/DevOps/01-github-actions-ci-cd.md)
+for duplication, complexity, resource profiling and lockfile review.
+
 ### Law 1: `Documentation/` is the Single Source of Truth
 
 The `Documentation/` directory is the canonical, living specification of the **Unix Tamagotchi** project. The codebase must strictly mirror `Documentation/` at all times, and `Documentation/` must strictly mirror the codebase.

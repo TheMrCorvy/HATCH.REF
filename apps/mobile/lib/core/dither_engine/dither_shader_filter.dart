@@ -48,10 +48,10 @@ class DitherShaderRenderObject extends RenderProxyBox {
     required Color lightColor,
     required Color darkColor,
     required double luminanceBias,
-  })  : _program = program,
-        _lightColor = lightColor,
-        _darkColor = darkColor,
-        _luminanceBias = luminanceBias;
+  }) : _program = program,
+       _lightColor = lightColor,
+       _darkColor = darkColor,
+       _luminanceBias = luminanceBias;
 
   set program(ui.FragmentProgram? value) {
     if (_program == value) return;
@@ -109,10 +109,11 @@ class DitherShaderRenderObject extends RenderProxyBox {
         ..setFloat(10, _luminanceBias)
         ..setImageSampler(0, image);
 
-      final paint = Paint()
-        ..shader = shader
-        ..filterQuality = FilterQuality.none
-        ..isAntiAlias = false;
+      final paint =
+          Paint()
+            ..shader = shader
+            ..filterQuality = FilterQuality.none
+            ..isAntiAlias = false;
 
       final canvas = context.canvas;
       canvas.save();

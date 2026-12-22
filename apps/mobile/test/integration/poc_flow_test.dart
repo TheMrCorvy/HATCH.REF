@@ -19,11 +19,14 @@ void main() {
       tester.view.physicalSize = const Size(360, 720);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await PluginRegistry().loadBundledPocManifest();
+      final snapshot = await PluginRegistry().loadBundledPocManifest();
       final storage = OfflineStorageService();
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [offlineStorageProvider.overrideWithValue(storage)],
+          overrides: [
+            pluginRegistryProvider.overrideWithValue(snapshot),
+            offlineStorageProvider.overrideWithValue(storage),
+          ],
           child: const UnixTamagotchiApp(useGoogleFontsNetwork: false),
         ),
       );
@@ -76,7 +79,7 @@ void main() {
       await tap(prices.last);
       expect(find.text('Acquire Cyber Godzilla?'), findsOneWidget);
       await tap(find.text('[ CANCEL ]'));
-      expect(storage.readGame(), isNull);
+      expect(storage.readGame(now: tester.binding.clock.now()), isNull);
       expect(find.text('Credits: 240'), findsOneWidget);
 
       await tap(prices.first);
@@ -142,9 +145,10 @@ void main() {
       await tap(find.text('[SHOP]'));
       await tap(prices.last);
       await tap(acquire);
-      final owned = storage.readGame()!.ownedKaijus;
+      final owned =
+          storage.readGame(now: tester.binding.clock.now())!.ownedKaijus;
       expect(owned, hasLength(2));
-      expect(owned.last.kaijuType, 'cyber_godzilla');
+      expect(owned.last.kaijuType.value, 'cyber_godzilla');
       expect(find.text('Credits: 0'), findsOneWidget);
       await tap(find.text('[SHOP]'));
       await tap(prices.last);
@@ -163,20 +167,24 @@ void main() {
       expect(find.text(owned.last.nickname), findsOneWidget);
       expect(find.text('Growth stage: Child'), findsOneWidget);
       expect(find.text('Joy over a week (example)'), findsOneWidget);
-      expect(storage.readGame()!.activeKaijuId, owned.first.id);
+      expect(
+        storage.readGame(now: tester.binding.clock.now())!.activeKaijuId,
+        owned.first.id,
+      );
       await tap(find.text('[ BACK ]'));
       await tap(find.text('[ DEPLOY ]'));
       expect(find.text('Type: Cyber Godzilla'), findsOneWidget);
-      expect(storage.readGame()!.activeKaijuId, owned.last.id);
+      expect(
+        storage.readGame(now: tester.binding.clock.now())!.activeKaijuId,
+        owned.last.id,
+      );
 
       await tap(find.text('[CONF]'));
       expect(find.byType(SystemHeaderBar), findsNothing);
       expect(find.text('Customize'), findsOneWidget);
       await tap(find.text('AMBER MONITOR'));
       expect(
-        storage.readJsonMap(
-          OfflineStorageService.settingsStateKey,
-        )!['activePaletteId'],
+        storage.readSettings().activePaletteId.value,
         'palette_amber_monitor',
       );
       await tap(find.text('[ VIEW GROWTH ]'));

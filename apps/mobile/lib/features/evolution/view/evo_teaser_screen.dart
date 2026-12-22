@@ -19,7 +19,7 @@ class EvoTeaserScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    final type = getKaijuDefinition(kaiju.kaijuType).displayName;
+    final type = getKaijuDefinition(kaiju.kaijuType.value).displayName;
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
       child: Column(

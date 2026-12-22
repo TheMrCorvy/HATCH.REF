@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamagotchi_mobile/plugins/models/action_plugin_config.dart';
 import 'package:tamagotchi_mobile/plugins/models/manifest_fields.dart';
@@ -15,8 +16,23 @@ void main() {
     '{"customizations":[{"id":"desk","stat_modifiers":{"hp":"1"}}]}',
   ]) {
     test('rejects malformed fields in $invalid', () async {
-      await expectLater(PluginRegistry().loadBundledPocManifest(invalid),
-          throwsFormatException);
+      final Object? candidate = jsonDecode(invalid);
+      expect(
+        () => decodeSnapshot(
+          manifest:
+              candidate is Map<String, Object?>
+                  ? <String, Object?>{
+                    'plugins': <Object?>[],
+                    'actions': <Object?>[],
+                    'scenarios': <Object?>[],
+                    'customizations': <Object?>[],
+                    ...candidate,
+                  }
+                  : candidate,
+          publicResponse: const {'plugins': <Object?>[]},
+        ),
+        throwsFormatException,
+      );
     });
   }
 
@@ -36,7 +52,7 @@ void main() {
   test('rejects non-string keys and non-finite numbers', () {
     final fields = <String, Object?>{
       'bad': {1: true},
-      'rate': double.infinity
+      'rate': double.infinity,
     };
     expect(() => fields.fields('bad'), throwsFormatException);
     expect(() => fields.decimal('rate'), throwsFormatException);

@@ -1,73 +1,86 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tamagotchi_mobile/models/age_phase.dart';
+import 'package:tamagotchi_mobile/models/identifiers.dart';
+import 'package:tamagotchi_mobile/models/care_outcome.dart';
+import 'package:tamagotchi_mobile/models/purchase.dart';
 import 'package:tamagotchi_mobile/plugins/plugin_registry.dart';
 import 'package:tamagotchi_mobile/state/kaiju_state_notifier.dart';
 import 'package:tamagotchi_mobile/state/offline_storage_service.dart';
+import '../fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  group('KaijuStateNotifier', () {
-    late OfflineStorageService storage;
-    late KaijuStateNotifier notifier;
-
-    setUp(() async {
-      await PluginRegistry().loadBundledPocManifest();
-      storage = OfflineStorageService();
-      notifier = KaijuStateNotifier(storage: storage);
-    });
-
-    tearDown(() {
-      notifier.dispose();
-    });
-
-    test('starts with 240 credits and allows buying 2 Kaijus at 120 CR each',
-        () {
-      expect(notifier.state.credits, 240);
-      expect(notifier.state.ownedKaijus, isEmpty);
-
-      final bought1 = notifier.buyKaiju(kaijuType: 'godzilla', price: 120);
-      expect(bought1, isTrue);
-      expect(notifier.state.credits, 120);
-      expect(notifier.state.ownedKaijus.length, 1);
-      expect(notifier.state.activeKaijuId, notifier.state.ownedKaijus.first.id);
-
-      final bought2 =
-          notifier.buyKaiju(kaijuType: 'cyber_godzilla', price: 120);
-      expect(bought2, isTrue);
-      expect(notifier.state.credits, 0);
-      expect(notifier.state.ownedKaijus.length, 2);
-
-      // 3rd purchase fails due to 0 credits
-      final bought3 = notifier.buyKaiju(kaijuType: 'godzilla', price: 120);
-      expect(bought3, isFalse);
-      expect(notifier.state.ownedKaijus.length, 2);
-    });
-
-    test('switches active Kaiju and executes eat action clamping hunger at 100',
-        () {
-      notifier.buyKaiju(kaijuType: 'godzilla', price: 120);
-      notifier.buyKaiju(kaijuType: 'cyber_godzilla', price: 120);
-
-      final secondId = notifier.state.ownedKaijus[1].id;
-      notifier.switchActiveKaiju(secondId);
-      expect(notifier.state.activeKaijuId, secondId);
-
-      final eatConfig = PluginRegistry()
-          .getEnabledUserActions(kaijuPhase: AgePhase.child)
-          .firstWhere((a) => a.id == 'eat');
-
-      final res = notifier.executePluginAction(
-        eatConfig,
-        autoResetToIdle: false,
-      );
-      expect(res?.success, isTrue);
-
-      final updated = notifier.state.activeKaiju!;
-      expect(updated.hunger, 100); // 80 + 25 clamped to 100
-      expect(updated.energy, 75); // 80 - 5
-      expect(updated.happiness, 85); // 80 + 5
-      expect(updated.currentActionState, 'eating');
-    });
+  late OfflineStorageService storage;
+  late KaijuStateNotifier game;
+  final now = DateTime.utc(2026);
+  setUp(() async {
+    storage = OfflineStorageService();
+    game = KaijuStateNotifier(
+      storage: storage,
+      registry: await PluginRegistry().loadBundledPocManifest(),
+      adoption: fixedAdoption(),
+      now: () => now,
+    );
   });
+  tearDown(() => game.dispose());
+
+  test(
+    'typed commands preserve ownership and selection on rejection',
+    () async {
+      final Future<CareOutcome> Function(ActionKey) care =
+          game.executePluginAction;
+      final PurchaseOutcome Function(CatalogItemId) buy = game.buyKaiju;
+      final SwitchResult Function(KaijuId) select = game.switchActiveKaiju;
+      expect(await care(eat), isA<NoCompanion>());
+      expect(buy(const CatalogItemId('missing')), isA<UnknownItem>());
+      expect(game.state.credits, 240);
+      expect(game.state.ownedKaijus, isEmpty);
+      final first = buy(firstItem) as Purchased;
+      expect(first.paid.value, 120);
+      expect(game.state.credits, 120);
+      expect(game.state.activeKaijuId, first.id);
+      final second = buy(secondItem) as Purchased;
+      expect(game.state.activeKaijuId, first.id);
+      expect(game.state.credits, 0);
+      final denied = buy(firstItem) as InsufficientFunds;
+      expect(denied.availableCredits, 0);
+      expect(denied.requiredPrice.value, 120);
+      expect(game.state.ownedKaijus, hasLength(2));
+      final prior = game.state;
+      final saved = storage.readGame(now: now)!.toJson();
+      expect(select(const KaijuId('missing')), SwitchResult.notOwned);
+      expect(game.state, same(prior));
+      expect(storage.readGame(now: now)!.toJson(), saved);
+      expect(select(second.id), SwitchResult.selected);
+      expect(game.state.activeKaijuId, second.id);
+      expect(
+        (await care(const ActionKey('invented')) as Rejected).cause,
+        CareBlock.unavailable,
+      );
+    },
+  );
+
+  testWidgets(
+    'Eat targets the deployed companion and reports actual capped changes',
+    (tester) async {
+      game.buyKaiju(firstItem);
+      final second = game.buyKaiju(secondItem) as Purchased;
+      game.switchActiveKaiju(second.id);
+      final result = game.executePluginAction(eat);
+      for (final ms in [2200, 800, 800]) {
+        await tester.pump(Duration(milliseconds: ms));
+      }
+      expect((await result as Applied).actual, (
+        hunger: 20,
+        energy: -5,
+        happiness: 5,
+      ));
+      final updated = game.state.activeKaiju!;
+      expect(
+        (updated.hunger, updated.energy, updated.happiness),
+        (100, 75, 85),
+      );
+      expect(updated.currentActionState, 'eating');
+      await tester.pump(const Duration(milliseconds: 3500));
+    },
+  );
 }

@@ -1,0 +1,12 @@
+extension type const KaijuId(String value) {}
+extension type const GroupId(String value) {}
+extension type const KaijuTypeKey(String value) {}
+extension type const CatalogItemId(String value) {}
+extension type const ActionKey(String value) {}
+extension type const ScenarioKey(String value) {}
+extension type const PaletteId(String value) {}
+extension type const BundleId(String value) {}
+extension type const PluginKey(String value) {}
+extension type const PublicActionId(int value) {}
+extension type const PublicPluginId(int value) {}
+extension type const ScenarioId(int value) {}

@@ -41,8 +41,9 @@ class GenericAutonomousEvaluator {
       return false;
     }
 
-    final requiredFlag =
-        config.parameters.optional<String>('required_status_flag');
+    final requiredFlag = config.parameters.optional<String>(
+      'required_status_flag',
+    );
     if (requiredFlag != null && kaiju.statusFlags[requiredFlag] != true) {
       return false;
     }
@@ -75,11 +76,12 @@ class GenericAutonomousEvaluator {
     final energyDelta = (actualHours * energyRatePerHr).round();
     final happinessDelta = (actualHours * happinessRatePerHr).round();
 
-    final extDeltas = params.numbers('extended_stat_rates_per_hour').map(
-          (stat, rate) => MapEntry(stat, (actualHours * rate).round()),
-        );
+    final extDeltas = params
+        .numbers('extended_stat_rates_per_hour')
+        .map((stat, rate) => MapEntry(stat, (actualHours * rate).round()));
 
-    final template = params.optional<String>('summary_template') ??
+    final template =
+        params.optional<String>('summary_template') ??
         '> [AUTO] {nickname} completed ${config.displayName} ({hours}h).';
 
     return AutonomousExecutionResult(

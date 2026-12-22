@@ -1,73 +1,95 @@
 import 'dart:async';
-import '../plugins/interfaces/plugin_interface.dart';
+import '../models/identifiers.dart';
+import '../plugins/models/travel_timing.dart';
 
-/// Resolves public numeric scenario IDs to stable persisted scenario keys.
-/// Existing Hive saves keep their string keys; server contracts stay numeric.
+enum TravelPose {
+  waking('waking'),
+  walkingOut('walking_out'),
+  fadeOut('fade_to_black'),
+  fadeIn('fade_from_black'),
+  closingDoor('closing_door');
+
+  const TravelPose(this.wire);
+  final String wire;
+}
+
+typedef TravelProgress = ({Duration duration, Duration elapsed});
+
+typedef PresentPose = void Function(TravelPose, ScenarioKey?);
+
+/// Each trip owns its timer. Closing a screen never cancels a trip.
 class ScenarioEngine {
-  const ScenarioEngine();
+  final _pending = <KaijuId, _Trip>{};
+  final DateTime Function() _now;
+  ScenarioEngine(this._now);
 
-  static const transitionStates = {
-    'waking',
-    'walking_out',
-    'fade_to_black',
-    'fade_from_black',
-    'closing_door',
-  };
-
-  String? keyForScenario(int scenarioId, List<PluginInterface> plugins) {
-    for (final plugin in plugins) {
-      if (plugin.pluginScenario == scenarioId) return plugin.pluginKey;
-    }
-    return null;
-  }
-
-  PluginInterface? pluginForScenario(
-    String scenarioKey,
-    List<PluginInterface> plugins,
-  ) {
-    for (final plugin in plugins) {
-      if (plugin.pluginKey == scenarioKey) return plugin;
-    }
-    return null;
-  }
-
-  Future<void> transition({
-    required String targetScenarioKey,
-    int wakeDurationMs = 0,
-    required int exitDurationMs,
-    required int sceneFadeDurationMs,
-    required int doorCloseDurationMs,
-    required void Function(
-      String action, {
-      String? scenarioKey,
-      int? durationMs,
-    })
-    present,
-  }) async {
-    if (wakeDurationMs > 0) {
-      present('waking', durationMs: wakeDurationMs);
-      await Future<void>.delayed(Duration(milliseconds: wakeDurationMs));
-    }
-    // Leave several seconds for a readable walk cycle and full stage exit.
-    final safeExitDurationMs = exitDurationMs < 2000 ? 2000 : exitDurationMs;
-    final safeFadeMs = sceneFadeDurationMs < 1 ? 1 : sceneFadeDurationMs;
-    present('walking_out', durationMs: safeExitDurationMs);
-    await Future<void>.delayed(Duration(milliseconds: safeExitDurationMs));
-    present('fade_to_black', durationMs: safeFadeMs);
-    await Future<void>.delayed(Duration(milliseconds: safeFadeMs));
-    present(
-      'fade_from_black',
-      scenarioKey: targetScenarioKey,
-      durationMs: safeFadeMs,
+  TravelProgress? progressFor(KaijuId id) {
+    final trip = _pending[id];
+    if (trip == null) return null;
+    final delta = _now().difference(trip.started).inMicroseconds;
+    final duration = trip.duration;
+    return (
+      duration: duration,
+      elapsed: Duration(microseconds: delta.clamp(0, duration.inMicroseconds)),
     );
-    await Future<void>.delayed(Duration(milliseconds: safeFadeMs));
-    if (targetScenarioKey == 'main_room') {
-      present(
-        'closing_door',
-        scenarioKey: targetScenarioKey,
-        durationMs: doorCloseDurationMs,
-      );
-      await Future<void>.delayed(Duration(milliseconds: doorCloseDurationMs));
+  }
+
+  Future<bool> transition({
+    required KaijuId id,
+    required ScenarioKey destination,
+    required TravelTiming timing,
+    required Duration wake,
+    required PresentPose present,
+  }) async {
+    if (_pending.containsKey(id)) return false;
+    final trip = _Trip();
+    _pending[id] = trip;
+    try {
+      for (final (pose, duration, scene) in [
+        if (wake > Duration.zero) (TravelPose.waking, wake, null),
+        (TravelPose.walkingOut, timing.exit, null),
+        (TravelPose.fadeOut, timing.fade, null),
+        (TravelPose.fadeIn, timing.fade, destination),
+        if (destination == const ScenarioKey('main_room'))
+          (TravelPose.closingDoor, timing.door, destination),
+      ]) {
+        trip.started = _now();
+        trip.duration = duration;
+        final finished = trip.wait(duration);
+        present(pose, scene);
+        if (!await finished || _pending[id] != trip) return false;
+      }
+      return true;
+    } finally {
+      _pending.remove(id);
+      trip.cancel();
     }
+  }
+
+  void dispose() {
+    for (final trip in _pending.values) {
+      trip.cancel();
+    }
+    _pending.clear();
+  }
+}
+
+class _Trip {
+  late DateTime started;
+  late Duration duration;
+  Timer? timer;
+  Completer<bool>? _step;
+
+  Future<bool> wait(Duration delay) {
+    final step = Completer<bool>();
+    _step = step;
+    timer = Timer(delay, () => step.complete(true));
+    return step.future;
+  }
+
+  void cancel() {
+    timer?.cancel();
+    final step = _step;
+    if (step != null && !step.isCompleted) step.complete(false);
   }
 }

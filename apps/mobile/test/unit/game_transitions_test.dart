@@ -1,59 +1,64 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tamagotchi_mobile/models/identifiers.dart';
 import 'package:tamagotchi_mobile/models/kaiju_state.dart';
-import 'package:tamagotchi_mobile/plugins/models/action_plugin_config.dart';
+import 'package:tamagotchi_mobile/models/purchase.dart';
+import 'package:tamagotchi_mobile/plugins/plugin_registry.dart';
 import 'package:tamagotchi_mobile/state/game_transitions.dart';
 import 'package:tamagotchi_mobile/state/kaiju_state_notifier.dart';
 import 'package:tamagotchi_mobile/state/offline_storage_service.dart';
+import '../fixtures.dart';
 
 void main() {
+  final now = DateTime.utc(2026);
+  final first = KaijuInstance(
+    id: const KaijuId('first'),
+    kaijuType: const KaijuTypeKey('godzilla'),
+    nickname: 'A',
+    lastInteractionTimestamp: now.subtract(const Duration(hours: 1)),
+  );
   test('missing selection uses the first specimen for active decay', () {
-    final now = DateTime.utc(2026);
-    final saved = GameState(activeKaijuId: 'missing', ownedKaijus: [
-      KaijuInstance(
-          id: 'first',
-          kaijuType: 'godzilla',
-          nickname: 'A',
-          lastInteractionTimestamp: now.subtract(const Duration(hours: 1))),
-    ]);
+    final saved = GameState(
+      activeKaijuId: const KaijuId('missing'),
+      ownedKaijus: [first],
+    );
     final restored = restoreGame(saved, null, now);
-    expect(restored.activeKaijuId, 'first');
+    expect(restored.activeKaijuId, first.id);
     expect(restored.activeKaiju!.hunger, 75);
   });
-
-  test('a negative price cannot grant credits or a specimen', () {
-    final game = KaijuStateNotifier();
-    addTearDown(game.dispose);
-    expect(game.buyKaiju(kaijuType: 'godzilla', price: -1), isFalse);
-    expect(game.state.credits, 240);
-    expect(game.state.ownedKaijus, isEmpty);
+  test('negative prices fail before constructing a catalog offer', () {
+    expect(() => CreditPrice(-1), throwsArgumentError);
   });
-
-  testWidgets('overlapping actions return each specimen to idle independently',
-      (tester) async {
+  testWidgets('independent action resets preserve the selection and log', (
+    tester,
+  ) async {
     final storage = OfflineStorageService();
-    final game = KaijuStateNotifier(storage: storage);
+    final a = first.copyWith(
+      activeScenarioId: const ScenarioKey('city'),
+      lastInteractionTimestamp: now,
+    );
+    final b = a.copyWith(id: const KaijuId('B'));
+    await storage.writeGame(GameState(ownedKaijus: [a, b]));
+    final game = KaijuStateNotifier(
+      storage: storage,
+      adoption: fixedAdoption(),
+      registry: await PluginRegistry().loadBundledPocManifest(),
+      now: () => now,
+    );
     addTearDown(game.dispose);
-    game.buyKaiju(kaijuType: 'godzilla', price: 120);
-    game.buyKaiju(kaijuType: 'cyber_godzilla', price: 120);
-    const eat = ActionPluginConfig(
-        id: 'eat',
-        displayName: 'Eat',
-        actionType: ActionType.userTriggered,
-        targetScenarioId: 'default_room',
-        parameters: {'duration_ms': 100, 'animation_sequence': 'eating'});
-    game.executePluginAction(eat);
+    await game.executePluginAction(eat);
     await tester.pump(const Duration(milliseconds: 50));
-    game.switchActiveKaiju(game.state.ownedKaijus.last.id);
-    game.executePluginAction(eat);
-    await tester.pump(const Duration(milliseconds: 50));
+    game.switchActiveKaiju(b.id);
+    await game.executePluginAction(eat);
+    final logs = game.state.terminalLogs;
+    await tester.pump(const Duration(milliseconds: 3450));
     expect(game.state.ownedKaijus.first.currentActionState, 'idle');
     expect(game.state.activeKaiju!.currentActionState, 'eating');
     await tester.pump(const Duration(milliseconds: 50));
+    await storage.flush();
+    expect(game.state.terminalLogs, same(logs));
     expect(
-        storage
-            .readGame()!
-            .ownedKaijus
-            .map((entry) => entry.currentActionState),
-        ['idle', 'idle']);
+      storage.readGame(now: now)!.ownedKaijus.map((e) => e.currentActionState),
+      ['idle', 'idle'],
+    );
   });
 }

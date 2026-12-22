@@ -5,7 +5,9 @@ void main() {
   test('each specimen has independent animation rows and idle fallback', () {
     for (final specimen in kaijuCatalog) {
       expect(
-          specimen.getAnimationData('unknown'), same(specimen.actions['idle']));
+        specimen.getAnimationData('unknown'),
+        same(specimen.actions['idle']),
+      );
       for (final (action, count, seconds) in [
         ('idle', 4, 0.25),
         ('eating', 4, 0.20),
@@ -17,7 +19,9 @@ void main() {
         expect(frames.map((frame) => frame.stepTime), everyElement(seconds));
       }
     }
-    expect(godzillaDefinition.actions['idle'],
-        isNot(same(cyberGodzillaDefinition.actions['idle'])));
+    expect(
+      godzillaDefinition.actions['idle'],
+      isNot(same(cyberGodzillaDefinition.actions['idle'])),
+    );
   });
 }

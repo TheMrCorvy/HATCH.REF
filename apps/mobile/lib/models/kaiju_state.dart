@@ -1,46 +1,51 @@
 import 'package:flutter/foundation.dart';
 import 'saved_fields.dart';
 import 'age_phase.dart';
+import 'identifiers.dart';
+import 'core_stats.dart';
 
 enum MoodState { ecstatic, content, hungry, exhausted, bored }
 
 @immutable
 class KaijuInstance {
-  final String id;
-  final String groupId;
-  final String kaijuType;
+  final KaijuId id;
+  final GroupId groupId;
+  final KaijuTypeKey kaijuType;
   final String nickname;
-  final int hunger;
-  final int energy;
-  final int happiness;
+  final CoreStats stats;
+  int get hunger => stats.hunger;
+  int get energy => stats.energy;
+  int get happiness => stats.happiness;
   final Map<String, int> extendedStats;
   final Map<String, bool> statusFlags;
   final int ageInDays;
   final AgePhase agePhase;
   final String currentActionState;
-  final String activeScenarioId;
+  final ScenarioKey activeScenarioId;
   final DateTime lastInteractionTimestamp;
   final int actionRevision;
   final DateTime? sleepCheckpoint;
 
-  const KaijuInstance({
+  KaijuInstance({
     required this.id,
-    this.groupId = 'solo_local',
+    this.groupId = const GroupId('solo_local'),
     required this.kaijuType,
     required this.nickname,
-    this.hunger = 80,
-    this.energy = 80,
-    this.happiness = 80,
-    this.extendedStats = const {},
-    this.statusFlags = const {},
+    int hunger = 80,
+    int energy = 80,
+    int happiness = 80,
+    Map<String, int> extendedStats = const {},
+    Map<String, bool> statusFlags = const {},
     this.ageInDays = 1,
     this.agePhase = AgePhase.child,
     this.currentActionState = 'idle',
-    this.activeScenarioId = 'main_room',
+    this.activeScenarioId = const ScenarioKey('main_room'),
     required this.lastInteractionTimestamp,
     this.actionRevision = 0,
     this.sleepCheckpoint,
-  });
+  }) : stats = CoreStats(hunger: hunger, energy: energy, happiness: happiness),
+       extendedStats = Map.unmodifiable(extendedStats),
+       statusFlags = Map.unmodifiable(statusFlags);
 
   bool get isSleeping => currentActionState == 'sleeping';
 
@@ -69,9 +74,9 @@ class KaijuInstance {
   }
 
   KaijuInstance copyWith({
-    String? id,
-    String? groupId,
-    String? kaijuType,
+    KaijuId? id,
+    GroupId? groupId,
+    KaijuTypeKey? kaijuType,
     String? nickname,
     int? hunger,
     int? energy,
@@ -81,7 +86,7 @@ class KaijuInstance {
     int? ageInDays,
     AgePhase? agePhase,
     String? currentActionState,
-    String? activeScenarioId,
+    ScenarioKey? activeScenarioId,
     DateTime? lastInteractionTimestamp,
     int? actionRevision,
     DateTime? sleepCheckpoint,
@@ -91,9 +96,9 @@ class KaijuInstance {
       groupId: groupId ?? this.groupId,
       kaijuType: kaijuType ?? this.kaijuType,
       nickname: nickname ?? this.nickname,
-      hunger: (hunger ?? this.hunger).clamp(0, 100),
-      energy: (energy ?? this.energy).clamp(0, 100),
-      happiness: (happiness ?? this.happiness).clamp(0, 100),
+      hunger: hunger ?? this.hunger,
+      energy: energy ?? this.energy,
+      happiness: happiness ?? this.happiness,
       extendedStats: extendedStats ?? this.extendedStats,
       statusFlags: statusFlags ?? this.statusFlags,
       ageInDays: ageInDays ?? this.ageInDays,
@@ -112,9 +117,9 @@ class KaijuInstance {
 
   Map<String, Object?> toJson() {
     return {
-      'id': id,
-      'groupId': groupId,
-      'kaijuType': kaijuType,
+      'id': id.value,
+      'groupId': groupId.value,
+      'kaijuType': kaijuType.value,
       'nickname': nickname,
       'hunger': hunger,
       'energy': energy,
@@ -126,7 +131,7 @@ class KaijuInstance {
       'currentActionState': currentActionState,
       if (isSleeping && sleepCheckpoint != null)
         'sleepCheckpoint': sleepCheckpoint!.toUtc().toIso8601String(),
-      'activeScenarioId': activeScenarioId,
+      'activeScenarioId': activeScenarioId.value,
       'lastInteractionTimestamp': lastInteractionTimestamp.toIso8601String(),
     };
   }
@@ -136,13 +141,16 @@ class KaijuInstance {
       json['kaijuType'] is String &&
       json['nickname'] is String;
 
-  factory KaijuInstance.fromJson(Map<String, Object?> json) {
+  factory KaijuInstance.fromJson(
+    Map<String, Object?> json, {
+    required DateTime now,
+  }) {
     final rawExt = json['extendedStats'];
     final rawFlags = json['statusFlags'];
     return KaijuInstance(
-      id: json['id'] as String,
-      groupId: (json.text('groupId')) ?? 'solo_local',
-      kaijuType: json['kaijuType'] as String,
+      id: KaijuId(json['id'] as String),
+      groupId: GroupId(json.text('groupId') ?? 'solo_local'),
+      kaijuType: KaijuTypeKey(json['kaijuType'] as String),
       nickname: json['nickname'] as String,
       hunger: (json.integer('hunger') ?? 80).clamp(0, 100),
       energy: (json.integer('energy') ?? 80).clamp(0, 100),
@@ -167,13 +175,13 @@ class KaijuInstance {
           AgePhaseName.fromString(json.text('agePhase')) ?? AgePhase.child,
       currentActionState: json.text('currentActionState') ?? 'idle',
       sleepCheckpoint: DateTime.tryParse(json.text('sleepCheckpoint') ?? ''),
-      activeScenarioId: switch (json.text('activeScenarioId')) {
+      activeScenarioId: ScenarioKey(switch (json.text('activeScenarioId')) {
         null || 'default_room' => 'main_room',
         final value => value,
-      },
+      }),
       lastInteractionTimestamp:
           DateTime.tryParse((json.text('lastInteractionTimestamp')) ?? '') ??
-          DateTime.now(),
+          now,
     );
   }
 }

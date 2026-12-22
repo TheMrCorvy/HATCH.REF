@@ -34,83 +34,14 @@ Scenario availability follows the release plan. The PoC renders `main_room` and 
 
 Every scenario configuration generates a scene for the Flame engine viewport via `GenericScenarioBuilder`. The rendering pipeline operates in two stages:
 
-1. **Low-Resolution Compositing**: `GenericScenarioBuilder` constructs a scene graph of `SpriteComponent` and `PositionComponent` objects from the scenario's JSON `layers` array (background, environment props, placed group furniture, the Kaiju + any equipped clothing layers, and foreground effects) at a low virtual resolution (e.g., 256×256). When layer PNG assets are not yet present in `assets/sprites/` during the PoC, `GenericScenarioBuilder` falls back to procedural pixel-art layer components (`ProceduralScenarioLayerComponent`) drawn directly on the Flame `Canvas`.
+1. **Low-Resolution Compositing**: For future generic scenes, `GenericScenarioBuilder` constructs a scene graph of `SpriteComponent` and `PositionComponent` objects from the scenario's JSON `layers` array (background, environment props, placed group furniture, the Kaiju + any equipped clothing layers, and foreground effects) at a low virtual resolution (e.g., 256×256). When layer PNG assets are not yet present in `assets/sprites/` during the PoC, `GenericScenarioBuilder` falls back to procedural pixel-art layer components (`ProceduralScenarioLayerComponent`) drawn directly on the Flame `Canvas`.
 2. **Post-Processing Pipeline**: A global Fragment Shader is applied to the viewport, processing the scene using an ordered Bayer matrix to achieve the signature 1-bit dithered shading. The final output is upscaled using nearest-neighbor filtering to provide crisp, chunky pixels underneath the Flutter native-resolution UI layer.
 
 ---
 
-## 3. Generic Scenario Builder (`lib/plugins/executors/generic_scenario_builder.dart`)
+## 3. Generic scenario builder
 
-Instead of writing separate Dart classes for `HospitalBedScenarioPlugin` or `MetropolisRuinsScenarioPlugin`, `GenericScenarioBuilder` reads any `ScenarioPluginConfig` JSON payload and assembles the Flame component tree dynamically:
-
-```dart
-import 'package:flame/components.dart';
-import '../models/scenario_plugin_config.dart';
-import '../models/customization_plugin_config.dart';
-
-class GenericScenarioBuilder {
-  /// Builds a complete 1-bit dithered Flame scene graph from data configuration.
-  /// If [spriteLoader] returns null (e.g. PNG asset not yet bundled in PoC),
-  /// falls back to [proceduralLayerBuilder] so the scene still renders pixel-art layers.
-  static Component buildScene({
-    required ScenarioPluginConfig scenarioConfig,
-    required Component kaijuComponent,
-    required List<CustomizationPluginConfig> placedFurniture,
-    required Sprite? Function(String assetOrUrl) spriteLoader,
-    PositionComponent Function(ScenarioLayerConfig layer)? proceduralLayerBuilder,
-  }) {
-    final sceneRoot = PositionComponent(position: Vector2.zero());
-
-    // 1. Add all scenario layers (backgrounds at priority 0-20, props at 21-49, foreground at 51-100)
-    for (final layer in scenarioConfig.layers) {
-      final sprite = spriteLoader(layer.spriteAssetOrUrl);
-      if (sprite != null) {
-        sceneRoot.add(SpriteComponent(
-          sprite: sprite,
-          position: layer.position,
-          size: layer.size,
-          priority: layer.priority,
-        ));
-      } else if (proceduralLayerBuilder != null) {
-        sceneRoot.add(proceduralLayerBuilder(layer));
-      }
-    }
-
-    // 2. If this scenario supports room furniture (e.g. 'default_room'), render placed furniture (priority 21-49)
-    if (scenarioConfig.parameters['supports_furniture'] == true) {
-      for (final item in placedFurniture) {
-        final spriteUrl = item.renderData['sprite_url'] as String?;
-        if (spriteUrl == null) continue;
-        final sprite = spriteLoader(spriteUrl);
-        if (sprite == null) continue;
-        final x = (item.renderData['x'] as num?)?.toDouble() ?? 0.0;
-        final y = (item.renderData['y'] as num?)?.toDouble() ?? 0.0;
-        final w = (item.renderData['width'] as num?)?.toDouble() ?? 32.0;
-        final h = (item.renderData['height'] as num?)?.toDouble() ?? 32.0;
-        final z = (item.renderData['priority'] as num?)?.toInt() ?? 30;
-
-        sceneRoot.add(SpriteComponent(
-          sprite: sprite,
-          position: Vector2(x, y),
-          size: Vector2(w, h),
-          priority: z.clamp(21, 49),
-        ));
-      }
-    }
-
-    // 3. Anchor the Kaiju sprite at the scenario's configured kaijuAnchorPoint (priority 50)
-    if (kaijuComponent is PositionComponent) {
-      kaijuComponent.position = scenarioConfig.kaijuAnchorPoint;
-    }
-    kaijuComponent.priority = 50;
-    sceneRoot.add(kaijuComponent);
-
-    return sceneRoot;
-  }
-}
-```
-
----
+The [generic builder](../../apps/mobile/lib/plugins/executors/generic_scenario_builder.dart) remains available for future scene integration. The PoC uses the two dedicated scene renderers described above. [ScenarioPluginConfig](../../apps/mobile/lib/plugins/models/scenario_plugin_config.dart) validates numeric layer coordinates and priorities at load time. Each vector read returns a fresh copy. The builder assembles sprite or procedural layers, conditionally adds placed furniture when `supportsFurniture` is true, and positions the kaiju at the configured anchor.
 
 ## 4. Example Data Configurations: `hospital_bed` & `metropolis_ruins`
 

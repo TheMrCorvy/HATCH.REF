@@ -39,9 +39,12 @@ flowchart LR
 Snapshot readers check JSON values before conversion. Restoration skips roster
 entries without a string ID, type or nickname, ignores malformed log, stat and
 flag entries, and uses defaults for invalid optional scalar fields. Restored
-rosters, logs, extended stats and flags are read-only, including indexed writes.
+rosters, logs, extended stats and flags are read-only, including indexed writes. The same injected instant repairs missing or invalid
+timestamps and drives hydration. Typed game and settings writes each return
+a future. The UI updates immediately. The service tracks pending writes,
+reports failures through FlutterError and exposes `flush()` for reload tests.
 
-Plugin metadata exposes numeric `plugin_scenario` IDs through the backend-facing contract. The current offline save continues to store the active scenario as its stable string key (`main_room` or `city`); `ScenarioEngine` resolves between these forms. Older `default_room` values restore as `main_room`. Scenario transitions update the same persisted `KaijuInstance` state as action results, while temporary `waking`, `walking_out`, `fade_to_black`, `fade_from_black` and `closing_door` poses use the existing action-state and revision fields. On entering a transition, cancel that specimen’s previous reset or recovery timer. A late timer could otherwise switch the traveling kaiju to idle in the doorway. The configured presentation duration is held by `KaijuStateNotifier` only while the transition is active.
+Plugin metadata exposes numeric `plugin_scenario` IDs through the backend-facing contract. The current offline save continues to store the active scenario as its stable string key (`main_room` or `city`); the [plugin snapshot](08-mobile-type-contracts.md#one-validated-snapshot) resolves these forms at startup. Older `default_room` values restore as `main_room`. Scenario transitions update the same persisted `KaijuInstance` state as action results, while temporary `waking`, `walking_out`, `fade_to_black`, `fade_from_black` and `closing_door` poses use the existing action-state and revision fields. On entering a transition, cancel that specimen’s previous reset or recovery timer. A late timer could otherwise switch the traveling kaiju to idle in the doorway. The configured presentation duration is held per specimen by `ScenarioEngine` only while the transition is active.
 
 OfflineStorageService reads and writes that model. [Game transitions](../../apps/mobile/lib/state/game_transitions.dart)
 restore the roster and apply action results without Hive. A missing or stale
@@ -70,18 +73,19 @@ The PID shown in the prototype is a display placeholder with no new save field.
 
 ### Pending actions during a switch
 
-The current [room callback](../../apps/mobile/lib/features/room/logic/room_actions.dart)
-awaits travel. The [notifier](../../apps/mobile/lib/state/kaiju_state_notifier.dart)
-reads the active companion again for each pose and the final effect. Switching
-during the walk can therefore leave the first companion walking and give the
-meal to the second. The existing per-specimen reset timers cover completed
-actions only in this sequence.
+The [room callback](../../apps/mobile/lib/features/room/logic/room_actions.dart)
+submits an action key. The [notifier](../../apps/mobile/lib/state/kaiju_state_notifier.dart)
+captures the companion ID before awaiting travel. Rereading the active ID
+after an await previously sent the meal to the new selection and left the
+traveler walking. Each pose and the final effect now use the current roster
+entry for the captured ID. Each trip has its own timer, phase start instant and duration. The room reads
+`travelFor(KaijuId)` to resume walks and fades for the selected traveler.
 
-The [planned contract](08-mobile-type-contracts.md) captures the original ID
-at acceptance and keeps travel progress per companion, including its duration.
 [Switching](../Features/03-kaiju-inventory-and-switching.md#4-offline-switching-contract)
-does not cancel that work. Keep pending operations in memory and preserve the
-existing Hive format and restart rules.
+and leaving Room preserve a trip. Reject a second action on that traveler.
+Disposing the game cancels pending trips and resolves their commands as
+unavailable. Pending work stays in memory. Hydration clears transient poses
+and never replays unfinished effects.
 
 ## 3. Authority by release
 

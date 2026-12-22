@@ -8,18 +8,18 @@ class RoomClock {
   static const _minute = Duration.millisecondsPerMinute;
   final int _time;
 
-  RoomClock.at(DateTime now, int? offsetMs)
+  RoomClock.at(DateTime now, RoomOffset? offsetMs)
     : _time =
           (now.millisecondsSinceEpoch +
-              (offsetMs ?? now.timeZoneOffset.inMilliseconds)) %
+              (offsetMs?.milliseconds ?? now.timeZoneOffset.inMilliseconds)) %
           _day;
 
-  static int offsetFor(int percent, DateTime now) {
+  static RoomOffset offsetFor(int percent, DateTime now) {
     final minute = (percent * Duration.minutesPerDay / 100).round().clamp(
       0,
       1439,
     );
-    return (minute * _minute - now.millisecondsSinceEpoch) % _day;
+    return RoomOffset((minute * _minute - now.millisecondsSinceEpoch) % _day);
   }
 
   int get minute => _time ~/ _minute;

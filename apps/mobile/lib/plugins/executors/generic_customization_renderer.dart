@@ -1,5 +1,4 @@
-import '../models/manifest_fields.dart';
-import '../../models/boot_message.dart';
+import '../../models/identifiers.dart';
 import '../../core/theme/app_palette.dart';
 import '../models/customization_plugin_config.dart';
 
@@ -7,29 +6,23 @@ class GenericCustomizationRenderer {
   /// Resolves an [AppPalette] from a `PALETTE` [CustomizationPluginConfig],
   /// falling back to [AppPalette.classicKhaki] if not found.
   static AppPalette resolvePalette({
-    required String activePaletteId,
-    required List<CustomizationPluginConfig> palettePlugins,
+    required PaletteId activePaletteId,
+    required List<PaletteData> palettePlugins,
   }) {
     for (final plugin in palettePlugins) {
-      if (plugin.id == activePaletteId &&
-          plugin.category == CustomizationCategory.palette) {
+      if (plugin.id == activePaletteId) {
         return AppPalette.fromPluginRenderData(
-          id: plugin.id,
+          id: plugin.id.value,
           displayName: plugin.displayName,
-          renderData: plugin.renderData,
+          renderData: plugin.colors,
         );
       }
     }
 
     for (final preset in AppPalette.builtInPresets) {
-      if (preset.id == activePaletteId) return preset;
+      if (preset.id == activePaletteId.value) return preset;
     }
 
     return AppPalette.classicKhaki;
-  }
-
-  /// Resolves the boot message string from a `BOOT_MESSAGE` plugin config.
-  static String resolveBootMessage(CustomizationPluginConfig config) {
-    return config.renderData.optional<String>('message') ?? defaultBootMessage;
   }
 }

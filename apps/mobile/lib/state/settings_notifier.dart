@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../models/identifiers.dart';
 import '../features/settings/settings_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,42 +16,29 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
 
   final DateTime Function() now;
   SettingsNotifier(this._storage, {this.now = DateTime.now})
-    : super(_hydrate(_storage));
-
-  static SettingsState _hydrate(OfflineStorageService storage) {
-    final map = storage.readJsonMap(OfflineStorageService.settingsStateKey);
-    if (map == null) return const SettingsState();
-    return SettingsState.fromJson(map);
-  }
+    : super(_storage.readSettings());
 
   void _save(SettingsState preferences) {
     state = preferences;
-    _storage.writeJsonMap(
-      OfflineStorageService.settingsStateKey,
-      state.toJson(),
-    );
+    _storage.track(_storage.writeSettings(state));
   }
 
   void triggerKeystrokeFeedback() {
     if (!state.isMuted && state.audioGain > 0) {
-      SystemSound.play(SystemSoundType.click);
+      unawaited(SystemSound.play(SystemSoundType.click));
     }
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
   }
 
   void setAudioGain(int gain) {
     _save(state.copyWith(audioGain: gain, isMuted: gain <= 0));
   }
 
-  void toggleMute() {
-    _save(state.copyWith(isMuted: !state.isMuted));
-  }
-
-  void setRoomOffset(int offsetMs) {
+  void setRoomOffset(RoomOffset offsetMs) {
     _save(state.copyWith(roomOffsetMs: offsetMs));
   }
 
-  void selectPalette(String paletteId) {
+  void selectPalette(PaletteId paletteId) {
     _save(state.copyWith(activePaletteId: paletteId));
   }
 

@@ -2,7 +2,7 @@
 
 ## Step 1. Capture the baseline
 
-Read the [contract proposal](../../../Documentation/Architecture/08-mobile-type-contracts.md)
+Read the [contract specification](../../../Documentation/Architecture/08-mobile-type-contracts.md)
 and the linked feature rules. Run `flutter --version`, `flutter analyze --no-pub`
 and `flutter test --no-pub` with dependencies resolved from the lockfile.
 At `3a0ef16` the 67 tests passed with the default order and seed 17.
@@ -28,7 +28,7 @@ isolated copy of the baseline. Test every new rule against real callers.
 
 First write `test/integration/room_action_switch_test.dart` using the real
 `roomActionsProvider`. Override storage and time, load both bundled inputs,
-and await `availablePluginsProvider.future`. Start with A selected and B in
+and override `pluginRegistryProvider` with the validated snapshot. Start with A selected and B in
 standby, both idle in `main_room` at (80, 80, 80). Use the bundled timings.
 
 | Elapsed from tap | Operation or expected state                                                                        |
@@ -52,7 +52,7 @@ feeds B and leaves A walking. Reproduce the failure before changing code.
   per traveling ID. A closure can capture the operation and check its
   identity against the pending entry. No global lock.
 - Change `lib/engines/scenario_engine.dart` to present a typed `TravelPose`
-  and `Duration` to the bound callback. In `lib/features/room/logic/room_scene.dart`
+  to the bound callback and expose `travelFor(KaijuId)` with duration and elapsed time. In `lib/features/room/logic/room_scene.dart`
   read the selected companion's timing. Replace the single shared
   `presentationDurationMs`. Preserve existing wake, fade, exit and door timing.
 - In `lib/state/game_transitions.dart` resolve the **current** entry by the

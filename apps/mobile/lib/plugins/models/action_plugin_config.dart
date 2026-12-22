@@ -1,3 +1,4 @@
+import '../../models/identifiers.dart';
 import 'package:flutter/foundation.dart';
 import '../../models/age_phase.dart';
 import 'manifest_fields.dart';
@@ -7,7 +8,7 @@ enum ActionType { userTriggered, autonomous, minigame }
 @immutable
 class ActionPluginConfig {
   final String id;
-  final String? pluginId;
+  final BundleId? pluginId;
   final String displayName;
   final ActionType actionType;
   final bool isEnabled;
@@ -52,23 +53,6 @@ class ActionPluginConfig {
     );
   }
 
-  ActionPluginConfig copyWith({String? targetScenarioId}) => ActionPluginConfig(
-    id: id,
-    pluginId: pluginId,
-    displayName: displayName,
-    actionType: actionType,
-    isEnabled: isEnabled,
-    validFrom: validFrom,
-    validUntil: validUntil,
-    targetScenarioId: targetScenarioId ?? this.targetScenarioId,
-    minAgePhase: minAgePhase,
-    maxAgePhase: maxAgePhase,
-    requiredFurniture: requiredFurniture,
-    priority: priority,
-    blockingConditions: blockingConditions,
-    parameters: parameters,
-  );
-
   static ActionType _parseActionType(String? raw) {
     switch (raw?.toUpperCase()) {
       case 'AUTONOMOUS':
@@ -84,6 +68,18 @@ class ActionPluginConfig {
   }
 
   factory ActionPluginConfig.fromJson(Map<String, Object?> json) {
+    AgePhase? age(String key) {
+      final raw = json.optional<String>(key);
+      if (raw == null) return null;
+      return AgePhaseName.fromString(raw) ??
+          (throw FormatException('$key is unknown'));
+    }
+
+    final min = age('min_age_phase');
+    final max = age('max_age_phase');
+    if (min != null && max != null && min.index > max.index) {
+      throw const FormatException('min_age_phase exceeds max_age_phase');
+    }
     final parsedBlocking = <String>[];
     for (final item in json.items('blocking_conditions')) {
       if (item is String) {
@@ -104,7 +100,7 @@ class ActionPluginConfig {
     }
     return ActionPluginConfig(
       id: json.identifier,
-      pluginId: json.optional<String>('plugin_id'),
+      pluginId: json.bundleId,
       displayName: json.displayName,
       actionType: _parseActionType(json.optional<String>('action_type')),
       isEnabled: json.enabled,
@@ -112,43 +108,12 @@ class ActionPluginConfig {
       validUntil: json.date('valid_until'),
       targetScenarioId:
           json.optional<String>('target_scenario_id') ?? 'default_room',
-      minAgePhase: AgePhaseName.fromString(
-        json.optional<String>('min_age_phase'),
-      ),
-      maxAgePhase: AgePhaseName.fromString(
-        json.optional<String>('max_age_phase'),
-      ),
+      minAgePhase: min,
+      maxAgePhase: max,
       requiredFurniture: List<String>.unmodifiable(furniture),
       priority: json.integer('priority', fallback: 50),
       blockingConditions: List.unmodifiable(parsedBlocking),
       parameters: json.fields('parameters'),
     );
   }
-}
-
-@immutable
-class ActionResult {
-  final bool success;
-  final String message;
-  final int hungerDelta;
-  final int energyDelta;
-  final int happinessDelta;
-  final Map<String, int> extendedStatDeltas;
-  final int creditsEarned;
-  final String animationSequence;
-  final String targetScenarioId;
-  final Duration duration;
-
-  const ActionResult({
-    required this.success,
-    required this.message,
-    this.hungerDelta = 0,
-    this.energyDelta = 0,
-    this.happinessDelta = 0,
-    this.extendedStatDeltas = const {},
-    this.creditsEarned = 0,
-    required this.animationSequence,
-    required this.targetScenarioId,
-    required this.duration,
-  });
 }

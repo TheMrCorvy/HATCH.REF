@@ -1,5 +1,6 @@
 # Flutter and Dart generated files
 **/.dart_tool/
+**/.idea/
 **/build/
 **/coverage/
 **/pubspec.lock

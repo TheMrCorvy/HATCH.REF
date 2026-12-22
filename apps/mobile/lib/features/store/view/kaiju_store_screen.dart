@@ -1,3 +1,6 @@
+import '../../../models/identifiers.dart';
+import '../../../models/purchase.dart';
+import '../../../state/adoption.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/sprite_engine/kaiju_definition.dart';
@@ -33,8 +36,13 @@ class _KaijuStoreScreenState extends ConsumerState<KaijuStoreScreen> {
     ref.read(settingsProvider.notifier).triggerKeystrokeFeedback();
     final bought = ref
         .read(gameStateProvider.notifier)
-        .buyKaiju(kaijuType: item.kaijuType, price: item.priceCredits);
-    if (bought) widget.onAcquiredNavigateToRoom?.call();
+        .buyKaiju(CatalogItemId(item.itemId));
+    switch (bought) {
+      case Purchased():
+        widget.onAcquiredNavigateToRoom?.call();
+      case InsufficientFunds() || UnknownItem():
+        return;
+    }
   }
 
   @override
@@ -52,7 +60,7 @@ class _KaijuStoreScreenState extends ConsumerState<KaijuStoreScreen> {
               'Tap a kaiju for details or its price to buy.',
               style: theme.bodySmall,
             ),
-            for (final item in kaijuCatalog)
+            for (final item in ref.watch(catalogProvider))
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: CatalogItemCard(

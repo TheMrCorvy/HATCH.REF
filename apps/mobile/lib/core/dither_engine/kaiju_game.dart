@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math' show max;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
@@ -88,7 +90,7 @@ class KaijuGame extends FlameGame {
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.topLeft;
 
-    world.add(_room);
+    await world.add(_room);
     await _selectKaiju();
   }
 
@@ -119,7 +121,7 @@ class KaijuGame extends FlameGame {
             );
     _kaijuComponent = component;
     _placeKaiju();
-    world.add(component);
+    unawaited(Future<void>.value(world.add(component)));
   }
 
   SpriteAnimation _animation(ui.Image sheet) => SpriteAnimation.fromFrameData(
@@ -136,6 +138,7 @@ class KaijuGame extends FlameGame {
     required int doorCloseDurationMs,
     required int transitionDurationMs,
     Duration? remainingEntry,
+    Duration elapsedTravel = Duration.zero,
   }) {
     _room.lighting = lighting;
     final duration =
@@ -153,6 +156,10 @@ class KaijuGame extends FlameGame {
     if (sceneChanged || typeChanged || actionChanged || actionRestarted) {
       _elapsed = 0;
     }
+    _elapsed = max(
+      _elapsed,
+      elapsedTravel.inMicroseconds / Duration.microsecondsPerSecond,
+    );
     _kaijuDef = kaijuDef;
     _currentAction = action;
     _actionRevision = actionRevision;
@@ -161,7 +168,7 @@ class KaijuGame extends FlameGame {
       _kaijuComponent?.removeFromParent();
       _kaijuComponent = null;
       _sheet = null;
-      _selectKaiju();
+      unawaited(_selectKaiju());
     } else if (actionChanged || actionRestarted) {
       final sheet = _sheet;
       if (current is ProceduralKaijuComponent) {

@@ -1,27 +1,35 @@
+import '../../models/identifiers.dart';
 import 'package:flutter/foundation.dart';
 import '../../models/boot_message.dart';
+
+extension type RoomOffset._(int milliseconds) {
+  factory RoomOffset(int ms) {
+    RangeError.checkValueInInterval(ms, 0, Duration.millisecondsPerDay - 1);
+    return RoomOffset._(ms);
+  }
+}
 
 @immutable
 class SettingsState {
   final int audioGain;
   final bool isMuted;
-  final int? roomOffsetMs;
-  final String activePaletteId;
+  final RoomOffset? roomOffsetMs;
+  final PaletteId activePaletteId;
   final String bootMessage;
 
   const SettingsState({
     this.audioGain = 75,
     this.isMuted = false,
     this.roomOffsetMs,
-    this.activePaletteId = 'palette_classic_khaki',
+    this.activePaletteId = const PaletteId('palette_classic_khaki'),
     this.bootMessage = defaultBootMessage,
   });
 
   SettingsState copyWith({
     int? audioGain,
     bool? isMuted,
-    int? roomOffsetMs,
-    String? activePaletteId,
+    RoomOffset? roomOffsetMs,
+    PaletteId? activePaletteId,
     String? bootMessage,
   }) {
     return SettingsState(
@@ -37,8 +45,8 @@ class SettingsState {
     return {
       'audioGain': audioGain,
       'isMuted': isMuted,
-      if (roomOffsetMs != null) 'roomOffsetMs': roomOffsetMs,
-      'activePaletteId': activePaletteId,
+      if (roomOffsetMs != null) 'roomOffsetMs': roomOffsetMs!.milliseconds,
+      'activePaletteId': activePaletteId.value,
       'bootMessage': bootMessage,
     };
   }
@@ -51,9 +59,11 @@ class SettingsState {
       isMuted: json['isMuted'] == true,
       roomOffsetMs:
           offset is int && offset >= 0 && offset < Duration.millisecondsPerDay
-              ? offset
+              ? RoomOffset(offset)
               : null,
-      activePaletteId: _readText(json['activePaletteId']),
+      activePaletteId: PaletteId(
+        _readText(json['activePaletteId']) ?? defaults.activePaletteId.value,
+      ),
       bootMessage: normalizeGreeting(
         _readText(json['bootMessage']) ?? defaultBootMessage,
       ),

@@ -26,9 +26,7 @@ Swap lists the owned kaiju in the shared inset frame. Each card places its name 
 
 ## 4. Offline switching contract
 
-The following decisions apply to the [planned mobile contracts](../Architecture/08-mobile-type-contracts.md).
-The current PoC returns silently for a missing ID and can redirect an in-flight
-action to the newly selected companion.
+The [offline command contracts](../Architecture/08-mobile-type-contracts.md) govern both selection and in-flight care.
 
 - Look up the requested `KaijuId` in the owned roster. On a miss, return
   `SwitchResult.notOwned`. Preserve selection, roster, credits, log, pending

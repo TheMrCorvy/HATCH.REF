@@ -1,150 +1,61 @@
-# DevOps: 01 Continuous Integration & GitHub Actions (Flutter + Flame)
+# Mobile quality checks and GitHub Actions
 
-This document proposes the CI pipeline for the **Unix Tamagotchi** Flutter and Flame application using **GitHub Actions**.
+## 1. Run locally
 
----
+From the repository root, use Flutter 3.47.9 with Dart 3.13.7, Node 22.22.2 and pnpm 11.1.1. The app lockfile requires at least Dart 3.13 and Flutter 3.41. Use the CI versions to reproduce formatting and analyzer diagnostics.
 
-## 1. CI Pipeline Architecture
-
-The repository uses Flutter's `dart format` for Dart files and Prettier for
-Markdown, JSON, and YAML files. The formatter settings live in
-`apps/mobile/analysis_options.yaml` and the root `.prettierrc.json`,
-respectively. Run `pnpm install` once to install the pinned Prettier version,
-then run `pnpm run format` to format the repository or `pnpm run format:check`
-to check formatting without writing changes.
-
-The Dart formatter is configured with an 80-character page width. That
-configuration requires Dart 3.7 or later, so the mobile package declares Dart
-3.7 as its minimum language version. The checked-in
-`apps/mobile/pubspec.lock` currently requires Flutter 3.41 and Dart 3.13, so CI
-uses Flutter 3.41. Dart's formatter uses two-space indentation; it does not
-support configurable indentation width or tabs. Dart's formatter also does not
-expose Prettier's quote, semicolon, or trailing-comma options; those follow
-Dart's own syntax and formatter behavior. Prettier-only options such as
-`arrowParens` do not apply to Dart.
-
-```mermaid
-flowchart LR
-    Push([Git Push / PR]) --> Setup["Setup Java & Flutter SDK"]
-    Setup --> Install["flutter pub get (Resolves Flame & Dependencies)"]
-    Install --> Analyze["flutter analyze"]
-    Install --> Format["pnpm run format:check"]
-    Install --> Test["flutter test --coverage"]
-
-    Analyze --> StatusCheck{"All checks pass?"}
-    Format --> StatusCheck
-    Test --> StatusCheck
-
-    StatusCheck -->|Yes| Approved["PR Approved for Merge"]
-    StatusCheck -->|No| Fail["Block PR & Alert Developer"]
+```sh
+pnpm install --frozen-lockfile
+pnpm quality
 ```
 
----
+The [root scripts](../../package.json) stop at the first failure. Fix it and rerun the full command. The following commands can also run separately after preparation.
 
-## 2. GitHub Actions Workflow Configuration (`.github/workflows/ci.yml`)
+| Command                | What it checks                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm quality:prepare` | Resolves mobile dependencies with `flutter pub get --enforce-lockfile`.                                                                          |
+| `pnpm format:check`    | Dart formatting in `apps/mobile` and Prettier for repository Markdown, JSON and YAML. Use `pnpm format` to apply formatting and review the diff. |
+| `pnpm quality:analyze` | Strict Dart analysis including infos, production signature probes, dependency declarations and asset references.                                 |
+| `pnpm quality:test`    | Runs all Flutter tests twice without resolving dependencies, first in default order and then with seed 17.                                       |
+| `pnpm quality:usage`   | Checks reachability and reviewed unused declarations. Reports large repeated function bodies and branching for review.                           |
 
-```yaml
-name: Flutter + Flame CI Pipeline
+## 2. Continuous integration
 
-on:
-    push:
-        branches: [main, develop]
-    pull_request:
-        branches: [main, develop]
+[Mobile quality](../../.github/workflows/ci.yml) runs on pull requests and pushes to `master`. It uses read-only repository permissions, a frozen pnpm install, the same `pnpm quality` command and a final diff on both lockfiles. Configure branch protection separately if a passing job must be required to merge. The workflow performs no deployment or signing.
 
-concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
+## 3. Platform scope
 
-jobs:
-    validate:
-        name: Lint, Analyze & Test
-        runs-on: ubuntu-latest
-        defaults:
-            run:
-                working-directory: apps/mobile
-        steps:
-            - name: Checkout Code
-              uses: actions/checkout@v4
+The offline client targets Android. Device profiling and release-size analysis are separate from the host checks. iOS builds, signing and TestFlight remain scheduled for Phase 3.
 
-            - name: Setup Java (Required for Android Toolchain)
-              uses: actions/setup-java@v4
-              with:
-                  distribution: "zulu"
-                  java-version: "17"
+## 4. Mobile contract checks
 
-            - name: Setup Flutter SDK
-              uses: subosito/flutter-action@v2
-              with:
-                  flutter-version: "3.41.0"
-                  channel: "stable"
-                  cache: true
+For every [mobile contract](../Architecture/08-mobile-type-contracts.md) change, state the governing rule, fixed inputs, expected result, allowed side effects and fields that must stay unchanged. Derive expected values independently of the implementation.
 
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: "22"
-                  cache: "pnpm"
-                  cache-dependency-path: pnpm-lock.yaml
+- [Analyzer settings](../../apps/mobile/analysis_options.yaml) enforce strict casts, inference, raw types, return annotations and checks on dynamic calls and discarded futures. [Signature probes](../../apps/mobile/tool/check_contracts.dart) analyze a valid caller and invalid examples against real declarations. Each failure must match its diagnostic and source line. Unexpected errors, missing diagnostics and tool failures fail the job. The temporary source files are removed after analysis.
+- Exercise the bundled JSON and malformed variants. Replay commands with fixed time, deterministic identities, independent stores and simulated timers. Assert values and order, including persistence. The [execution plan](../../agent_prompts/Phase-1/mobile-type-contracts/03-verification.md) records the acceptance examples.
+- Verify sensitivity on an isolated copy for critical logic. Making Play require more than 15 Energy must break the threshold test. Applying an arriving meal to the new selection must break the standby regression.
+- Review changes to expected values, disabled checks, analyzer exclusions, usage exceptions, lockfiles and the checks themselves alongside the feature diff. Report commands and results. A passing suite covers the asserted scenarios.
 
-            - name: Setup pnpm
-              uses: pnpm/action-setup@v6
-              with:
-                  version: 11.1.1
-                  run_install: false
+## 5. Finding unused code and resources
 
-            - name: Install Formatter Dependencies
-              run: pnpm install --frozen-lockfile
-              working-directory: ${{ github.workspace }}
+[Usage checks](../../apps/mobile/tool/check_usage.dart) run [Dart Code Linter 4.4.5](https://pub.dev/packages/dart_code_linter/versions/4.4.5) on production files and compare public declarations with and without tests. The wrapper requires DCL's JSON report when the scanner exits with findings. With `--fatal-unused` a clean scan exits zero and emits no JSON. Reproduce individual reports from `apps/mobile`.
 
-            - name: Install Dependencies
-              run: flutter pub get
-
-            - name: Check Code Formatting
-              run: pnpm run format:check
-              working-directory: ${{ github.workspace }}
-
-            - name: Run Static Analysis (Lints)
-              run: flutter analyze
-
-            - name: Run Unit & Widget Tests
-              run: flutter test --coverage
+```sh
+dart run dart_code_linter:metrics check-unused-files lib
+dart run dart_code_linter:metrics check-unused-code lib --analyze-public-members
+dart run dart_code_linter:metrics check-unused-code lib test --analyze-public-members
+dart run dependency_validator
+dart run tool/check_assets.dart
 ```
 
-## 3. iOS Platform Note
+[Source inspection](../../apps/mobile/tool/check_structure.dart) uses [analyzer 13.3.0](https://pub.dev/packages/analyzer/versions/13.3.0) to follow imports, exports, conditional alternatives and parts from `lib/main.dart`. This catches disconnected files even when they reference one another. It also reports identical bodies of at least 50 tokens and functions with at least 15 branch tokens. These are review heuristics. Nullable types, generated patterns and similar implementations can inflate counts. Inspect the code before refactoring.
 
-> [!NOTE]
-> **iOS CI/CD is scheduled for Phase 3.** The initial PoC targets Android only. iOS build pipeline (Xcode, code signing, TestFlight, App Store Connect) will be documented in a future `03-ios-build-and-release-pipeline.md`.
+New, stale or unexplained entries fail the usage check. Inspect indirect calls, callbacks, plugin keys and test-only contracts. Remove confirmed leftovers or record the specific reason and review point in [reviewed_usage.json](../../apps/mobile/tool/reviewed_usage.json). Never auto-delete from a scan. The initial review retained the compatibility sky wrapper, deferred scenario builder and autonomous evaluator. It removed the uncalled mute toggle. Gain controls remain the settings UI.
 
-## 4. Proposed mobile contract checks
+[dependency_validator 5.1.1](https://pub.dev/packages/dependency_validator/versions/5.1.1) checks declared packages. The [asset check](../../apps/mobile/tool/check_assets.dart) reads the Flutter registrations with [yaml 3.1.4](https://pub.dev/packages/yaml/versions/3.1.4), checks Dart string literals in the syntax tree, follows relative catalog sprite paths and checks local JSON sprite references. Comments do not count as asset references. Empty `.gitkeep` files are ignored in the asset count. The PoC permits procedural fallback for missing sprites. Review dynamically loaded sprites manually. Register the two public plugin JSON files individually to keep the directory README out of the bundle. All four analysis packages are development dependencies.
 
-The workflow above is illustrative. No workflow is checked in at revision
-`3a0ef16`. Before enabling it, target the actual integration branch
-(`master` at review), pin a Flutter and Dart pair that satisfies **both**
-constraints in `apps/mobile/pubspec.lock` and verify the lockfile stays
-unchanged. The [mobile plan](../../agent_prompts/Phase-1/mobile-type-contracts/README.md)
-was checked against Flutter 3.47.9 with Dart 3.13.7. Use the same SDK and
-commands locally and in CI. Resolve dependencies once before offline checks.
+## 6. Measuring actual use
 
-For every change to a [mobile contract](../Architecture/08-mobile-type-contracts.md),
-record the governing rule, fixed input, expected output, permitted side
-effects and fields that must stay unchanged. Derive expectations from the
-specification independently of the implementation. Add the failing example
-before the fix. For a refactor, run the same examples before and after.
+Run `pnpm quality:size` with the Android toolchain. Inspect the release arm64 size report in [App Size](https://docs.flutter.dev/tools/devtools/app-size). Compare the same ABI and build mode before and after a change.
 
-1. Run strict analysis and check valid and deliberately invalid calls against
-   the production declarations. A negative case passes only for the intended
-   diagnostic at the intended line. An import or tool failure fails the check.
-2. Feed real assets and small malformed variants through the production
-   decoders. Replay fixed commands with controlled time, generated identities
-   and an isolated store. Compare snapshots, typed outcomes, logs and timer
-   behavior. Run the full suite in normal order and with a fixed second seed.
-3. Verify test sensitivity on an isolated copy when introducing a critical
-   rule. Changing the Play check from `>=` to `>` must fail the 15 Energy case.
-   Redirecting completion to the active ID must fail the standby test.
-   Discard the temporary edits.
-4. Have a reviewer inspect changes to expected values, disabled checks,
-   analyzer exclusions and the verification script alongside the feature
-   diff. Attach test names, commands, versions, seeds and results to the
-   review. Coverage helps locate untested paths. Correctness depends on
-   explicit assertions.
+Run `pnpm quality:profile` on a connected physical Android device. After warm-up, repeat Room → City → Room, switch during travel and return to the original companion. Compare frame times, [CPU samples](https://docs.flutter.dev/tools/devtools/cpu-profiler) and [memory snapshots](https://docs.flutter.dev/tools/devtools/memory) before and after repeated cycles. Record the device, build, repetitions and observations. Static references alone cannot establish runtime cost or prove that a resource is never used.

@@ -9,7 +9,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color background; // Maps to shader uColorLight (e.g. Khaki #C5BEAA)
   final Color surface; // Slightly lighter/alt panel fill (e.g. #D4D99C)
   final Color
-      foreground; // Maps to shader uColorDark / Ink (e.g. Charcoal #141512)
+  foreground; // Maps to shader uColorDark / Ink (e.g. Charcoal #141512)
   final Color accent; // Copper/Amber highlight for stat labels & active states
   final Color emergency; // Crimson red (#B72828) for critical/alert banners
   final Color disabled; // Muted ink for disabled controls
@@ -77,8 +77,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     blueTerminal,
   ];
 
-  static final _hexColor =
-      RegExp(r'^(?:#|0[xX])?([a-fA-F0-9]{6}(?:[a-fA-F0-9]{2})?)$');
+  static final _hexColor = RegExp(
+    r'^(?:#|0[xX])?([a-fA-F0-9]{6}(?:[a-fA-F0-9]{2})?)$',
+  );
 
   static Color parseHex(Object? value, Color fallback) {
     if (value is! String) return fallback;
@@ -93,8 +94,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required String displayName,
     required Map<String, Object?> renderData,
   }) {
-    final background =
-        parseHex(renderData['uColorLight'], classicKhaki.background);
+    final background = parseHex(
+      renderData['uColorLight'],
+      classicKhaki.background,
+    );
     return AppPalette(
       id: id,
       displayName: displayName,

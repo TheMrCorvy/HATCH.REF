@@ -1,3 +1,4 @@
+import 'package:tamagotchi_mobile/models/identifiers.dart';
 import 'dart:ui';
 
 // Same Flame tester compatibility import as procedural_pixel_renderer_test.
@@ -13,6 +14,7 @@ import 'package:tamagotchi_mobile/plugins/main_room/main_room_scene_renderer.dar
 import 'package:tamagotchi_mobile/plugins/plugin_registry.dart';
 
 void main() {
+  final registry = PluginRegistry();
   test(
     'the closed bottom wall is seamless across the entire doorway',
     () async {
@@ -39,7 +41,7 @@ void main() {
     FlameTester(() => KaijuGame(kaijuDef: type)).testGameWidget(
       '${type.displayName} enters from below, sleeps on the mattress and leaves through the same opening',
       setUp: (game, tester) async {
-        await PluginRegistry().loadBundledPocManifest();
+        await registry.loadBundledPocManifest();
         await game.ready();
       },
       verify: (game, tester) async {
@@ -50,12 +52,16 @@ void main() {
                 .whereType<ProceduralScenarioLayerComponent>()
                 .single;
         final anchor =
-            PluginRegistry().getScenario('main_room')!.kaijuAnchorPoint;
+            registry
+                .current
+                .scenarios[const ScenarioKey('main_room')]!
+                .kaijuAnchorPoint;
         void show(
           String action,
           int revision, {
           String scene = 'main_room',
           int ms = 800,
+          int elapsedMs = 0,
         }) {
           game.updateState(
             kaijuDef: type,
@@ -65,13 +71,19 @@ void main() {
             lighting: const RoomLighting.noon(),
             doorCloseDurationMs: 1200,
             transitionDurationMs: ms,
+            elapsedTravel: Duration(milliseconds: elapsedMs),
           );
         }
 
         expect(actor.position, anchor);
         expect(room.doorOpen, 0);
+        // Reopening midway through the city exit resumes at half the distance.
+        show('walking_out', 1, scene: 'city', ms: 2200, elapsedMs: 1100);
+        final midpoint = actor.position.x;
         show('walking_out', 1, scene: 'city', ms: 2200);
-        game.update(2.2);
+        expect(actor.position.x, midpoint);
+        game.update(1.1);
+        expect(actor.position.x, midpoint - 104);
         expect(actor.position.x, lessThan(-64));
         show('fade_from_black', 2);
         expect(actor.position.y, greaterThanOrEqualTo(320));

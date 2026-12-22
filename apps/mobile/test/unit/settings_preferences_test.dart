@@ -1,3 +1,4 @@
+import 'package:tamagotchi_mobile/models/identifiers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamagotchi_mobile/state/settings_notifier.dart';
 
@@ -16,7 +17,10 @@ void main() {
       });
       expect(
         restored.toJson(),
-        const SettingsState(isMuted: true, activePaletteId: 'custom').toJson(),
+        const SettingsState(
+          isMuted: true,
+          activePaletteId: PaletteId('custom'),
+        ).toJson(),
       );
     },
   );
@@ -24,8 +28,8 @@ void main() {
     'room offset and custom preferences round trip without obsolete controls',
     () {
       final saved =
-          const SettingsState(
-            roomOffsetMs: 7200000,
+          SettingsState(
+            roomOffsetMs: RoomOffset(7200000),
             audioGain: 0,
             bootMessage: 'HELLO',
           ).toJson();

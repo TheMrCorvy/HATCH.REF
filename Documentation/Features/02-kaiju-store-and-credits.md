@@ -32,30 +32,10 @@ The dialog names the kaiju and shows the price and remaining credits. Insufficie
 
 ## 4. Transaction Logic
 
-The core logic for processing a kaiju acquisition in the store ensures that players meet the credit requirement. In the PoC, specimen designations are strictly auto-generated at adoption via `generateKaijuName(catalogItem.kaijuType)` (read-only in PoC; manual rename is unlocked in Phase 2 per [NameGeneration/01](../NameGeneration/01-name-generation-overview.md)):
+The dialog sends only a `CatalogItemId` to `buyKaiju`. The [adoption service](../../apps/mobile/lib/state/adoption.dart) derives the type and checked nonnegative price from the same catalog the shop displays. The caller cannot supply a price, group or nickname.
 
-```text
-FUNCTION processStorePurchase(currentCredits, ownedKaijus, catalogItem, currentGroupId, activeKaijuId):
-
-  // Check: Available credits
-  IF currentCredits < catalogItem.priceCredits THEN
-    RETURN Failure("Insufficient credits! Need " + catalogItem.priceCredits + ", available: " + currentCredits + ".")
-
-  // Determine nickname: strictly auto-generated via JoJo-inspired per-type pool in PoC
-  nickname = generateKaijuName(catalogItem.kaijuType)
-
-  // Create new kaiju instance
-  newKaiju = CREATE KaijuInstance WITH:
-    id = GENERATE_UNIQUE_ID()
-    kaijuType = catalogItem.kaijuType
-    groupId = currentGroupId
-    nickname = nickname
-    lastInteractionTimestamp = CURRENT_TIME()
-
-  DEBIT catalogItem.priceCredits FROM currentCredits
-  APPEND newKaiju TO ownedKaijus
-  IF activeKaijuId IS NULL THEN SET activeKaijuId = newKaiju.id
-  RETURN Success("Acquired " + nickname + " for " + catalogItem.priceCredits + " credits!", newKaiju)
-```
+1. An absent ID returns `UnknownItem` and leaves state intact. Insufficient balance returns `InsufficientFunds` with the required price and available credits and appends the warning to the log. Neither path creates a companion.
+2. After checking the balance, generate a unique local ID and a [per-type name](../NameGeneration/01-name-generation-overview.md). Tests supply both generators. The PoC group stays `solo_local`. Manual rename starts in Phase 2.
+3. Debit the catalog price once, append the new companion, select it only on first adoption and log the acquisition. Persist the snapshot and return `Purchased` with its ID and price paid. Only this outcome completes navigation.
 
 In Phase 2+, `POST /store/purchase` selects the catalog price and name on the server. Verify membership, debit the purchaser, record the ledger entry, insert the group Kaiju and set the first active selection in one transaction. The 240-credit opening grant is per player, once. Joining a group or reconnecting never grants it again.

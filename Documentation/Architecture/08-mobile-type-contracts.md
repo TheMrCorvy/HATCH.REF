@@ -1,12 +1,12 @@
 # Mobile type contracts and deterministic validation
 
-**Proposed for the offline app before Milestone 1.2.** The Android PoC still
+**Implemented for the offline app before Milestone 1.2.** The Android PoC still
 runs 1.1. The [execution plan](../../agent_prompts/Phase-1/mobile-type-contracts/README.md)
 keeps Flutter, Riverpod, Flame, manual JSON and Hive. The
 [roadmap](../Features/04-poc-scope-and-future-roadmap.md) determines when
 new mechanics and server authority begin.
 
-## What needs protection first
+## Regression coverage
 
 **Bind a care action to one companion for its entire lifetime.** A correct
 `KaijuId` type alone cannot distinguish two valid companions. Capture the ID
@@ -15,7 +15,7 @@ once and test the full sequence through the provider, state and storage.
 At revision `3a0ef16`, the existing analyzer and 67 tests passed. Isolated
 checks with Flutter 3.47.9 and Dart 3.13.7 reproduced these gaps.
 
-| Boundary                                                                                                                                                        | Observed behavior                                                                                          | Proposed check                                                                                                    |
+| Boundary                                                                                                                                                        | Observed behavior                                                                                          | Regression check                                                                                                  |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | [Room actions](../../apps/mobile/lib/features/room/logic/room_actions.dart) → [notifier](../../apps/mobile/lib/state/kaiju_state_notifier.dart)                 | Eat on A, switch after 400 ms. B eats in the city and A remains in `walking_out` even after the reset.     | Pin every callback to A. Assert both companions and the selection after each step.                                |
 | [Manifest fields](../../apps/mobile/lib/plugins/models/manifest_fields.dart) → [requirements](../../apps/mobile/lib/plugins/executors/action_requirements.dart) | `min_energy: 14.9` became 14. A string `"15"` loaded, then failed on first read.                           | Validate supported parameters before publishing the catalog. Reject fractional thresholds and report their paths. |
@@ -23,16 +23,16 @@ checks with Flutter 3.47.9 and Dart 3.13.7 reproduced these gaps.
 | [Switch](../Features/03-kaiju-inventory-and-switching.md#4-offline-switching-contract)                                                                          | An unknown ID returned silently. The caller could still navigate.                                          | Return `SwitchResult.notOwned` and preserve state.                                                                |
 
 The PoC already separates [pure transitions](../../apps/mobile/lib/state/game_transitions.dart)
-from storage, injects a wall clock and shares care checks. Extend those
-boundaries. Dart checks argument and result shapes. Decoders check data from
+from storage, injects a wall clock and shares care checks. Dart checks argument and result shapes. Decoders check data from
 outside Dart. Independent examples check values, ordering and side effects.
 
-An isolated [boundary test](../../agent_prompts/Phase-1/mobile-type-contracts/03-verification.md#step-2-replay-fixed-examples)
-passed all 1,536 combinations of awake meters and direct actions sampled
-against the bundled rules. That test exercises the executor and state update.
-The switching defect appears during asynchronous travel, which needs its own
-integration test. These temporary checks are evidence for the plan. The
-repository suite still needs the new cases.
+The [boundary test](../../apps/mobile/test/unit/care_actions_test.dart) covers
+1,536 combinations of awake meters and direct actions against the bundled
+rules. The [Room regression](../../apps/mobile/test/integration/room_action_switch_test.dart)
+checks the original target across selection and screen changes. A separate
+[replay](../../apps/mobile/test/unit/scenario_engine_test.dart) compares two
+fresh runs of concurrent trips, checks independent timers and exercises
+disposal.
 
 ## Types and ownership
 
@@ -61,10 +61,10 @@ Expose primitive values to JSON and screen text only where needed.
 
 ## One validated snapshot
 
-[PluginRegistry](../../apps/mobile/lib/plugins/plugin_registry.dart) reads
-bundles, effects, scenarios and customizations. [PluginEngine](../../apps/mobile/lib/engines/plugin_engine.dart)
-separately reads visibility and routing metadata. Join the two before the
-room consumes them. Preserve both asset formats.
+[PluginEngine](../../apps/mobile/lib/engines/plugin_engine.dart) loads both
+the bundled manifest and the public response. [PluginRegistry](../../apps/mobile/lib/plugins/plugin_registry.dart)
+validates them together. The application injects the resulting snapshot
+into the provider scope before rendering the first screen.
 
 1. Decode `Object?` at each boundary. Keep the [offline defaults](../Plugins/01-plugin-architecture-overview.md#offline-manifest-decoding)
    for missing and null optional fields. Validate present values, supported
@@ -90,8 +90,7 @@ room consumes them. Preserve both asset formats.
 
 ## Function contracts
 
-The following signatures describe the intended public operations. Keep each
-implementation on its existing owner. Require named parameters for multiple
+The following signatures describe the public operations on [KaijuStateNotifier](../../apps/mobile/lib/state/kaiju_state_notifier.dart). Require named parameters for multiple
 inputs. Reserve nullable returns for real absence, such as an empty roster.
 
 ```dart
@@ -114,7 +113,7 @@ on the notifier unless a second implementation needs the interface.
 | Operation                           | Required inputs                                                                 | Return and guarantees                                                                                                                                                                                                                                    |
 | ----------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `decodeSnapshot`                    | `Object? manifest`, `Object? publicResponse`                                    | `PluginSnapshot` or a path-specific format error. No publication during decoding.                                                                                                                                                                        |
-| `resolveCare`                       | `KaijuInstance target`, `ActionKey key`, `PluginSnapshot snapshot`              | Sealed `CareDecision` with `ReadyHere(UserAction)`, `TravelTo(UserAction, ScenarioKey, TravelTiming)` or `Blocked(CareBlock)`. The room and command use the same decision.                                                                               |
+| `resolveCare`                       | `KaijuInstance target`, `ActionKey key`, `PluginSnapshot snapshot`              | Sealed `CareDecision` with `ReadyHere(UserAction)`, `TravelTo(UserAction, ScenarioKey)` or `Blocked(CareBlock, String)`. The action carries `TravelTiming`. The room and command use the same decision.                                                  |
 | `GenericUserActionExecutor.execute` | `KaijuInstance target`, `UserAction action`                                     | Pure `CareEffect` with `StatDelta requested`, `String messageTemplate` and either a transient animation with reset duration or a persistent `SleepConfig`. Routing belongs to the accepted decision.                                                     |
 | `GameState.applyAction`             | `KaijuId target`, `CareEffect effect`, `DateTime now`                           | Return `({GameState next, Applied outcome})` for the verified owned target. Clamp once, derive actual changes and format the log from the same values.                                                                                                   |
 | `executePluginAction`               | `ActionKey` from the button                                                     | Complete once with `Applied(KaijuId target, StatDelta actual, ScenarioKey destination, String message)`, `Rejected(CareBlock cause, String message)` or `NoCompanion`. Only success carries effects.                                                     |

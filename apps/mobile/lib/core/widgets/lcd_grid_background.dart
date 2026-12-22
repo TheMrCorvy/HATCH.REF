@@ -22,21 +22,22 @@ class LcdGridBackground extends StatelessWidget {
         painter: _LcdGridPainter(
           gridColor: palette.foreground.withValues(alpha: 0.06),
         ),
-        child: showOuterFrame
-            ? Container(
-                margin: const EdgeInsets.all(6.0),
-                decoration: BoxDecoration(
-                  border: Border.all(color: palette.foreground, width: 2.0),
-                ),
-                padding: const EdgeInsets.all(2.0),
-                child: Container(
+        child:
+            showOuterFrame
+                ? Container(
+                  margin: const EdgeInsets.all(6.0),
                   decoration: BoxDecoration(
-                    border: Border.all(color: palette.foreground, width: 1.0),
+                    border: Border.all(color: palette.foreground, width: 2.0),
                   ),
-                  child: child,
-                ),
-              )
-            : child,
+                  padding: const EdgeInsets.all(2.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: palette.foreground, width: 1.0),
+                    ),
+                    child: child,
+                  ),
+                )
+                : child,
       ),
     );
   }
@@ -49,9 +50,10 @@ class _LcdGridPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = gridColor
-      ..strokeWidth = 1.0;
+    final paint =
+        Paint()
+          ..color = gridColor
+          ..strokeWidth = 1.0;
 
     const double step = 6.0;
     for (double x = 0; x < size.width; x += step) {

@@ -1,26 +1,22 @@
-import '../../models/kaiju_state.dart';
+import '../../models/core_stats.dart';
 
 String actionMessage(
   String template,
-  KaijuInstance kaiju, {
-  required int hungerDelta,
-  required int energyDelta,
-  required int happinessDelta,
+  String nickname, {
+  required StatDelta requested,
+  required StatDelta actual,
 }) {
   final changes = <String>[];
-  void add(String name, int current, int delta) {
+  void add(String name, int delta, int applied) {
     if (delta == 0) return;
-    final actual = (current + delta).clamp(0, 100) - current;
-    final sign = actual > 0 ? '+' : '';
-    changes.add('$name $sign$actual%');
+    final sign = applied > 0 ? '+' : '';
+    changes.add('$name $sign$applied%');
   }
 
-  if (template.contains('{changes}')) {
-    add('Fullness', kaiju.hunger, hungerDelta);
-    add('Energy', kaiju.energy, energyDelta);
-    add('Joy', kaiju.happiness, happinessDelta);
-  }
+  add('Fullness', requested.hunger, actual.hunger);
+  add('Energy', requested.energy, actual.energy);
+  add('Joy', requested.happiness, actual.happiness);
   return template
       .replaceAll('{changes}', changes.isEmpty ? '' : '${changes.join(', ')}.')
-      .replaceAll('{nickname}', kaiju.nickname);
+      .replaceAll('{nickname}', nickname);
 }

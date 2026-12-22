@@ -1,3 +1,4 @@
+import 'package:tamagotchi_mobile/plugins/plugin_registry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,9 +16,13 @@ void main() {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final snapshot = await PluginRegistry().loadBundledPocManifest();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [activeKaijuProvider.overrideWithValue(null)],
+        overrides: [
+          pluginRegistryProvider.overrideWithValue(snapshot),
+          activeKaijuProvider.overrideWithValue(null),
+        ],
         child: MaterialApp(
           home: Scaffold(body: SettingsScreen(onViewGrowth: (_) {})),
         ),

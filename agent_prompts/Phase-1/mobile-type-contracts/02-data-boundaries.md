@@ -58,11 +58,10 @@ change of zero. Test with `test/unit/care_actions_test.dart`,
    a validated `UserAction` and the explicit target snapshot. Eliminate
    parameter map lookups from the room and direct executor, the implicit
    global registry read and unused `triggeredAt` argument. Supply real time
-   to state transitions that actually use it. Retain existing autonomous
-   evaluator tests without enabling autonomous gameplay.
+   to state transitions that actually use it. Keep autonomous gameplay
+   deferred. At `07d0490` no tests import the autonomous evaluator.
 
-Extend `test/unit/plugin_manifest_validation_test.dart` and add
-`test/unit/plugin_snapshot_test.dart`. Use the shipped manifest plus both
+Extend `test/unit/plugin_manifest_validation_test.dart` with snapshot replacement cases. Use the shipped manifest plus both
 `assets/plugin_data/` records. Mutate one field per case. Cover duplicate
 keys, mismatched owner, dangling scenario, unsupported restriction,
 fractional minimum, wrong door duration type and conflicting target.

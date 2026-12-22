@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/dotted_divider.dart';
 import '../../../core/widgets/retro_button.dart';
-import '../../../plugins/executors/generic_customization_renderer.dart';
-import '../../../plugins/models/customization_plugin_config.dart';
 import '../../../plugins/plugin_registry.dart';
 import '../../../state/settings_notifier.dart';
 import 'boot_message_dialog.dart';
@@ -17,12 +15,8 @@ class CustomizationPanel extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final controls = ref.read(settingsProvider.notifier);
     final registry = ref.watch(pluginRegistryProvider);
-    final themes = registry.getCustomizationsByCategory(
-      CustomizationCategory.palette,
-    );
-    final presets = registry.getCustomizationsByCategory(
-      CustomizationCategory.bootMessage,
-    );
+    final themes = registry.palettes;
+    final presets = registry.greetings;
     return DefaultTextStyle(
       style: Theme.of(context).textTheme.bodySmall!,
       child: Column(
@@ -57,7 +51,7 @@ class CustomizationPanel extends ConsumerWidget {
             children:
                 presets.map((preset) {
                   final message = SettingsState.normalizeBootMessage(
-                    GenericCustomizationRenderer.resolveBootMessage(preset),
+                    preset.message,
                   );
                   return RetroButton(
                     label: preset.displayName,

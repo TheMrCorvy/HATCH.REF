@@ -1,3 +1,4 @@
+import '../../../models/care_outcome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/camera_reticle_overlay.dart';
@@ -46,10 +47,15 @@ class SwapScreen extends ConsumerWidget {
                         ref
                             .read(settingsProvider.notifier)
                             .triggerKeystrokeFeedback();
-                        ref
+                        final result = ref
                             .read(gameStateProvider.notifier)
                             .switchActiveKaiju(kaiju.id);
-                        onDeployedNavigateToRoom();
+                        switch (result) {
+                          case SwitchResult.selected:
+                            onDeployedNavigateToRoom();
+                          case SwitchResult.notOwned:
+                            return;
+                        }
                       },
                     );
                   },

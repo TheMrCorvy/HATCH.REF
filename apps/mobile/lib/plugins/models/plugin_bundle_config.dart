@@ -1,9 +1,10 @@
+import '../../models/identifiers.dart';
 import 'package:flutter/foundation.dart';
 import 'manifest_fields.dart';
 
 @immutable
 class PluginBundleConfig {
-  final String id;
+  final BundleId id;
   final String displayName;
   final String? description;
   final bool isEnabled;
@@ -23,7 +24,7 @@ class PluginBundleConfig {
 
   factory PluginBundleConfig.fromJson(Map<String, Object?> json) {
     return PluginBundleConfig(
-      id: json.identifier,
+      id: BundleId(json.identifier),
       displayName: json.displayName,
       description: json.optional<String>('description'),
       isEnabled: json.enabled,

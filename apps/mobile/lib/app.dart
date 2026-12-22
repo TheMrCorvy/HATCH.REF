@@ -11,7 +11,7 @@ import 'features/settings/view/settings_screen.dart';
 import 'features/store/view/kaiju_store_screen.dart';
 import 'features/switch/view/swap_screen.dart';
 import 'plugins/executors/generic_customization_renderer.dart';
-import 'plugins/models/customization_plugin_config.dart';
+
 import 'plugins/plugin_registry.dart';
 import 'state/inventory_notifier.dart';
 import 'state/settings_notifier.dart';
@@ -64,9 +64,7 @@ class _UnixTamagotchiAppState extends ConsumerState<UnixTamagotchiApp> {
             ? AppTab.shop
             : AppTab.room);
 
-    final palettePlugins = registry.getCustomizationsByCategory(
-      CustomizationCategory.palette,
-    );
+    final palettePlugins = registry.palettes;
     final activePalette = GenericCustomizationRenderer.resolvePalette(
       activePaletteId: activePaletteId,
       palettePlugins: palettePlugins,

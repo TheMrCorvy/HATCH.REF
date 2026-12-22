@@ -1,9 +1,12 @@
+import '../models/identifiers.dart';
 import 'terminal_log.dart';
 import '../plugins/models/sleep_config.dart';
 import '../models/game_state.dart';
 import '../models/boot_message.dart';
 import '../models/kaiju_state.dart';
-import '../plugins/models/action_plugin_config.dart';
+import '../models/care_outcome.dart';
+import '../plugins/executors/action_message.dart';
+import '../plugins/executors/generic_user_action_executor.dart';
 import 'stat_decay_calculator.dart';
 
 GameState restoreGame(
@@ -36,7 +39,7 @@ GameState restoreGame(
 
   final restored = loaded.copyWith(
     activeKaijuId: selectedId,
-    ownedKaijus: List.unmodifiable(decayedKaijus),
+    ownedKaijus: decayedKaijus,
   );
   return restored.copyWith(
     terminalLogs: [
@@ -48,36 +51,49 @@ GameState restoreGame(
 
 extension GameTransitions on GameState {
   GameState replaceSpecimen(KaijuInstance specimen) => copyWith(
-    ownedKaijus: List.unmodifiable(
-      ownedKaijus.map(
-        (existing) => existing.id == specimen.id ? specimen : existing,
-      ),
-    ),
+    ownedKaijus: [
+      for (final existing in ownedKaijus)
+        existing.id == specimen.id ? specimen : existing,
+    ],
   );
 
-  GameState applyAction(
-    KaijuInstance kaiju,
-    ActionResult result,
-    DateTime now,
-  ) {
-    final logs = logsWith(result.message);
-    if (!result.success) return copyWith(terminalLogs: logs);
-    final updatedKaiju = kaiju.copyWith(
-      hunger: kaiju.hunger + result.hungerDelta,
-      energy: kaiju.energy + result.energyDelta,
-      happiness: kaiju.happiness + result.happinessDelta,
-      currentActionState: result.animationSequence,
-      sleepCheckpoint:
-          result.animationSequence == 'sleeping'
-              ? now.add(result.duration)
-              : null,
+  KaijuInstance companion(KaijuId id) =>
+      ownedKaijus.firstWhere((k) => k.id == id);
+
+  ({GameState next, Applied outcome}) applyAction({
+    required KaijuId target,
+    required CareEffect effect,
+    required DateTime now,
+  }) {
+    final kaiju = companion(target);
+    final (:after, :actual) = kaiju.stats.apply(effect.requested);
+    final message = actionMessage(
+      effect.messageTemplate,
+      kaiju.nickname,
+      requested: effect.requested,
+      actual: actual,
+    );
+    final (animation, checkpoint) = switch (effect.presentation) {
+      Transient(:final animation) => (animation, null),
+      Sleeping(:final config) => ('sleeping', now.add(config.entry)),
+    };
+    final updated = kaiju.copyWith(
+      hunger: after.hunger,
+      energy: after.energy,
+      happiness: after.happiness,
+      currentActionState: animation,
+      sleepCheckpoint: checkpoint,
       actionRevision: kaiju.actionRevision + 1,
-      activeScenarioId: result.targetScenarioId,
       lastInteractionTimestamp: now,
     );
-
-    return replaceSpecimen(
-      updatedKaiju,
-    ).copyWith(credits: credits + result.creditsEarned, terminalLogs: logs);
+    return (
+      next: replaceSpecimen(updated).copyWith(terminalLogs: logsWith(message)),
+      outcome: Applied(
+        target: target,
+        actual: actual,
+        destination: updated.activeScenarioId,
+        message: message,
+      ),
+    );
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,7 @@ class DitheredViewport extends StatefulWidget {
   final RoomLighting lighting;
   final SleepConfig sleep;
   final Duration? remainingEntry;
+  final Duration elapsedTravel;
 
   const DitheredViewport({
     super.key,
@@ -36,6 +38,7 @@ class DitheredViewport extends StatefulWidget {
     this.lighting = const RoomLighting.noon(),
     this.sleep = const SleepConfig(),
     this.remainingEntry,
+    this.elapsedTravel = Duration.zero,
   });
 
   @override
@@ -56,7 +59,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
       sleep: widget.sleep,
       actionRevision: widget.actionRevision,
     );
-    _loadShader();
+    unawaited(_loadShader());
   }
 
   Future<void> _loadShader() async {
@@ -83,6 +86,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
       scenarioKey: widget.scenarioKey,
       lighting: widget.lighting,
       remainingEntry: widget.remainingEntry,
+      elapsedTravel: widget.elapsedTravel,
       actionRevision: widget.actionRevision,
       doorCloseDurationMs: widget.doorCloseDurationMs,
       transitionDurationMs: widget.transitionDurationMs,
@@ -110,15 +114,29 @@ class _DitheredViewportState extends State<DitheredViewport> {
             ),
           ),
         ),
-        IgnorePointer(
-          child: AnimatedOpacity(
-            opacity: widget.action == 'fade_to_black' ? 1 : 0,
-            duration: Duration(milliseconds: widget.transitionDurationMs),
-            curve: Curves.linear,
-            child: const ColoredBox(color: Colors.black),
-          ),
-        ),
+        if (widget.action == 'fade_to_black' ||
+            widget.action == 'fade_from_black')
+          _fade(),
       ],
+    );
+  }
+
+  Widget _fade() {
+    final darkening = widget.action == 'fade_to_black';
+    final duration = Duration(milliseconds: widget.transitionDurationMs);
+    final elapsed = widget.elapsedTravel;
+    final progress = elapsed.inMicroseconds / duration.inMicroseconds;
+    return IgnorePointer(
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(widget.actionRevision),
+        tween: Tween(
+          begin: darkening ? progress : 1 - progress,
+          end: darkening ? 1 : 0,
+        ),
+        duration: duration - elapsed,
+        builder: (_, value, child) => Opacity(opacity: value, child: child),
+        child: const ColoredBox(color: Colors.black),
+      ),
     );
   }
 }
