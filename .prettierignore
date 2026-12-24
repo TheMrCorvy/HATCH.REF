@@ -14,3 +14,9 @@
 **/web/
 **/node_modules/
 artifacts/
+
+# Preserve upstream skill files and the generated skills lockfile.
+/.agents/skills/flutter-build-responsive-layout/
+/.agents/skills/game-feel/
+/.agents/skills/game-ui-ux/
+/skills-lock.json

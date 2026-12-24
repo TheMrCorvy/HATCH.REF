@@ -20,6 +20,19 @@ The [root scripts](../../package.json) stop at the first failure. Fix it and rer
 | `pnpm quality:test`    | Runs all Flutter tests twice without resolving dependencies, first in default order and then with seed 17.                                       |
 | `pnpm quality:usage`   | Checks reachability and reviewed unused declarations. Reports large repeated function bodies and branching for review.                           |
 
+### Shared game design skills
+
+The [game design skills](../../AGENTS.md#game-design-skills) live in
+`.agents/skills/` and work from a checkout without a global install.
+Claude Code uses short entries in `.claude/skills/` that link to the same files.
+Other harnesses can follow the links in `AGENTS.md`.
+
+[skills-lock.json](../../skills-lock.json) pins the source commits and content
+hashes. To restore the shared copies, run
+`pnpm dlx skills@1.12.2 install --agent universal --frozen-lockfile`.
+Prettier skips these upstream files and the generated lockfile. Review the
+[third-party notices](../../.agents/skills/THIRD_PARTY_NOTICES.txt) when updating skills.
+
 ## 2. Continuous integration
 
 [Mobile quality](../../.github/workflows/ci.yml) runs on pull requests and pushes to `master`. It uses read-only repository permissions, a frozen pnpm install, the same `pnpm quality` command and a final diff on both lockfiles. Configure branch protection separately if a passing job must be required to merge. The workflow performs no deployment or signing.

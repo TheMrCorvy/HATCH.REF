@@ -5,6 +5,18 @@
 
 ---
 
+## Game design skills
+
+For game UI work, read the relevant shared skills below. If your harness
+doesn't discover skills automatically, open the linked files directly.
+
+- Use [game-ui-ux](.agents/skills/game-ui-ux/SKILL.md) for readable stat meters, menus, safe areas and navigation.
+- Use [game-feel](.agents/skills/game-feel/SKILL.md) for button feedback, Kaiju reactions and animation timing.
+- Use [flutter-build-responsive-layout](.agents/skills/flutter-build-responsive-layout/SKILL.md) for Flutter constraints, screen sizes and overflow.
+
+Adapt examples to Flutter and Flame. The [design system](Documentation/Design/01-design-system-and-theming.md)
+and the relevant feature specs take precedence over the examples.
+
 ## Android emulator access
 
 For game UI, rendering and interaction work, use the shared
