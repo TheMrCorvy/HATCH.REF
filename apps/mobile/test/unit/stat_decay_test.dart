@@ -82,7 +82,7 @@ void main() {
       expect(result.happiness, 74);
     });
 
-    test('clamps all core stats at 0 without throwing failure in PoC', () {
+    test('clamps all core stats at 0 after prolonged inactivity', () {
       final kaiju = KaijuInstance(
         id: const KaijuId('k1'),
         kaijuType: const KaijuTypeKey('godzilla'),

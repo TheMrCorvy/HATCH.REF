@@ -41,7 +41,7 @@ void main() {
     FlameTester(() => KaijuGame(kaijuDef: type)).testGameWidget(
       '${type.displayName} enters from below, sleeps on the mattress and leaves through the same opening',
       setUp: (game, tester) async {
-        await registry.loadBundledPocManifest();
+        await registry.loadBundledManifest();
         await game.ready();
       },
       verify: (game, tester) async {

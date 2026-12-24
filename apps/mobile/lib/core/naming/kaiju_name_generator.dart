@@ -1,7 +1,7 @@
 import 'dart:math';
 
 /// Designations grouped by specimen type and rarity.
-const Map<String, List<String>> pocCommonNamePools = {
+const Map<String, List<String>> commonNamePools = {
   'godzilla': [
     'CRAZY_DIAMOND',
     'SILVER_CHARIOT',
@@ -25,7 +25,7 @@ const Map<String, List<String>> pocCommonNamePools = {
   ],
 };
 
-const Map<String, List<String>> pocRareNamePools = {
+const Map<String, List<String>> rareNamePools = {
   'godzilla': [
     'CRAZY_DIAMOND_PULSE',
     'CRAZY_DIAMOND_ECHO',
@@ -55,20 +55,20 @@ const Map<String, List<String>> pocRareNamePools = {
   ],
 };
 
-const Map<String, List<String>> pocLegendaryNamePools = {
+const Map<String, List<String>> legendaryNamePools = {
   'cyber_godzilla': ['GOLD_EXPERIENCE_REQUIEM'],
 };
 
 String _namePoolKey(String type) =>
-    pocCommonNamePools.containsKey(type) ? type : 'godzilla';
+    commonNamePools.containsKey(type) ? type : 'godzilla';
 
 /// Returns all valid designations for [kaijuType] (used by tests and validation).
 List<String> getPoolForKaijuType(String kaijuType) {
   final normalized = _namePoolKey(kaijuType);
   return [
-    ...pocCommonNamePools[normalized]!,
-    ...pocRareNamePools[normalized]!,
-    ...?pocLegendaryNamePools[normalized],
+    ...commonNamePools[normalized]!,
+    ...rareNamePools[normalized]!,
+    ...?legendaryNamePools[normalized],
   ];
 }
 
@@ -80,9 +80,9 @@ String generateKaijuName(String kaijuType, {Random? random}) {
   final normalized = _namePoolKey(kaijuType);
 
   final roll = rng.nextDouble();
-  final legendaryPool = pocLegendaryNamePools[normalized];
-  final rarePool = pocRareNamePools[normalized]!;
-  final commonPool = pocCommonNamePools[normalized]!;
+  final legendaryPool = legendaryNamePools[normalized];
+  final rarePool = rareNamePools[normalized]!;
+  final commonPool = commonNamePools[normalized]!;
 
   if (roll >= 0.95 && legendaryPool != null && legendaryPool.isNotEmpty) {
     return legendaryPool[rng.nextInt(legendaryPool.length)];

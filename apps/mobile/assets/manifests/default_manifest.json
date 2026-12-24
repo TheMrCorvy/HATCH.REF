@@ -4,7 +4,7 @@
         {
             "id": "core_base",
             "display_name": "Core Habitat & Care Pack",
-            "description": "Bundled offline PoC plugin bundle for habitat room, core care actions, and terminal customizations.",
+            "description": "Offline plugins for the habitat, core care actions, and terminal customizations.",
             "is_enabled": true
         }
     ],

@@ -149,7 +149,7 @@ void main() {
       },
     );
 
-    testWidgets('RetroBottomNav renders all 4 PoC tabs and reports selection', (
+    testWidgets('RetroBottomNav renders all four tabs and reports selection', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(320, 640);

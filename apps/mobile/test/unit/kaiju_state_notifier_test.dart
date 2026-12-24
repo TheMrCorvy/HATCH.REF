@@ -16,7 +16,7 @@ void main() {
     storage = OfflineStorageService();
     game = KaijuStateNotifier(
       storage: storage,
-      registry: await PluginRegistry().loadBundledPocManifest(),
+      registry: await PluginRegistry().loadBundledManifest(),
       adoption: fixedAdoption(),
       now: () => now,
     );

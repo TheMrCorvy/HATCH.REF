@@ -16,7 +16,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final snapshot = await PluginRegistry().loadBundledPocManifest();
+    final snapshot = await PluginRegistry().loadBundledManifest();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

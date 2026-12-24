@@ -41,7 +41,7 @@ void main() {
     final game = KaijuStateNotifier(
       storage: storage,
       adoption: fixedAdoption(),
-      registry: await PluginRegistry().loadBundledPocManifest(),
+      registry: await PluginRegistry().loadBundledManifest(),
       now: () => now,
     );
     addTearDown(game.dispose);

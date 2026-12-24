@@ -10,7 +10,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late PluginSnapshot snapshot;
   setUp(() async {
-    snapshot = await PluginRegistry().loadBundledPocManifest();
+    snapshot = await PluginRegistry().loadBundledManifest();
   });
   testWidgets('independent trips replay identically after switching back', (
     tester,

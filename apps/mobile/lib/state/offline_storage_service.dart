@@ -7,7 +7,7 @@ import '../models/game_state.dart';
 import 'dart:convert';
 
 class OfflineStorageService {
-  static const String boxName = 'tamagotchi_poc_box';
+  static const String boxName = 'tamagotchi_offline_box';
   static const String gameStateKey = 'game_state_json';
   static const String settingsStateKey = 'settings_state_json';
 

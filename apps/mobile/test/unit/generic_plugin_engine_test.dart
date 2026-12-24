@@ -11,7 +11,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late PluginSnapshot snapshot;
   setUpAll(() async {
-    snapshot = await PluginRegistry().loadBundledPocManifest();
+    snapshot = await PluginRegistry().loadBundledManifest();
   });
   final k = KaijuInstance(
     id: const KaijuId('k1'),

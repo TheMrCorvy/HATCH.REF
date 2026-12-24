@@ -28,7 +28,7 @@ void main() {
     manifest =
         jsonDecode(
               await rootBundle.loadString(
-                'assets/manifests/poc_default_manifest.json',
+                'assets/manifests/default_manifest.json',
               ),
             )
             as Json;

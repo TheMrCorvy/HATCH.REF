@@ -26,7 +26,7 @@ class _AssetReferences extends RecursiveAstVisitor<void> {
 }
 
 /// Check Flutter packaging, direct references and local manifest paths.
-/// Missing sprite files intentionally select the PoC procedural renderer.
+/// Missing sprite files intentionally select the procedural renderer.
 void main() {
   final pub = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
   final flutter = pub['flutter'] as YamlMap;

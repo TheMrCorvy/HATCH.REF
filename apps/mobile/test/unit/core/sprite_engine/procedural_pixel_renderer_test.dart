@@ -15,7 +15,7 @@ void main() {
     flameGame.testGameWidget(
       '${type.displayName} stays on the lower street through all poses',
       setUp: (game, tester) async {
-        await registry.loadBundledPocManifest();
+        await registry.loadBundledManifest();
         await game.world.ensureAdd(specimen);
       },
       verify: (game, tester) async {

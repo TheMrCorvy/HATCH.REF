@@ -19,7 +19,7 @@ void main() {
   );
   late PluginSnapshot snapshot;
   setUpAll(() async {
-    snapshot = await PluginRegistry().loadBundledPocManifest();
+    snapshot = await PluginRegistry().loadBundledManifest();
   });
 
   test('1,536 awake cases use matching care and clamp exactly once', () {

@@ -9,7 +9,7 @@ class PluginRegistry {
   PluginSnapshot get current =>
       _current ??
       (throw StateError('Load plugin data before starting the app'));
-  Future<PluginSnapshot> loadBundledPocManifest() async {
+  Future<PluginSnapshot> loadBundledManifest() async {
     final (:manifest, :publicResponse) = await PluginEngine().load();
     replace(manifest: manifest, publicResponse: publicResponse);
     return current;

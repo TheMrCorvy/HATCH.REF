@@ -18,7 +18,7 @@ void main() {
   testWidgets('resume catches up the sky and sleepers before the next timer', (
     tester,
   ) async {
-    final snapshot = await PluginRegistry().loadBundledPocManifest();
+    final snapshot = await PluginRegistry().loadBundledManifest();
     final storage = OfflineStorageService();
     var now = DateTime(2026, 12, 19, 5, 59, 55);
     final active = KaijuInstance(

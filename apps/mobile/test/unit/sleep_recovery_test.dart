@@ -10,7 +10,7 @@ import 'package:tamagotchi_mobile/state/offline_storage_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final registry = PluginRegistry();
-  setUpAll(() => registry.loadBundledPocManifest());
+  setUpAll(() => registry.loadBundledManifest());
   Future<void> wakeAndTravel(WidgetTester tester) async {
     for (final ms in [1800, 2200, 800, 800]) {
       await tester.pump(Duration(milliseconds: ms));

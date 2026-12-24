@@ -15,7 +15,7 @@ void main() {
   testWidgets(
     'a meal finishes on the traveler after Room closes and selection changes',
     (tester) async {
-      final snapshot = await PluginRegistry().loadBundledPocManifest();
+      final snapshot = await PluginRegistry().loadBundledManifest();
       final storage = OfflineStorageService();
       final now = tester.binding.clock.now;
       final first = KaijuInstance(

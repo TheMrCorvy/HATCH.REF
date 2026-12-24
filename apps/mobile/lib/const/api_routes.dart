@@ -1,4 +1,4 @@
-/// API paths used by the local PoC facade and future backend client.
+/// API paths used by the offline backend.
 enum ApiRoute {
   plugins('/plugins');
 

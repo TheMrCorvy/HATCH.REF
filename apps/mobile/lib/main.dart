@@ -11,7 +11,7 @@ Future<void> main() async {
 
   final storage = await OfflineStorageService.initialize();
 
-  final snapshot = await PluginRegistry().loadBundledPocManifest();
+  final snapshot = await PluginRegistry().loadBundledManifest();
 
   runApp(
     ProviderScope(
