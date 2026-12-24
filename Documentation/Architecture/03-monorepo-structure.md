@@ -86,3 +86,26 @@ Add the Supabase client in Phase 2 and `in_app_purchase` in Phase 4. The PoC doe
 ## Starting the mobile app
 
 Run `pnpm start` from the monorepo root (`HATCH_REF`) to launch the Android app on Windows. The command must run from this directory because pnpm needs the root `package.json` before it can invoke the launcher; running it from the parent folder fails before the launcher starts. The root script reuses a connected Android target or starts a configured Android emulator, waits for it to connect, and then runs Flutter from `apps/mobile`; if emulator startup or detection fails, it makes at most two startup attempts before returning the error. When multiple emulators are configured, it starts the first one unless `ANDROID_AVD` selects another by emulator ID.
+
+## Agent access to the Android emulator
+
+The [emulator tools](../../tools/emulator/) run on the agent's host. The root
+`pnpm emu` command and the local stdio MCP server share one set of commands,
+Zod input schemas and ADB operations. This keeps terminal-only agents and MCP
+clients on the same device selection and input rules. The server uses the
+official Node MCP SDK. Neither development dependency ships in the APK.
+
+The controller builds the debug APK with Flutter and installs it with ADB,
+preserving the offline save. It captures the Android display so the Flutter
+interface and the shader output are visible together. The accessibility tree
+can help locate controls but cannot describe arbitrary pixels drawn by Flame.
+Each workspace needs its own emulator. See the [setup and verification guide](../DevOps/03-emulator-control.md).
+
+On Windows a detached SDK launcher could open a console for QEMU. Closing
+that console also shut down the emulator. The agent tools now launch the SDK
+through a short-lived, hidden PowerShell process with a hidden console and
+redirected logs. The graphical emulator remains visible by default.
+The controller checks launcher liveness before assigning a new session.
+Agents close only sessions they booted, using the serial and ADB transport ID
+returned by startup. Cleanup belongs to the task because an MCP server may
+span tasks and each CLI command runs in a separate process.

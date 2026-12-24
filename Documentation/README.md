@@ -101,7 +101,8 @@ Documentation/
 │
 └── DevOps/                                # Continuous Integration, testing & deployment
     ├── 01-github-actions-ci-cd.md         # Flutter analyze, test & CI pipeline
-    └── 02-build-and-release-pipeline.md   # Flutter App Bundle builds & Play Store tracks
+    ├── 02-build-and-release-pipeline.md   # Flutter App Bundle builds & Play Store tracks
+    └── 03-emulator-control.md             # Local agent MCP and CLI controls
 ```
 
 ---

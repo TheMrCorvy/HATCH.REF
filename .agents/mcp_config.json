@@ -1,0 +1,9 @@
+{
+    "mcpServers": {
+        "emulator": {
+            "command": "node",
+            "timeoutSeconds": 750,
+            "args": ["tools/emulator/server.mjs"]
+        }
+    }
+}

@@ -5,6 +5,17 @@
 
 ---
 
+## Android emulator access
+
+For game UI, rendering and interaction work, use the shared
+[emulator-control skill](.agents/skills/emulator-control/SKILL.md).
+The project's `emulator` MCP server and `pnpm emu` commands can both inspect
+and control a local Android emulator. Start with `pnpm emu doctor`.
+When `emulator_start` or `pnpm emu start` returns `started: true`, retain its
+`session`. Before finishing, even on failure, automatically stop that session
+with `emulator_stop` or `pnpm emu stop <session>` and close any terminals you
+opened for the task. Leave pre-existing emulators and user terminals open.
+
 ## Universal Laws (Mandatory for Every Agent)
 
 ### Law 0: Engineering Best Practices

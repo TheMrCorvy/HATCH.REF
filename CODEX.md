@@ -27,6 +27,9 @@ navigation and working guidance without replacing that contract.
 
 ## Codex workflow
 
+- For Android screenshots and game interaction, follow the shared
+  [emulator-control skill](.agents/skills/emulator-control/SKILL.md) using
+  the project `emulator` MCP server or `pnpm emu` from the repository root.
 - Start by identifying the requested outcome, the relevant app/package, and
   the governing documentation. In this monorepo, mobile application source is
   under `apps/mobile/`; do not assume a root-level Flutter project.

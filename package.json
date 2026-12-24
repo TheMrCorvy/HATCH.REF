@@ -3,6 +3,7 @@
     "private": true,
     "packageManager": "pnpm@11.1.1",
     "scripts": {
+        "emu": "node tools/emulator/cli.mjs",
         "start": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/start-mobile.ps1",
         "quality": "pnpm run quality:prepare && pnpm run format:check && pnpm run quality:analyze && pnpm run quality:test && pnpm run quality:usage",
         "quality:prepare": "cd apps/mobile && flutter pub get --enforce-lockfile",
@@ -19,6 +20,8 @@
         "format:prettier:check": "prettier --check \"**/*.{md,json,yaml,yml}\""
     },
     "devDependencies": {
-        "prettier": "3.10.3"
+        "@modelcontextprotocol/server": "2.6.0",
+        "prettier": "3.10.3",
+        "zod": "4.6.7"
     }
 }

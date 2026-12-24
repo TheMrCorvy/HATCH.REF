@@ -5,6 +5,10 @@
 
 ---
 
+For Android screenshots and game interaction, follow the shared
+[emulator-control skill](.agents/skills/emulator-control/SKILL.md) using
+the project `emulator` MCP server or `pnpm emu` from the repository root.
+
 ## 1. Golden Rules for Every Agent
 
 1. **`Documentation/` is the Single Source of Truth**:

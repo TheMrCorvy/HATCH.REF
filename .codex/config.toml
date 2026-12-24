@@ -1,0 +1,4 @@
+[mcp_servers.emulator]
+command = "node"
+args = ["tools/emulator/server.mjs"]
+tool_timeout_sec = 750
