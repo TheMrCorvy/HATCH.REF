@@ -1,12 +1,14 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { commands } from "./commands.mjs";
+import { labTools } from "../lab/commands.mjs";
 
 serveStdio(() => {
     const server = new McpServer({ name: "emulator", version: "1.0.0" });
-    for (const { name, description, inputSchema, run } of Object.values(
-        commands
-    )) {
+    for (const { name, description, inputSchema, run } of [
+        ...Object.values(commands),
+        ...labTools,
+    ]) {
         server.registerTool(
             name,
             { description, inputSchema },
@@ -22,7 +24,7 @@ serveStdio(() => {
                             mimeType: "image/png",
                             data: png.toString("base64"),
                         });
-                    return { content };
+                    return { content, isError: result.passed === false };
                 } catch (error) {
                     return {
                         isError: true,

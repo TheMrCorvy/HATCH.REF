@@ -62,7 +62,7 @@ export async function run(file, args, timeout = 15000, encoding = "utf8") {
     }
 }
 
-// Only fixed Flutter commands go through cmd.exe to run the Windows batch file.
+// Windows batch arguments must be fixed strings or shell-safe encoded values.
 export function flutter(args, timeout) {
     return windows
         ? run("cmd.exe", ["/d", "/c", "flutter.bat", ...args], timeout)

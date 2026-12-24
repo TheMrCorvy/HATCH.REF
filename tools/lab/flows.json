@@ -1,0 +1,106 @@
+{
+    "sleep": {
+        "scenario": "room",
+        "steps": [
+            {
+                "stats": {
+                    "energy": 0
+                },
+                "expect": {
+                    "energy": 0
+                }
+            },
+            {
+                "tap": "SLEEP",
+                "expect": {
+                    "currentActionState": "sleeping",
+                    "energy": 1,
+                    "hunger": 70
+                }
+            },
+            {
+                "advance": 19,
+                "expect": {
+                    "energy": 16,
+                    "hunger": 70,
+                    "currentActionState": "sleeping"
+                }
+            },
+            {
+                "advance": 28800,
+                "expect": {
+                    "energy": 100,
+                    "hunger": 30,
+                    "happiness": 32
+                }
+            }
+        ]
+    },
+    "travel": {
+        "scenario": "room",
+        "steps": [
+            {
+                "tap": "EAT",
+                "expect": {
+                    "activeScenarioId": "city",
+                    "hunger": 100,
+                    "energy": 75
+                }
+            },
+            {
+                "tap": "PLAY",
+                "expect": {
+                    "activeScenarioId": "city",
+                    "energy": 55,
+                    "happiness": 100,
+                    "hunger": 85
+                }
+            },
+            {
+                "tap": "SLEEP",
+                "expect": {
+                    "activeScenarioId": "main_room",
+                    "currentActionState": "sleeping",
+                    "hunger": 75
+                }
+            }
+        ]
+    },
+    "tabs": {
+        "scenario": "roster",
+        "steps": [
+            {
+                "tap": "SHOP",
+                "expect": {
+                    "tab": "SHOP",
+                    "activeKaijuId": "lab-0",
+                    "credits": 240
+                }
+            },
+            {
+                "tap": "SWAP",
+                "expect": {
+                    "tab": "SWAP",
+                    "activeKaijuId": "lab-0",
+                    "credits": 240
+                }
+            },
+            {
+                "tap": "CONF",
+                "expect": {
+                    "tab": "CONF",
+                    "activeKaijuId": "lab-0",
+                    "credits": 240
+                }
+            },
+            {
+                "tap": "ROOM",
+                "expect": {
+                    "tab": "ROOM",
+                    "activeKaijuId": "lab-0",
+                    "credits": 240
+                }
+            }
+        ]
+    }
+}

@@ -16,6 +16,13 @@ When `emulator_start` or `pnpm emu start` returns `started: true`, retain its
 with `emulator_stop` or `pnpm emu stop <session>` and close any terminals you
 opened for the task. Leave pre-existing emulators and user terminals open.
 
+For reproducible state, visual checks, performance, automated play, balance
+simulation and documentation checks use the shared [game lab skill](.agents/skills/game-lab/SKILL.md)
+and [command reference](Documentation/DevOps/04-game-lab.md). All tools
+have terminal commands. Use `pnpm game install` for an isolated save. Close
+the lab you started with `pnpm game close` before emulator cleanup. Only
+the human operator may approve visual baselines.
+
 ## Universal Laws (Mandatory for Every Agent)
 
 ### Law 0: Engineering Best Practices

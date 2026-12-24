@@ -17,6 +17,7 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.unixtamagotchi.tamagotchi_mobile"
+        manifestPlaceholders["appLabel"] = "tamagotchi_mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -30,6 +31,13 @@ android {
     }
 
     buildTypes {
+        // Install the lab alongside the normal debug build, in its own sandbox.
+        if (project.findProperty("target")?.toString()?.replace('\\', '/')?.endsWith("tool/lab/main.dart") == true) {
+            getByName("debug") {
+                applicationIdSuffix = ".lab"
+                manifestPlaceholders["appLabel"] = "Tamagotchi Lab"
+            }
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

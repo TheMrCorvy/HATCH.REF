@@ -4,8 +4,15 @@
     "packageManager": "pnpm@11.1.1",
     "scripts": {
         "emu": "node tools/emulator/cli.mjs",
+        "game": "node tools/lab/cli.mjs game",
+        "visual": "node tools/lab/cli.mjs visual",
+        "perf": "node tools/lab/cli.mjs perf",
+        "playtest": "node tools/lab/cli.mjs playtest",
+        "balance": "node tools/lab/cli.mjs balance",
+        "docs:check": "node tools/lab/cli.mjs docs",
+        "quality:tools": "node --test tools/lab/tests/*.test.mjs && pnpm docs:check",
         "start": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/start-mobile.ps1",
-        "quality": "pnpm run quality:prepare && pnpm run format:check && pnpm run quality:analyze && pnpm run quality:test && pnpm run quality:usage",
+        "quality": "pnpm run quality:prepare && pnpm run format:check && pnpm run quality:tools && pnpm run quality:analyze && pnpm run quality:test && pnpm run quality:usage",
         "quality:prepare": "cd apps/mobile && flutter pub get --enforce-lockfile",
         "quality:analyze": "cd apps/mobile && dart analyze --fatal-infos && dart run tool/check_contracts.dart && dart run dependency_validator && dart run tool/check_assets.dart",
         "quality:test": "cd apps/mobile && flutter test --no-pub --reporter expanded && flutter test --no-pub --reporter expanded --test-randomize-ordering-seed=17",
@@ -21,6 +28,7 @@
     },
     "devDependencies": {
         "@modelcontextprotocol/server": "2.6.0",
+        "pngjs": "7.0.0",
         "prettier": "3.10.3",
         "zod": "4.6.7"
     }

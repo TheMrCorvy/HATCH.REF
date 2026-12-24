@@ -109,3 +109,11 @@ The controller checks launcher liveness before assigning a new session.
 Agents close only sessions they booted, using the serial and ADB transport ID
 returned by startup. Cleanup belongs to the task because an MCP server may
 span tasks and each CLI command runs in a separate process.
+
+## Game lab
+
+[Host tools](../../tools/lab/) share the existing stdio server and expose
+the same operations through root scripts. The [debug entrypoint](../../apps/mobile/tool/lab/main.dart)
+mounts the real widgets with in-memory saves in a separate Android package.
+The standard Flutter entrypoint stays independent of the lab. The simulator
+uses the same offline transitions on the host. See [operation and limits](../DevOps/04-game-lab.md).

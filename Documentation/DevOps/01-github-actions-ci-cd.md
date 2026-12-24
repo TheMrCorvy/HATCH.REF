@@ -15,6 +15,7 @@ The [root scripts](../../package.json) stop at the first failure. Fix it and rer
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm quality:prepare` | Resolves mobile dependencies with `flutter pub get --enforce-lockfile`.                                                                          |
 | `pnpm format:check`    | Dart formatting in `apps/mobile` and Prettier for repository Markdown, JSON and YAML. Use `pnpm format` to apply formatting and review the diff. |
+| `pnpm quality:tools`   | Run Node tests including a generic MCP client, then the [lab documentation checks](04-game-lab.md). No emulator required.                        |
 | `pnpm quality:analyze` | Strict Dart analysis including infos, production signature probes, dependency declarations and asset references.                                 |
 | `pnpm quality:test`    | Runs all Flutter tests twice without resolving dependencies, first in default order and then with seed 17.                                       |
 | `pnpm quality:usage`   | Checks reachability and reviewed unused declarations. Reports large repeated function bodies and branching for review.                           |

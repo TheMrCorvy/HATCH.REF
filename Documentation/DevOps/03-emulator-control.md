@@ -1,5 +1,11 @@
 # Android emulator control for agents
 
+The same server exposes the [game lab](04-game-lab.md). Use its separate
+debug installation for editable state, playtests and visual comparisons.
+Emulator gestures and screenshots target the foreground app. `app_launch`
+and `app_logs` target the regular game, while `game_launch` and `game_logs`
+target the lab.
+
 ## Setup
 
 Open the monorepo root on a Windows, Linux or macOS host with the

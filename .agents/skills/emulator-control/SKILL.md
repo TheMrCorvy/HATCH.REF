@@ -10,6 +10,10 @@ from the repository root and open the returned PNG with your image viewer.
 See the [tool reference](../../../Documentation/DevOps/03-emulator-control.md)
 for setup, arguments and troubleshooting.
 
+Use the [game lab](../game-lab/SKILL.md) for isolated state changes,
+repeatable scenarios, regression images, profiling and automated play.
+Its separate APK uses `pnpm game install` and `pnpm game launch`.
+
 1. Check `emulator_doctor` or `pnpm emu doctor`. Use `emulator_start` or
    `pnpm emu start` to boot or reuse an emulator. Pass the same `serial`
    (`--serial emulator-5554`, for example) to subsequent calls. If `started`

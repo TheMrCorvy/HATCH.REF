@@ -16,6 +16,8 @@ To run Flutter commands directly, first change to `apps/mobile`. `pnpm start` us
 
 For live screenshots and interaction, use the [Android emulator guide](../../Documentation/DevOps/03-emulator-control.md).
 Run `pnpm emu doctor` from the repository root to check the local toolchain.
+For isolated scenarios, automated playtests, visual comparisons, profiling
+and host simulations, see the [game lab](../../Documentation/DevOps/04-game-lab.md).
 
 Run `pnpm install --frozen-lockfile` and `pnpm quality` from the monorepo root.
 The [quality guide](../../Documentation/DevOps/01-github-actions-ci-cd.md) lists the SDKs,

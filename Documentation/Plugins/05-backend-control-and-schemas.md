@@ -58,7 +58,7 @@ INSERT INTO public.action_plugins (id, plugin_id, display_name, action_type, is_
 
 ## 3. Remote capability manifest
 
-`GET /v1/plugins/manifest` returns the [OpenAPI PluginManifest](../Contracts/01-openapi-spec.yaml). Use the [bundled JSON](../../apps/mobile/assets/manifests/poc_default_manifest.json) as a complete example of its shape. The gateway maps database values into the same snake_case records the client parses.
+`GET /v1/plugins/manifest` returns the [OpenAPI PluginManifest](../Contracts/01-openapi-spec.yaml). Use the [bundled JSON](../../apps/mobile/assets/manifests/default_manifest.json) as a complete example of its shape. The gateway maps database values into the same snake_case records the client parses.
 
 | Collection       | Publication checks                                                                                                                                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
