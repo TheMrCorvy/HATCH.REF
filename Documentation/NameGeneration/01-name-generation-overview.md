@@ -1,6 +1,6 @@
 # Name Generation: 01 System Overview
 
-This document defines the automated kaiju naming system for the **Unix Tamagotchi**. Every kaiju receives a generated designation at the moment of adoption. Names are **generated once and persist for the kaiju's entire lifetime** — they can only be changed manually through the post-PoC backend rename feature.
+This document defines the automated kaiju naming system for the **Unix Tamagotchi**. Every kaiju receives a generated designation at the moment of adoption. Names are **generated once and persist across launches, subject to the [one-time legacy conversion](02-per-type-name-pools.md#save-compatibility)** — they can only be changed manually through the post-PoC backend rename feature.
 
 ---
 
@@ -8,8 +8,8 @@ This document defines the automated kaiju naming system for the **Unix Tamagotch
 
 Kaiju designations in Unix Tamagotchi serve a dual purpose:
 
-1. **Lore Immersion**: Names read as internal system designations, consistent with the Tactical 1-Bit Cyber-Specimen OS aesthetic. A kaiju designation like `STAR_PLATINUM_VOID` or `CRAZY_DIAMOND_PULSE` feels like a classified biological specimen ID.
-2. **Cultural Signal**: The naming patterns draw structural and thematic inspiration from **JoJo's Bizarre Adventure** Stand names — iconic two-to-five-word titles that combine expressive adjectives with strong nouns. This reference is intentional and explicit (see [02-per-type-name-pools.md](./02-per-type-name-pools.md)), but a player with no knowledge of JoJo will simply read the names as cool, evocative specimen designations.
+1. **Lore Immersion**: Names read as internal system designations, consistent with the Tactical 1-Bit Cyber-Specimen OS aesthetic. A kaiju designation like `ORBIT_BRASS_PAUSE` or `MENDING_OPAL_PULSE` feels like a classified biological specimen ID.
+2. **Indirect references** come from expressive word pairs, material imagery and powers such as time skips or repair. Compose original identifiers.
 
 > The names should feel like they belong in a classified government database of living digital weapons.
 
@@ -21,7 +21,7 @@ Kaiju designations in Unix Tamagotchi serve a dual purpose:
 | :-------------------------------- | :---------------------------: | :-----------------------------------: | :------------------------------------------: |
 | Auto-generate name at adoption    |  🟢 Client-side static pool   |       🟢 Server-side flat pool        |       🟢 Server-side token composition       |
 | Name pool per kaiju type          |  🟢 Hardcoded in Dart source  |  🟢 Stored in `name_pools` DB table   |       🟢 Token bank + affinity weights       |
-| Combinatorial name space          |     20 Godzilla, 21 Cyber     |         20 Godzilla, 21 Cyber         |          4,000+ combinations / type          |
+| Combinatorial name space          |    20 Pipscale, 21 Boltbud    |        20 Pipscale, 21 Boltbud        |          4,000+ combinations / type          |
 | Global uniqueness guarantee       |        🔴 Not enforced        |            🔴 Not enforced            |       Best-effort collision avoidance        |
 | New kaiju type without app update |    🔴 Requires Dart change    |       Add catalog and pool rows       | Add catalog, fallback pool and affinity rows |
 | Player-initiated rename           |       🔴 Not available        | 🟢 Via `PATCH /kaijus/{kaijuId}/name` |    🟢 Via `PATCH /kaijus/{kaijuId}/name`     |
@@ -36,9 +36,9 @@ Kaiju designations in Unix Tamagotchi serve a dual purpose:
 Generated names consist of **2 to 5 uppercase tokens** separated by underscores, following the terminal identifier format already established by the UI (e.g. `VITALS.ENERGY`, `STAT: IDLE_ID_004`).
 
 ```
-[TOKEN_A]_[TOKEN_B]                   → 2 words  (e.g. CRAZY_DIAMOND)
-[TOKEN_A]_[TOKEN_B]_[TOKEN_C]         → 3 words  (e.g. STAR_PLATINUM_VOID)
-[TOKEN_A]_[TOKEN_B]_[TOKEN_C]_[D]     → 4 words  (e.g. STAR_PLATINUM_VOID_ECHO)
+[TOKEN_A]_[TOKEN_B]                   → 2 words  (e.g. MENDING_OPAL)
+[TOKEN_A]_[TOKEN_B]_[TOKEN_C]         → 3 words  (e.g. ORBIT_BRASS_PAUSE)
+[TOKEN_A]_[TOKEN_B]_[TOKEN_C]_[D]     → 4 words  (e.g. ORBIT_BRASS_PAUSE_ECHO)
 [A]_[B]_[C]_[D]_[E]                   → 5 words  (rarest, reserved for legendary variants)
 ```
 
@@ -46,7 +46,7 @@ Generated names consist of **2 to 5 uppercase tokens** separated by underscores,
 
 - All uppercase, no special characters beyond `_`.
 - Minimum 2 tokens, maximum 5 tokens.
-- Tokens may be Stand names, concepts, or synthetic system-lore suffixes.
+- Use original concepts and short system suffixes.
 - Each kaiju **type** has its own curated token pool (see Section 5).
 
 ---
@@ -55,18 +55,18 @@ Generated names consist of **2 to 5 uppercase tokens** separated by underscores,
 
 In the PoC, there is **no backend call** for name generation. Each kaiju type has a pre-composed list of valid names embedded directly in the Dart source. One name is randomly selected at adoption time and persisted to Hive.
 
-[generateKaijuName](../../apps/mobile/lib/core/naming/kaiju_name_generator.dart) chooses a rarity tier, then samples uniformly within that tier. Unknown types fall back to Godzilla. See [the full pools](02-per-type-name-pools.md) for probabilities. The store calls this function at adoption. Players can change the result only through the separate Phase 2 rename operation.
+[generateKaijuName](../../apps/mobile/lib/core/naming/kaiju_name_generator.dart) chooses a rarity tier, then samples uniformly within that tier. Unknown types fall back to Pipscale. See [the full pools](02-per-type-name-pools.md) for probabilities. The store calls this function at adoption. Players can change the result only through the separate Phase 2 rename operation.
 
 ## 5. Kaiju-Type Pool Assignment
 
 Each registered Kaiju type maps to a thematic pool designed to match the titan's personality and lore role:
 
-| Kaiju Type       | Theme                                                                                | Pool Source                                                                              |
-| :--------------- | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
-| `godzilla`       | Apex saurian titan, atomic power, ancient behemoth — restoration & unstoppable force | Stands with power/precision/growth themes (Crazy Diamond, Silver Chariot, Harvest…)      |
-| `cyber_godzilla` | Cybernetic titan, metallic hull, temporal & void weaponry                            | Stands with speed/temporal/explosive themes (Star Platinum, King Crimson, Killer Queen…) |
+| Kaiju Type | Theme                     | Pool Source                      |
+| :--------- | :------------------------ | :------------------------------- |
+| `pipscale` | Organic, rounded, curious | Minerals, growth and restoration |
+| `boltbud`  | Clockwork, energetic      | Orbits, tempo and sparks         |
 
-For the full wordlists, name examples, and JoJo's Bizarre Adventure source mapping see [02-per-type-name-pools.md](./02-per-type-name-pools.md).
+See the [complete wordlists and offline migration](02-per-type-name-pools.md).
 
 ---
 
@@ -80,11 +80,11 @@ sequenceDiagram
     participant API as Supabase Edge Function
     participant DB as PostgreSQL
 
-    Client->>API: POST /store/purchase { kaijuType: "godzilla", groupId }
-    API->>DB: Sample the configured rarity tier, then one matching godzilla name
-    DB-->>API: "CRAZY_DIAMOND_PULSE"
-    API->>DB: INSERT INTO kaijus (nickname = 'CRAZY_DIAMOND_PULSE', ...)
-    API-->>Client: 201 { id: "...", nickname: "CRAZY_DIAMOND_PULSE", ... }
+    Client->>API: POST /store/purchase { kaijuType: "pipscale", groupId }
+    API->>DB: Sample the configured rarity tier, then one matching pipscale name
+    DB-->>API: "MENDING_OPAL_PULSE"
+    API->>DB: INSERT INTO kaijus (nickname = 'MENDING_OPAL_PULSE', ...)
+    API-->>Client: 201 { id: "...", nickname: "MENDING_OPAL_PULSE", ... }
 ```
 
 The `name_pools` table stores the same curated entries currently hardcoded in Dart, but becomes remotely extensible — new pools for new kaiju types can be added without an app update.
@@ -111,18 +111,18 @@ The following system is proposed for a later phase. It augments the flat `name_p
 
 ### 7.1 Core Concept
 
-Instead of storing `CRAZY_DIAMOND_PULSE` as a single row, the system stores its three constituent tokens separately, each tagged with a semantic role and per-type affinity weights:
+Instead of storing `MENDING_OPAL_PULSE` as a single row, the system stores its three constituent tokens separately, each tagged with a semantic role and per-type affinity weights:
 
-| Token      | Role       | godzilla affinity | cyber_godzilla affinity |
-| :--------- | :--------- | :---------------- | :---------------------- |
-| `CRAZY`    | `MODIFIER` | 0.9               | 0.4                     |
-| `DIAMOND`  | `NOUN`     | 0.9               | 0.3                     |
-| `PULSE`    | `SUFFIX`   | 0.7               | 0.7                     |
-| `STAR`     | `MODIFIER` | 0.2               | 1.0                     |
-| `PLATINUM` | `NOUN`     | 0.2               | 1.0                     |
-| `VOID`     | `SUFFIX`   | 0.1               | 0.9                     |
+| Token     | Role       | pipscale affinity | boltbud affinity |
+| :-------- | :--------- | :---------------- | :--------------- |
+| `MENDING` | `MODIFIER` | 0.9               | 0.4              |
+| `OPAL`    | `NOUN`     | 0.9               | 0.3              |
+| `PULSE`   | `SUFFIX`   | 0.7               | 0.7              |
+| `ORBIT`   | `MODIFIER` | 0.2               | 1.0              |
+| `BRASS`   | `NOUN`     | 0.2               | 1.0              |
+| `PAUSE`   | `SUFFIX`   | 0.1               | 0.9              |
 
-A name is generated by sampling one token per required role in order, biased by the Kaiju type's affinity weights. The result is joined with underscores. The `godzilla` specimen will statistically rarely receive `STAR_PLATINUM_VOID` and the `cyber_godzilla` specimen will statistically rarely receive `CRAZY_DIAMOND_PULSE` — but neither combination is technically impossible, which preserves the element of surprise.
+A name is generated by sampling one token per required role in order, biased by the Kaiju type's affinity weights. The result is joined with underscores. The `pipscale` specimen will statistically rarely receive `ORBIT_BRASS_PAUSE` and the `boltbud` specimen will statistically rarely receive `MENDING_OPAL_PULSE` — but neither combination is technically impossible, which preserves the element of surprise.
 
 ### 7.2 Token Bank Schema
 
@@ -192,11 +192,11 @@ Adding a new token to the bank automatically benefits **all** kaiju types that h
 
 Generated names keep their uppercase letters and underscores in the VT323 theme. Surrounding labels and log text use normal sentence case.
 
-| Location        | Example                                                     |
-| --------------- | ----------------------------------------------------------- |
-| Swap and growth | `CRAZY_DIAMOND_PULSE` with `Type: Godzilla` on its own line |
-| Customize       | `CRAZY_DIAMOND_PULSE (assigned automatically)`              |
-| Log             | `CRAZY_DIAMOND_PULSE rumbles happily.`                      |
+| Location        | Example                                                    |
+| --------------- | ---------------------------------------------------------- |
+| Swap and growth | `MENDING_OPAL_PULSE` with `Type: Pipscale` on its own line |
+| Customize       | `MENDING_OPAL_PULSE (assigned automatically)`              |
+| Log             | `MENDING_OPAL_PULSE rumbles happily.`                      |
 
 The shared header carries only credits in Room and Shop. The room overlay shows the type alone. See the [screen flow](../Design/04-screens-flow-and-navigation.md).
 
@@ -204,7 +204,7 @@ The shared header carries only credits in Room and Shop. The room overlay shows 
 
 ## 9. Cross-References
 
-- [02-per-type-name-pools.md](./02-per-type-name-pools.md) — Full curated wordlists per kaiju type with JoJo source mapping.
+- [02-per-type-name-pools.md](./02-per-type-name-pools.md) — Full curated wordlists per kaiju type with rarity rules.
 - [Customization/03-kaiju-name-customization.md](../Customization/03-kaiju-name-customization.md) — Post-PoC manual rename feature, UI spec, and validation rules.
 - [Features/02-kaiju-store-and-credits.md](../Features/02-kaiju-store-and-credits.md) — `processStorePurchase` integration point.
 - [Architecture/05-database-and-auth.md](../Architecture/05-database-and-auth.md) — `KAIJUS.nickname` column definition.

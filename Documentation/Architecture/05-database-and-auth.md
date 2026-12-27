@@ -53,7 +53,7 @@ erDiagram
     }
 
     KAIJU_CATALOG {
-        text kaiju_type PK "e.g. godzilla, cyber_godzilla"
+        text kaiju_type PK "e.g. pipscale, boltbud"
         text display_name
         integer base_price_credits "e.g. 120"
         jsonb spritesheet_data

@@ -10,8 +10,8 @@ void main() {
     test('ignores elapsed intervals under 0.02 hours (< 1.2 minutes)', () {
       final kaiju = KaijuInstance(
         id: const KaijuId('k1'),
-        kaijuType: const KaijuTypeKey('godzilla'),
-        nickname: 'CRAZY_DIAMOND',
+        kaijuType: const KaijuTypeKey('pipscale'),
+        nickname: 'MENDING_OPAL',
         hunger: 80,
         energy: 80,
         happiness: 80,
@@ -35,8 +35,8 @@ void main() {
       () {
         final kaiju = KaijuInstance(
           id: const KaijuId('k1'),
-          kaijuType: const KaijuTypeKey('godzilla'),
-          nickname: 'CRAZY_DIAMOND',
+          kaijuType: const KaijuTypeKey('pipscale'),
+          nickname: 'MENDING_OPAL',
           hunger: 80,
           energy: 80,
           happiness: 80,
@@ -61,8 +61,8 @@ void main() {
     test('applies 0.1x decay rate to standby Kaiju', () {
       final kaiju = KaijuInstance(
         id: const KaijuId('k2'),
-        kaijuType: const KaijuTypeKey('cyber_godzilla'),
-        nickname: 'STAR_PLATINUM',
+        kaijuType: const KaijuTypeKey('boltbud'),
+        nickname: 'ORBIT_BRASS',
         hunger: 80,
         energy: 80,
         happiness: 80,
@@ -85,8 +85,8 @@ void main() {
     test('clamps all core stats at 0 after prolonged inactivity', () {
       final kaiju = KaijuInstance(
         id: const KaijuId('k1'),
-        kaijuType: const KaijuTypeKey('godzilla'),
-        nickname: 'CRAZY_DIAMOND',
+        kaijuType: const KaijuTypeKey('pipscale'),
+        nickname: 'MENDING_OPAL',
         hunger: 20,
         energy: 20,
         happiness: 20,

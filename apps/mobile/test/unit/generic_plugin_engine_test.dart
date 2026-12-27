@@ -15,7 +15,7 @@ void main() {
   });
   final k = KaijuInstance(
     id: const KaijuId('k1'),
-    kaijuType: const KaijuTypeKey('godzilla'),
+    kaijuType: const KaijuTypeKey('pipscale'),
     nickname: 'Kai',
     lastInteractionTimestamp: DateTime.utc(2026),
   );
@@ -60,6 +60,6 @@ void main() {
       palettePlugins: snapshot.palettes,
     );
     expect(amber.id, 'palette_amber_monitor');
-    expect(amber.foreground.toARGB32(), 0xFFFFB000);
+    expect(amber.foreground.toARGB32(), 0xFF392019);
   });
 }

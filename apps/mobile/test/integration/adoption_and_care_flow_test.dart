@@ -66,27 +66,21 @@ void main() {
       final acquire = find.text('[ ACQUIRE ]');
       expect(find.text('Credits: 240'), findsOneWidget);
       expect(acquire, findsNothing);
-      expect(
-        find.text(cyberGodzillaDefinition.traitsDescription),
-        findsNothing,
-      );
-      await tap(find.text('Cyber Godzilla'));
-      expect(
-        find.text(cyberGodzillaDefinition.traitsDescription),
-        findsOneWidget,
-      );
+      expect(find.text(boltbudDefinition.traitsDescription), findsNothing);
+      await tap(find.text('Boltbud'));
+      expect(find.text(boltbudDefinition.traitsDescription), findsOneWidget);
       expect(acquire, findsNothing);
       await tap(prices.last);
-      expect(find.text('Acquire Cyber Godzilla?'), findsOneWidget);
+      expect(find.text('Acquire Boltbud?'), findsOneWidget);
       await tap(find.text('[ CANCEL ]'));
       expect(storage.readGame(now: tester.binding.clock.now()), isNull);
       expect(find.text('Credits: 240'), findsOneWidget);
 
       await tap(prices.first);
-      expect(find.text('Acquire Godzilla?'), findsOneWidget);
+      expect(find.text('Acquire Pipscale?'), findsOneWidget);
       await tap(acquire);
       expect(find.text('Credits: 120'), findsOneWidget);
-      expect(find.text('Type: Godzilla'), findsOneWidget);
+      expect(find.text('Type: Pipscale'), findsOneWidget);
       expect(find.byType(SystemFooterBar), findsNothing);
       final pid = tester.getCenter(find.text('PID: 8832'));
       final credits = tester.getCenter(find.text('Credits: 120'));
@@ -137,7 +131,7 @@ void main() {
       await travel('city', wake: true);
       expect(tester.widget<RetroButton>(sleepButton).onPressed, isNotNull);
       expect(
-        find.textContaining('smashed toy tanks').hitTestable(),
+        find.textContaining('fired an atomic blast').hitTestable(),
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 4));
@@ -148,7 +142,7 @@ void main() {
       final owned =
           storage.readGame(now: tester.binding.clock.now())!.ownedKaijus;
       expect(owned, hasLength(2));
-      expect(owned.last.kaijuType.value, 'cyber_godzilla');
+      expect(owned.last.kaijuType.value, 'boltbud');
       expect(find.text('Credits: 0'), findsOneWidget);
       await tap(find.text('[SHOP]'));
       await tap(prices.last);
@@ -173,7 +167,7 @@ void main() {
       );
       await tap(find.text('[ BACK ]'));
       await tap(find.text('[ DEPLOY ]'));
-      expect(find.text('Type: Cyber Godzilla'), findsOneWidget);
+      expect(find.text('Type: Boltbud'), findsOneWidget);
       expect(
         storage.readGame(now: tester.binding.clock.now())!.activeKaijuId,
         owned.last.id,
@@ -182,7 +176,7 @@ void main() {
       await tap(find.text('[CONF]'));
       expect(find.byType(SystemHeaderBar), findsNothing);
       expect(find.text('Customize'), findsOneWidget);
-      await tap(find.text('AMBER MONITOR'));
+      await tap(find.text('HONEY AMBER'));
       expect(
         storage.readSettings().activePaletteId.value,
         'palette_amber_monitor',

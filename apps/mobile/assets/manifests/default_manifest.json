@@ -14,11 +14,39 @@
             "plugin_id": "core_base",
             "display_name": "Main Room",
             "is_enabled": true,
-            "kaiju_anchor_point": { "x": 168, "y": 180 },
+            "kaiju_anchor_point": {
+                "x": 168,
+                "y": 180
+            },
             "parameters": {
                 "sunrise_minute": 360,
                 "sunset_minute": 1080,
-                "visual": "main_room"
+                "visual": "main_room",
+                "elements": [
+                    {
+                        "plugin": "floor"
+                    },
+                    {
+                        "plugin": "cristal",
+                        "x": 48,
+                        "y": 64
+                    },
+                    {
+                        "plugin": "bed",
+                        "x": 98,
+                        "y": 29
+                    },
+                    {
+                        "plugin": "desk",
+                        "x": 17,
+                        "y": 123
+                    },
+                    {
+                        "plugin": "chair",
+                        "x": 57,
+                        "y": 210
+                    }
+                ]
             },
             "layers": []
         },
@@ -27,11 +55,53 @@
             "plugin_id": "core_base",
             "display_name": "City",
             "is_enabled": true,
-            "kaiju_anchor_point": { "x": 128, "y": 180 },
+            "kaiju_anchor_point": {
+                "x": 128,
+                "y": 180
+            },
             "parameters": {
                 "sunrise_minute": 360,
                 "sunset_minute": 1080,
-                "visual": "city"
+                "visual": "city",
+                "rebuild_ms": 10000,
+                "elements": [
+                    {
+                        "plugin": "sky"
+                    },
+                    {
+                        "plugin": "stars"
+                    },
+                    {
+                        "plugin": "streaks"
+                    },
+                    {
+                        "plugin": "disc"
+                    },
+                    {
+                        "plugin": "clouds"
+                    },
+                    {
+                        "plugin": "birds"
+                    },
+                    {
+                        "plugin": "skyline"
+                    },
+                    {
+                        "plugin": "towers"
+                    },
+                    {
+                        "plugin": "shops"
+                    },
+                    {
+                        "plugin": "construction"
+                    },
+                    {
+                        "plugin": "plant"
+                    },
+                    {
+                        "plugin": "road"
+                    }
+                ]
             },
             "layers": []
         },
@@ -40,7 +110,10 @@
             "plugin_id": "core_base",
             "display_name": "Terminal Habitat Room",
             "is_enabled": true,
-            "kaiju_anchor_point": { "x": 128, "y": 180 },
+            "kaiju_anchor_point": {
+                "x": 128,
+                "y": 180
+            },
             "parameters": {
                 "supports_furniture": true,
                 "ambient_fog": true,
@@ -80,7 +153,7 @@
                 "duration_ms": 3500,
                 "scenario_transition_ms": 2200,
                 "scene_fade_ms": 800,
-                "success_message": "You fed {nickname}. {changes}"
+                "success_message": "You fed {nickname} a nuclear core. {changes}"
             }
         },
         {
@@ -131,7 +204,7 @@
                 "scenario_transition_ms": 2200,
                 "scene_fade_ms": 800,
                 "low_energy_message": "> [ALERT] {nickname} is too exhausted to play! Needs dormancy.",
-                "success_message": "{nickname} smashed toy tanks! {changes}"
+                "success_message": "{nickname} fired an atomic blast! {changes}"
             }
         }
     ],
@@ -155,45 +228,48 @@
             "id": "palette_amber_monitor",
             "plugin_id": "core_base",
             "category": "PALETTE",
-            "display_name": "Amber Monitor",
+            "display_name": "Honey Amber",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
-                "uColorLight": "#1E160C",
-                "uColorDark": "#FFB000",
-                "surface": "#2B1F11",
-                "accent": "#FFD066",
-                "emergency": "#FF4444"
+                "uColorLight": "#EBC58F",
+                "uColorDark": "#392019",
+                "surface": "#F5D7AB",
+                "accent": "#893617",
+                "emergency": "#932035",
+                "disabled": "#836344"
             }
         },
         {
             "id": "palette_game_boy_green",
             "plugin_id": "core_base",
             "category": "PALETTE",
-            "display_name": "Game Boy Green",
+            "display_name": "Moss LCD",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
-                "uColorLight": "#9BBC0F",
-                "uColorDark": "#0F380F",
-                "surface": "#8BAC0F",
-                "accent": "#306230",
-                "emergency": "#9B0F0F"
+                "uColorLight": "#DDE1AE",
+                "uColorDark": "#26382A",
+                "surface": "#EAECC7",
+                "accent": "#385B43",
+                "emergency": "#8D2934",
+                "disabled": "#68734F"
             }
         },
         {
             "id": "palette_blue_terminal",
             "plugin_id": "core_base",
             "category": "PALETTE",
-            "display_name": "Blue Terminal",
+            "display_name": "Frost Blue",
             "price_credits": 0,
             "is_enabled": true,
             "render_data": {
-                "uColorLight": "#B8C8D8",
-                "uColorDark": "#0E1A24",
-                "surface": "#C8D8E8",
-                "accent": "#2B6CB0",
-                "emergency": "#B72828"
+                "uColorLight": "#C7DDE6",
+                "uColorDark": "#192C49",
+                "surface": "#DBEEF2",
+                "accent": "#364C96",
+                "emergency": "#952B4B",
+                "disabled": "#627589"
             }
         },
         {

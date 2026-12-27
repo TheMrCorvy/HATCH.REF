@@ -23,7 +23,7 @@ void main() {
     var now = DateTime(2026, 12, 19, 5, 59, 55);
     final active = KaijuInstance(
       id: const KaijuId('one'),
-      kaijuType: const KaijuTypeKey('godzilla'),
+      kaijuType: const KaijuTypeKey('pipscale'),
       nickname: 'Kai',
       lastInteractionTimestamp: now,
       energy: 0,

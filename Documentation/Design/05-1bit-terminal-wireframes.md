@@ -16,7 +16,7 @@ PID: 8832                             Credits: 120
 ENERGY  [||||||||..]   FULLNESS  [||||||||..]   JOY  [||||||||..]
 
 ┌                                                ┐
-   Type: Godzilla
+   Type: Pipscale
 
                    (Flame scene)
           skyline     kaiju     skyline
@@ -26,7 +26,7 @@ ENERGY  [||||||||..]   FULLNESS  [||||||||..]   JOY  [||||||||..]
 [ 🍴 EAT ]        [ ☾ SLEEP ]         [ 🎮 PLAY ]
 
 > Welcome to your kaiju’s room.
-CRAZY_DIAMOND is calmly watching the city.
+MENDING_OPAL is calmly watching the city.
 //////////////////////////////////////////////////
     [ROOM]      [SHOP]      [SWAP]      [CONF]
 ```
@@ -39,8 +39,8 @@ CRAZY_DIAMOND is calmly watching the city.
    Choose a kaiju
    Tap a kaiju for details or its price to buy.
 
-   Godzilla                              120 CR
-   Cyber Godzilla                        120 CR
+   Pipscale                              120 CR
+   Boltbud                        120 CR
    An armored kaiju with a reinforced steel
    body and a built-in laser.
    Your kaiju gets a name when you acquire it.
@@ -50,7 +50,7 @@ CRAZY_DIAMOND is calmly watching the city.
 Tapping the second price opens this dialog. The catalog remains behind it.
 
 ```text
-Acquire Cyber Godzilla?
+Acquire Boltbud?
 Spend 120 credits? You’ll have 120 credits left.
                    [ CANCEL ]    [ ACQUIRE ]
 ```
@@ -59,14 +59,14 @@ Spend 120 credits? You’ll have 120 credits left.
 
 ```text
 ┌                                                ┐
-   CRAZY_DIAMOND
-   Type: Godzilla
+   MENDING_OPAL
+   Type: Pipscale
 
    Fullness: 80%    Energy: 60%    Joy: 100%
    [ DEPLOYED ]               [ VIEW GROWTH ]
 
-   KING_CRIMSON_LOOP
-   Type: Cyber Godzilla
+   RUBY_SKIP_LOOP
+   Type: Boltbud
 
    Fullness: 75%    Energy: 90%    Joy: 70%
    [ DEPLOY ]                 [ VIEW GROWTH ]
@@ -104,8 +104,8 @@ On the same page, Customize shows the palette choices, welcome text and presets,
 ## 5. Growth preview
 
 ```text
-KING_CRIMSON_LOOP
-Type: Cyber Godzilla
+RUBY_SKIP_LOOP
+Type: Boltbud
 
 Growth stage: Child
    Baby    [Child]    Young    Adult    Elder

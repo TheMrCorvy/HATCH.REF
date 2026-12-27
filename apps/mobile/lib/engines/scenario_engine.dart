@@ -13,7 +13,8 @@ enum TravelPose {
   final String wire;
 }
 
-typedef TravelProgress = ({Duration duration, Duration elapsed});
+typedef TravelProgress =
+    ({Duration duration, Duration elapsed, Duration? entryAtWake});
 
 typedef PresentPose = void Function(TravelPose, ScenarioKey?);
 
@@ -30,6 +31,7 @@ class ScenarioEngine {
     final duration = trip.duration;
     return (
       duration: duration,
+      entryAtWake: trip.entryAtWake,
       elapsed: Duration(microseconds: delta.clamp(0, duration.inMicroseconds)),
     );
   }
@@ -39,6 +41,7 @@ class ScenarioEngine {
     required ScenarioKey destination,
     required TravelTiming timing,
     required Duration wake,
+    Duration? entryAtWake,
     required PresentPose present,
   }) async {
     if (_pending.containsKey(id)) return false;
@@ -53,6 +56,7 @@ class ScenarioEngine {
         if (destination == const ScenarioKey('main_room'))
           (TravelPose.closingDoor, timing.door, destination),
       ]) {
+        trip.entryAtWake = pose == TravelPose.waking ? entryAtWake : null;
         trip.started = _now();
         trip.duration = duration;
         final finished = trip.wait(duration);
@@ -77,6 +81,7 @@ class ScenarioEngine {
 class _Trip {
   late DateTime started;
   late Duration duration;
+  Duration? entryAtWake;
   Timer? timer;
   Completer<bool>? _step;
 

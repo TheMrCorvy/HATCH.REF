@@ -12,7 +12,7 @@ void main() {
   final now = DateTime.utc(2026);
   final first = KaijuInstance(
     id: const KaijuId('first'),
-    kaijuType: const KaijuTypeKey('godzilla'),
+    kaijuType: const KaijuTypeKey('pipscale'),
     nickname: 'A',
     lastInteractionTimestamp: now.subtract(const Duration(hours: 1)),
   );

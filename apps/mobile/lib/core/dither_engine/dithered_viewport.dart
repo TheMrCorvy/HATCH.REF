@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import '../sprite_engine/kaiju_definition.dart';
 import '../sprite_engine/room_lighting.dart';
 import '../sprite_engine/upper_sky.dart';
+import '../../plugins/scene_element.dart';
+import '../../plugins/city/city_frame.dart';
 import '../../plugins/models/sleep_config.dart';
 import '../theme/app_palette.dart';
 import 'kaiju_game.dart';
@@ -19,6 +21,8 @@ class DitheredViewport extends StatefulWidget {
   final KaijuDefinition kaijuDef;
   final String action;
   final String scenarioKey;
+  final CityTimeline? city;
+  final List<SceneElement>? elements;
   final int actionRevision;
   final int doorCloseDurationMs;
   final int transitionDurationMs;
@@ -32,7 +36,9 @@ class DitheredViewport extends StatefulWidget {
     required this.kaijuDef,
     required this.action,
     this.scenarioKey = 'main_room',
+    this.city,
     required this.actionRevision,
+    this.elements,
     this.doorCloseDurationMs = 1200,
     this.transitionDurationMs = 300,
     this.lighting = const RoomLighting.noon(),
@@ -55,6 +61,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
     _game = KaijuGame(
       kaijuDef: widget.kaijuDef,
       scenarioKey: widget.scenarioKey,
+      city: widget.city,
       currentAction: widget.action,
       sleep: widget.sleep,
       actionRevision: widget.actionRevision,
@@ -84,6 +91,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
       kaijuDef: widget.kaijuDef,
       action: widget.action,
       scenarioKey: widget.scenarioKey,
+      elements: widget.elements,
       lighting: widget.lighting,
       remainingEntry: widget.remainingEntry,
       elapsedTravel: widget.elapsedTravel,
@@ -134,6 +142,7 @@ class _DitheredViewportState extends State<DitheredViewport> {
           end: darkening ? 1 : 0,
         ),
         duration: duration - elapsed,
+        curve: Curves.easeInOut,
         builder: (_, value, child) => Opacity(opacity: value, child: child),
         child: const ColoredBox(color: Colors.black),
       ),

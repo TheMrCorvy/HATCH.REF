@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'saved_fields.dart';
+import '../core/naming/legacy_companion.dart';
 import 'age_phase.dart';
 import 'identifiers.dart';
 import 'core_stats.dart';
@@ -150,8 +151,8 @@ class KaijuInstance {
     return KaijuInstance(
       id: KaijuId(json['id'] as String),
       groupId: GroupId(json.text('groupId') ?? 'solo_local'),
-      kaijuType: KaijuTypeKey(json['kaijuType'] as String),
-      nickname: json['nickname'] as String,
+      kaijuType: KaijuTypeKey(restoreType(json['kaijuType'] as String)),
+      nickname: restoreNickname(json['nickname'] as String),
       hunger: (json.integer('hunger') ?? 80).clamp(0, 100),
       energy: (json.integer('energy') ?? 80).clamp(0, 100),
       happiness: (json.integer('happiness') ?? 80).clamp(0, 100),

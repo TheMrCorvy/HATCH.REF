@@ -2,65 +2,65 @@ import 'dart:math';
 
 /// Designations grouped by specimen type and rarity.
 const Map<String, List<String>> commonNamePools = {
-  'godzilla': [
-    'CRAZY_DIAMOND',
-    'SILVER_CHARIOT',
-    'HARVEST_NODE',
-    'HARVEST_CALL',
-    'HARVEST_SIGNAL',
-    'SOFT_MACHINE',
+  'pipscale': [
+    'MENDING_OPAL',
+    'TIN_LANCE',
+    'ACORN_RELAY',
+    'CLOVER_CHIME',
+    'SPROUT_SIGNAL',
+    'VELVET_GEODE',
   ],
-  'cyber_godzilla': [
-    'STAR_PLATINUM',
-    'KING_CRIMSON',
-    'GOLD_EXPERIENCE',
-    'STICKY_FINGERS',
-    'AEROSMITH_BURST',
-    'AEROSMITH_VECTOR',
-    'EMPEROR_CIRCUIT',
-    'EMPEROR_LOCK',
-    'CREAM_VECTOR',
-    'CREAM_VOID',
-    'KILLER_QUEEN',
+  'boltbud': [
+    'ORBIT_BRASS',
+    'RUBY_SKIP',
+    'GILDED_SEED',
+    'ZIPPER_SPARK',
+    'SKY_RATCHET',
+    'JET_BOBBIN',
+    'CROWN_PISTON',
+    'REGAL_COIL',
+    'HOLLOW_FUSE',
+    'POCKET_VOID',
+    'FIZZ_THIMBLE',
   ],
 };
 
 const Map<String, List<String>> rareNamePools = {
-  'godzilla': [
-    'CRAZY_DIAMOND_PULSE',
-    'CRAZY_DIAMOND_ECHO',
-    'SILVER_CHARIOT_ECHO',
-    'SILVER_CHARIOT_TRACE',
-    'SOFT_MACHINE_CORE',
-    'SOFT_MACHINE_DRIFT',
-    'PEARL_JAM_SIGNAL',
-    'PEARL_JAM_BLOOM',
-    'WHITE_ALBUM_TRACE',
-    'WHITE_ALBUM_FROST',
-    'MOODY_BLUES_HUM',
-    'MOODY_BLUES_ECHO',
-    'BEACH_BOY_DRIFT',
-    'BEACH_BOY_CURRENT',
+  'pipscale': [
+    'MENDING_OPAL_PULSE',
+    'MENDING_OPAL_ECHO',
+    'TIN_LANCE_TWIRL',
+    'TIN_LANCE_TRACE',
+    'VELVET_GEODE_CORE',
+    'VELVET_GEODE_DRIFT',
+    'SHELL_CHORD_PING',
+    'SHELL_CHORD_BLOOM',
+    'SNOW_GROOVE_RIM',
+    'SNOW_GROOVE_MELT',
+    'DUSK_TAPE_HUM',
+    'DUSK_TAPE_ECHO',
+    'TIDAL_REEL_DRIFT',
+    'TIDAL_REEL_TUG',
   ],
-  'cyber_godzilla': [
-    'STAR_PLATINUM_VOID',
-    'STAR_PLATINUM_CORE',
-    'KING_CRIMSON_LOOP',
-    'KING_CRIMSON_SKIP',
-    'GOLD_EXPERIENCE_GLITCH',
-    'STICKY_FINGERS_HACK',
-    'STICKY_FINGERS_NULL',
-    'KILLER_QUEEN_ZERO',
-    'KILLER_QUEEN_CASCADE',
+  'boltbud': [
+    'ORBIT_BRASS_PAUSE',
+    'ORBIT_BRASS_CORE',
+    'RUBY_SKIP_LOOP',
+    'RUBY_SKIP_BEAT',
+    'GILDED_SEED_ARC',
+    'ZIPPER_SPARK_RUSH',
+    'ZIPPER_SPARK_NULL',
+    'FIZZ_THIMBLE_POP',
+    'FIZZ_THIMBLE_FUSE',
   ],
 };
 
 const Map<String, List<String>> legendaryNamePools = {
-  'cyber_godzilla': ['GOLD_EXPERIENCE_REQUIEM'],
+  'boltbud': ['GILDED_SEED_ENCORE'],
 };
 
 String _namePoolKey(String type) =>
-    commonNamePools.containsKey(type) ? type : 'godzilla';
+    commonNamePools.containsKey(type) ? type : 'pipscale';
 
 /// Returns all valid designations for [kaijuType] (used by tests and validation).
 List<String> getPoolForKaijuType(String kaijuType) {
@@ -72,9 +72,10 @@ List<String> getPoolForKaijuType(String kaijuType) {
   ];
 }
 
-/// Generates a random JoJo-inspired designation for [kaijuType] using the
-/// 60% common / 35% rare / 5% legendary rarity distribution.
-/// Falls back to `'godzilla'` pool for unknown types.
+/// Generates a random themed designation for [kaijuType] using the
+/// 60% common, 35% rare and 5% legendary split. Without a legendary
+/// pool, the top 5% also draws from the rare tier.
+/// Falls back to `'pipscale'` pool for unknown types.
 String generateKaijuName(String kaijuType, {Random? random}) {
   final rng = random ?? Random();
   final normalized = _namePoolKey(kaijuType);

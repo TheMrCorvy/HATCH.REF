@@ -14,6 +14,7 @@ import 'plugins/executors/generic_customization_renderer.dart';
 
 import 'plugins/plugin_registry.dart';
 import 'state/inventory_notifier.dart';
+import 'state/kaiju_state_notifier.dart';
 import 'state/settings_notifier.dart';
 
 class UnixTamagotchiApp extends ConsumerStatefulWidget {
@@ -30,6 +31,9 @@ class _UnixTamagotchiAppState extends ConsumerState<UnixTamagotchiApp> {
   KaijuInstance? _preview;
 
   void _selectTab(AppTab tab) {
+    if ((_selectedTab ?? AppTab.room) == AppTab.room && tab != AppTab.room) {
+      ref.read(gameStateProvider.notifier).interruptTransient();
+    }
     setState(() {
       _selectedTab = tab;
       _preview = null;

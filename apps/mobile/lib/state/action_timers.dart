@@ -8,24 +8,29 @@ class ActionTimers {
   final SleepConfig sleep;
   final DateTime Function() now;
   final void Function(KaijuId id) onDue;
-  final _timers = <KaijuId, Timer>{};
+  final _timers = <KaijuId, ({Timer timer, Duration? resetAfter})>{};
 
   ActionTimers(this.sleep, this.now, this.onDue);
 
+  Duration? transientDuration(KaijuId id) => _timers[id]?.resetAfter;
+
+  void cancel(KaijuId id) => _timers.remove(id)?.timer.cancel();
+
   void schedule(KaijuInstance kaiju, {Duration? resetAfter}) {
-    _timers.remove(kaiju.id)?.cancel();
+    cancel(kaiju.id);
     final delay =
         kaiju.isSleeping ? kaiju.nextRecovery(now(), sleep) : resetAfter;
     if (delay == null) return;
-    _timers[kaiju.id] = Timer(delay, () {
+    final timer = Timer(delay, () {
       _timers.remove(kaiju.id);
       onDue(kaiju.id);
     });
+    _timers[kaiju.id] = (timer: timer, resetAfter: resetAfter);
   }
 
   void dispose() {
-    for (final timer in _timers.values) {
-      timer.cancel();
+    for (final entry in _timers.values) {
+      entry.timer.cancel();
     }
     _timers.clear();
   }

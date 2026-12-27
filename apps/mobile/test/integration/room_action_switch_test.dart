@@ -20,7 +20,7 @@ void main() {
       final now = tester.binding.clock.now;
       final first = KaijuInstance(
         id: const KaijuId('A'),
-        kaijuType: const KaijuTypeKey('godzilla'),
+        kaijuType: const KaijuTypeKey('pipscale'),
         nickname: 'Alpha',
         lastInteractionTimestamp: now(),
       );

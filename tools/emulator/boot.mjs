@@ -29,7 +29,7 @@ export async function boot(avd, headless) {
     await mkdir(dir, { recursive: true });
     if (process.platform === "win32") return windowsBoot(avd, headless, dir);
 
-    const args = ["-avd", avd];
+    const args = ["-avd", avd, "-no-snapshot-load"];
     if (
         headless ||
         (process.platform === "linux" &&

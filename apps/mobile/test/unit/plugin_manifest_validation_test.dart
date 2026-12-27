@@ -43,6 +43,20 @@ void main() {
     'missing effect': () => cityAction(response)['action_key'] = 'missing',
     'duplicate scenario ID':
         () => record(response, 'plugins', 1)['plugin_scenario'] = 1,
+    'unknown scene element':
+        () =>
+            record(
+                  record(manifest, 'scenarios')['parameters'] as Json,
+                  'elements',
+                )['plugin'] =
+                'absent',
+    'invalid scene coordinate':
+        () =>
+            record(
+                  record(manifest, 'scenarios')['parameters'] as Json,
+                  'elements',
+                )['x'] =
+                'left',
     'unknown action':
         () => record(manifest, 'actions')['action_type'] = 'UNKNOWN',
     'unknown category':
@@ -61,6 +75,11 @@ void main() {
         () => cityAction(response)['action_restrictions'] = ['unknown'],
     'fractional minimum': () => params(manifest, 2)['min_energy'] = 14.9,
     'wrong duration': () => params(manifest, 1)['door_close_ms'] = 'fast',
+    'invalid rebuild duration':
+        () =>
+            (record(manifest, 'scenarios', 1)['parameters']
+                    as Json)['rebuild_ms'] =
+                0,
     'wrong role': () => params(manifest, 1)['recovery_stat'] = 'typo',
     'offline reward': () => params(manifest, 1)['credit_reward'] = 100,
   };

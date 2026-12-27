@@ -3,6 +3,7 @@ import '../../../core/sprite_engine/kaiju_definition.dart';
 import '../../../core/widgets/retro_button.dart';
 import '../../../models/kaiju_state.dart';
 import '../../shared/terminal_sections.dart';
+import '../../shared/kaiju_portrait.dart';
 
 class RosterCard extends StatelessWidget {
   const RosterCard({
@@ -27,9 +28,22 @@ class RosterCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(kaiju.nickname, style: theme.titleMedium),
-          const SizedBox(height: 4),
-          Text('Type: $type'),
+          Row(
+            children: [
+              KaijuPortrait(kaiju.kaijuType.value),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(kaiju.nickname, style: theme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text('Type: $type'),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           DefaultTextStyle(
             style: theme.bodySmall!,

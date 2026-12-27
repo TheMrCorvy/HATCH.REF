@@ -9,6 +9,8 @@
 
 ## 1. General Explanation & Scope
 
+See [Companion polish](Companion-polish/README.md) for the current art, naming, scene plugins and alternate palettes.
+
 The [main room cristal rename](Bugfix-room-cristal/README.md) preserves the upper-left furnishing's artwork.
 
 This folder contains the complete, chained technical prompts for implementing **Milestone 1.1 (Initial Offline PoC)** on Android inside `apps/mobile/`:

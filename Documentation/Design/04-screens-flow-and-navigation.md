@@ -16,9 +16,11 @@ The [app](../../apps/mobile/lib/app.dart) opens Shop for an empty roster and Roo
 
 [DynamicActionButtonBar](../../apps/mobile/lib/features/room/widgets/action_button_bar.dart) renders eligible user actions from the registry. Each button shows an icon inside the brackets to the left of its label. The [room action provider](../../apps/mobile/lib/features/room/logic/room_actions.dart) disables unavailable actions according to the [care rules](../Features/01-core-kaiju-actions.md). Space is distributed around the buttons. Their width limit is an equal share of the row with a floor of 92 logical pixels for that limit. The row scrolls horizontally if its controls exceed the available space. A matching animation sequence highlights the running action while enabled. Sleep stays disabled until the kaiju wakes. Autonomous activities have no direct button.
 
+During city Eat or Play, accept the next enabled action immediately. Switching tabs stops the transient animation and leaves the meters and log intact. Keep navigation available during travel, with the care buttons locked until arrival.
+
 ## Shop and Swap
 
-The [shop](../Features/02-kaiju-store-and-credits.md) has no preselected item or fixed purchase button. A card reveals details inline and its price opens confirmation for the tapped item. A successful purchase returns to Room. The [roster](../Features/03-kaiju-inventory-and-switching.md) keeps the selected kaiju deployed until a player chooses Deploy on another card. Both lists scroll within the shared corner frame.
+The [shop](../Features/02-kaiju-store-and-credits.md) has no preselected item or fixed purchase button. A card reveals details inline and its price opens confirmation for the tapped item. A successful purchase returns to Room. The [roster](../Features/03-kaiju-inventory-and-switching.md) keeps the selected kaiju deployed until a player chooses Deploy on another card. Shop and Swap show a static, palette-aware portrait from the same procedural art beside each name. The text can wrap and the price remains a separate tap target. Both lists scroll within the shared corner frame.
 
 ## Settings
 

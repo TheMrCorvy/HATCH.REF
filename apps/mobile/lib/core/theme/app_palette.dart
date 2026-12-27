@@ -28,7 +28,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Default terminal colors.
   static const AppPalette classicKhaki = AppPalette(
     id: 'palette_classic_khaki',
-    displayName: 'CLASSIC_KHAKI',
+    displayName: 'Classic Khaki (default)',
     background: Color(0xFFC5BEAA),
     surface: Color(0xFFD0C9B6),
     foreground: Color(0xFF141512),
@@ -37,44 +37,44 @@ class AppPalette extends ThemeExtension<AppPalette> {
     disabled: Color(0xFF7A7669),
   );
 
-  static const AppPalette amberMonitor = AppPalette(
+  static const AppPalette honeyAmber = AppPalette(
     id: 'palette_amber_monitor',
-    displayName: 'AMBER_MONITOR',
-    background: Color(0xFF1E160C),
-    surface: Color(0xFF2B1F11),
-    foreground: Color(0xFFFFB000),
-    accent: Color(0xFFFFD066),
-    emergency: Color(0xFFFF4444),
-    disabled: Color(0xFF7A5810),
+    displayName: 'Honey Amber',
+    background: Color(0xFFEBC58F),
+    surface: Color(0xFFF5D7AB),
+    foreground: Color(0xFF392019),
+    accent: Color(0xFF893617),
+    emergency: Color(0xFF932035),
+    disabled: Color(0xFF836344),
   );
 
-  static const AppPalette gameBoyGreen = AppPalette(
+  static const AppPalette mossLcd = AppPalette(
     id: 'palette_game_boy_green',
-    displayName: 'GAME_BOY_GREEN',
-    background: Color(0xFF9BBC0F),
-    surface: Color(0xFF8BAC0F),
-    foreground: Color(0xFF0F380F),
-    accent: Color(0xFF306230),
-    emergency: Color(0xFF9B0F0F),
-    disabled: Color(0xFF557214),
+    displayName: 'Moss LCD',
+    background: Color(0xFFDDE1AE),
+    surface: Color(0xFFEAECC7),
+    foreground: Color(0xFF26382A),
+    accent: Color(0xFF385B43),
+    emergency: Color(0xFF8D2934),
+    disabled: Color(0xFF68734F),
   );
 
-  static const AppPalette blueTerminal = AppPalette(
+  static const AppPalette frostBlue = AppPalette(
     id: 'palette_blue_terminal',
-    displayName: 'BLUE_TERMINAL',
-    background: Color(0xFFB8C8D8),
-    surface: Color(0xFFC8D8E8),
-    foreground: Color(0xFF0E1A24),
-    accent: Color(0xFF2B6CB0),
-    emergency: Color(0xFFB72828),
-    disabled: Color(0xFF6B7F94),
+    displayName: 'Frost Blue',
+    background: Color(0xFFC7DDE6),
+    surface: Color(0xFFDBEEF2),
+    foreground: Color(0xFF192C49),
+    accent: Color(0xFF364C96),
+    emergency: Color(0xFF952B4B),
+    disabled: Color(0xFF627589),
   );
 
   static const List<AppPalette> builtInPresets = [
     classicKhaki,
-    amberMonitor,
-    gameBoyGreen,
-    blueTerminal,
+    honeyAmber,
+    mossLcd,
+    frostBlue,
   ];
 
   static final _hexColor = RegExp(

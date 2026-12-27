@@ -17,7 +17,7 @@ the Flutter and Node toolchains. The documentation check needs Node and pnpm.
 pnpm install --frozen-lockfile
 pnpm quality:prepare
 pnpm docs:check
-pnpm balance --scenario fresh --steps "buy:item_godzilla,sleep,8h,eat,play"
+pnpm balance --scenario fresh --steps "buy:item_pipscale,sleep,8h,eat,play"
 pnpm emu doctor
 pnpm emu start --headless
 pnpm game install

@@ -12,7 +12,7 @@ For the PoC, all application state resides on the user's device. We utilize **Fl
 flowchart LR
     UI["Flutter UI Components (Terminal)"]
     Viewport["Flame Viewport (Kaiju Scene)"]
-    Actions["Action Plugins (Eat Ball of Humans, Sleep, Play)"]
+    Actions["Action Plugins (Eat Nuclear Core, Sleep, Play)"]
     Store["Riverpod StateNotifiers (In-Memory)"]
     Storage["Hive Box of JSON strings"]
 
@@ -28,7 +28,7 @@ flowchart LR
 
 ## 2. PoC state and persistence
 
-[OfflineStorageService](../../apps/mobile/lib/state/offline_storage_service.dart) opens `tamagotchi_poc_box` as a Hive `Box<String>`. The `game_state_json` and `settings_state_json` keys hold separate JSON snapshots. The current box has no encryption cipher. Keep credentials and purchase data out of Hive.
+[OfflineStorageService](../../apps/mobile/lib/state/offline_storage_service.dart) opens `tamagotchi_offline_box` as a Hive `Box<String>`. The `game_state_json` and `settings_state_json` keys hold separate JSON snapshots. The current box has no encryption cipher. Keep credentials and purchase data out of Hive.
 
 - [KaijuInstance](../../apps/mobile/lib/models/kaiju_state.dart) starts in `solo_local` with Hunger, Energy and Happiness at 80, empty extended stats and flags, age 1, static Child, idle in `main_room`.
 - [KaijuStateNotifier](../../apps/mobile/lib/state/kaiju_state_notifier.dart) starts a fresh save with 240 credits and an empty roster. It hydrates each specimen using the saved selection and [elapsed decay](../GameDesign/02-balance-curves-and-math.md). The PoC calculates elapsed decay on hydration. Only sleep recovery runs continuously.
@@ -44,7 +44,7 @@ timestamps and drives hydration. Typed game and settings writes each return
 a future. The UI updates immediately. The service tracks pending writes,
 reports failures through FlutterError and exposes `flush()` for reload tests.
 
-Plugin metadata exposes numeric `plugin_scenario` IDs through the backend-facing contract. The current offline save continues to store the active scenario as its stable string key (`main_room` or `city`); the [plugin snapshot](08-mobile-type-contracts.md#one-validated-snapshot) resolves these forms at startup. Older `default_room` values restore as `main_room`. Scenario transitions update the same persisted `KaijuInstance` state as action results, while temporary `waking`, `walking_out`, `fade_to_black`, `fade_from_black` and `closing_door` poses use the existing action-state and revision fields. On entering a transition, cancel that specimen’s previous reset or recovery timer. A late timer could otherwise switch the traveling kaiju to idle in the doorway. The configured presentation duration is held per specimen by `ScenarioEngine` only while the transition is active.
+Plugin metadata exposes numeric `plugin_scenario` IDs through the backend-facing contract. The current offline save continues to store the active scenario as its stable string key (`main_room` or `city`); the [plugin snapshot](08-mobile-type-contracts.md#one-validated-snapshot) resolves these forms at startup. Older `default_room` values restore as `main_room`. Scenario transitions update the same persisted `KaijuInstance` state as action results, while temporary `waking`, `walking_out`, `fade_to_black`, `fade_from_black` and `closing_door` poses use the existing action-state and revision fields. On entering a transition, cancel that specimen’s previous reset or recovery timer. A late timer could otherwise switch the traveling kaiju to idle in the doorway. The configured presentation duration is held per specimen by `ScenarioEngine` only while the transition is active. Leaving Room stops an active meal or beam and cancels its reset. It does not cancel travel or sleep. City damage and construction exist only in the current visual session.
 
 OfflineStorageService reads and writes that model. [Game transitions](../../apps/mobile/lib/state/game_transitions.dart)
 restore the roster and apply action results without Hive. A missing or stale
@@ -94,3 +94,7 @@ Milestone 1.2 remains local. Evaluate the persistent exhaustion flag after hydra
 From Phase 2, PostgreSQL owns the connected roster, per-group selection, timestamps, stat decay and balances. Retire authoritative local decay for connected saves. Settle elapsed time under the prior selection before switching. The UI can preview changes and must reconcile with server snapshots.
 
 Phase 2 starts a separate cloud save with one SOLO group, an empty roster and 240 credits on account creation. Preserve the PoC Hive save separately. Never import, overwrite or merge it. Returning users resume the existing cloud save without a second grant.
+
+## Local catalog migration
+
+Decode previous offline type keys and exact generated nicknames using the [stable name mapping](../NameGeneration/02-per-type-name-pools.md#save-compatibility). Keep the original companion IDs and other values. The ordinary save cycle persists the conversion.

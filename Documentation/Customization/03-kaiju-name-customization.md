@@ -29,7 +29,7 @@ The `[ RENAME ]` button is **not rendered** in the Customization screen during t
 Terminal log message at adoption (PoC):
 
 ```text
-> SPECIMEN_DESIGNATION: CRAZY_DIAMOND_PULSE
+> SPECIMEN_DESIGNATION: MENDING_OPAL_PULSE
 > DESIGNATION_STATUS: LOCKED [BACKEND_REQUIRED]
 ```
 
@@ -48,15 +48,15 @@ The rename control is added to the existing Customization screen (documented in 
 
 > SELECT_THEME:
   [X] CLASSIC_KHAKI (DEFAULT)
-  [ ] AMBER_MONITOR
-  [ ] GAME_BOY_GREEN
-  [ ] BLUE_TERMINAL
+  [ ] HONEY_AMBER
+  [ ] MOSS_LCD
+  [ ] FROST_BLUE
 
 > CONFIGURE_BOOT_SEQUENCE:
-  MSG: "WAKE UP, NEO..."           [ EDIT ]
+  MSG: "WAKE UP, OPERATOR..."           [ EDIT ]
 
 > SPECIMEN_DESIGNATION:
-  ID: "CRAZY_DIAMOND_PULSE"        [ RENAME ]
+  ID: "MENDING_OPAL_PULSE"        [ RENAME ]
 
 =================================================
 [ APPLY_CHANGES ]    [ REVERT_TO_DEFAULT ]
@@ -72,7 +72,7 @@ Pressing `[ RENAME ]` opens a modal dialog in the terminal aesthetic. The dialog
 │                                                     │
 │  > RECONFIGURE SPECIMEN DESIGNATION                 │
 │                                                     │
-│  CURRENT: CRAZY_DIAMOND_PULSE                       │
+│  CURRENT: MENDING_OPAL_PULSE                       │
 │                                                     │
 │  NEW_ID: [_________________________]                │
 │                                                     │
@@ -117,7 +117,7 @@ Authorization: Bearer <user_jwt>
 Content-Type: application/json
 
 {
-  "nickname": "STEEL_BALL_RUNNER"
+  "nickname": "COPPER_KITE"
 }
 ```
 
@@ -125,7 +125,7 @@ Content-Type: application/json
 
 | Status            | Body                                                | Condition                                                      |
 | :---------------- | :-------------------------------------------------- | :------------------------------------------------------------- |
-| `200 OK`          | `{ "nickname": "STEEL_BALL_RUNNER" }`               | Rename successful                                              |
+| `200 OK`          | `{ "nickname": "COPPER_KITE" }`                     | Rename successful                                              |
 | `400 Bad Request` | `{ "error": "VALIDATION_FAILED", "detail": "..." }` | Validation rule violated                                       |
 | `403 Forbidden`   | `{ "error": "NOT_GROUP_MEMBER" }`                   | Authenticated user is not a member of the kaiju's owning group |
 | `404 Not Found`   | `{ "error": "KAIJU_NOT_FOUND" }`                    | `kaiju_id` does not exist                                      |
@@ -163,20 +163,20 @@ sequenceDiagram
     participant RT as Supabase Realtime
     participant Others as Other Group Members
 
-    Member->>API: PATCH /kaijus/{kaijuId}/name { nickname: "STEEL_BALL_RUNNER" }
-    API->>DB: UPDATE kaijus SET nickname = 'STEEL_BALL_RUNNER' WHERE id = {kaijuId}
+    Member->>API: PATCH /kaijus/{kaijuId}/name { nickname: "COPPER_KITE" }
+    API->>DB: UPDATE kaijus SET nickname = 'COPPER_KITE' WHERE id = {kaijuId}
     DB-->>API: OK
     API->>RT: broadcast("kaiju_renamed", { kaijuId, nickname })
     RT-->>Others: kaiju_renamed event received
     Others->>Others: Update local Riverpod KaijuInstance.nickname
-    API-->>Member: 200 OK { nickname: "STEEL_BALL_RUNNER" }
+    API-->>Member: 200 OK { nickname: "COPPER_KITE" }
 ```
 
 **Terminal log broadcast (all clients):**
 
 ```text
 > SYS: SPECIMEN_DESIGNATION UPDATED
-> OLD_ID: CRAZY_DIAMOND_PULSE → NEW_ID: STEEL_BALL_RUNNER
+> OLD_ID: MENDING_OPAL_PULSE → NEW_ID: COPPER_KITE
 > SYNC: ALL_NODES_UPDATED
 ```
 

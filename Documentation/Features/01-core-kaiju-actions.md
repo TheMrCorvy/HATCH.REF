@@ -46,11 +46,17 @@ result with the actual changes after clamping, including zero for a full meter.
 Rejected actions leave stats, timers and poses intact. Both the action bar and
 executor use the same [plugin requirements](../Plugins/02-user-triggered-actions.md).
 
-### Action 1: Eat (Devour Ball of Humans)
+During Eat or Play, an enabled care action interrupts the current animation
+on the next frame. Keep effects already applied and cancel its reset timer.
+Leaving Room via the tab bar ends the visible transient action immediately.
+Keep the inter-scenario travel lock through arrival. Navigation during a trip
+still leaves the original target and pending action intact.
+
+### Action 1: Eat (Nuclear Core)
 
 - **Plugin ID**: `'eat'`
 - **Target Scenario**: `city`. From `main_room`, the kaiju walks through the room exit before eating and remains in the city when the action ends.
-- **Visual Animation**: Eating sprite sequence (1-bit dithered bitmap animation: giant Kaiju lifting and devouring a compressed ball of human people, with micro-silhouette particle dispersal rendered via stipple dithering).
+- **Visual Animation**: Walk along the street to the nuclear plant, lift a glowing core, bite and swallow it, turn and walk back to the original street position. This is one city animation with no extra trip or care effect.
 - **Stat Deltas**:
     - **Hunger**: $+25$ (Clamped at $100$).
     - **Energy**: $-5$ (Digestion fatigue, minimum $0$).
@@ -63,7 +69,7 @@ executor use the same [plugin requirements](../Plugins/02-user-triggered-actions
 
 - **Plugin ID**: `'sleep'`
 - **Target Scenario**: `main_room`. From `city`, the kaiju walks off screen, the scene fades to black during the swap, and the room fades in. The door swings inward from its right hinge. The kaiju enters from below with its arms held still and its feet stepping in turn. Once the tail clears the opening the door swings shut flush with the wall, and the kaiju climbs onto the bed.
-- **Visual Animation**: Walk a small oval toward the bed, turn, tuck the paws, curve the tail around the body and lower the head. Keep breathing with closed eyes until an eligible Eat or Play tap. Rise over the configured 1.8-second wake duration before walking down through the same bottom entrance. Disable Sleep during entry and rest. A blocked tap, navigation or switching never wakes a sleeper.
+- **Visual Animation**: Follow a shallow arc up the aisle, step onto the bed, then tuck the paws, wrap the tail around the body and lower the head. Keep breathing with closed eyes until an eligible Eat or Play tap. Rise over the configured 1.8-second wake duration before walking down through the same bottom entrance. Disable Sleep during entry and rest. A blocked tap, navigation or switching never wakes a sleeper.
 - **Stat Deltas**:
     - **Energy**: If empty, start at 1%. Otherwise keep the current value. Starting when the curl-up ends, restore 5 percentage points per complete five seconds of real sleep, up to 100%. Count offline time and standby sleep. Sleeping replaces Energy decay. Fullness and Joy keep their usual offline decay.
     - **Hunger**: $-10$ (Metabolism during rest).
@@ -72,11 +78,11 @@ executor use the same [plugin requirements](../Plugins/02-user-triggered-actions
 
 ---
 
-### Action 3: Play (Demolition Practice / Smash Toys)
+### Action 3: Play (Atomic Breath)
 
 - **Plugin ID**: `'play'`
 - **Target Scenario**: `city`. From `main_room`, the kaiju walks out before play and stays in the city after the action.
-- **Visual Animation**: Playful destruction sprite sequence (1-bit dithered bitmap animation: Kaiju playfully swatting miniature tanks, stomping toy skyscrapers, and flashing mini atomic sparks with ordered Bayer matrix fading).
+- **Visual Animation**: Charge the dorsal plates, fire one sustained beam and knock down the skyline. After impact the construction crew rebuilds the city independently of the action. Interrupting before impact leaves the city intact. Repairs never disable care or award stats.
 - **Stat Deltas**:
     - **Happiness**: $+30$ (Clamped at $100$).
     - **Hunger**: $-15$ (Physical exertion burns calories).

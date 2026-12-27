@@ -47,40 +47,40 @@ Map<String, SpriteAnimationData> _standardAnimations() {
   });
 }
 
-final KaijuDefinition godzillaDefinition = KaijuDefinition(
-  itemId: 'item_godzilla',
-  kaijuType: 'godzilla',
-  displayName: 'Godzilla',
+final KaijuDefinition pipscaleDefinition = KaijuDefinition(
+  itemId: 'item_pipscale',
+  kaijuType: 'pipscale',
+  displayName: 'Pipscale',
   priceCredits: 120,
   traitsDescription:
       'A giant reptile with jagged plates along its back and a powerful atomic breath.',
-  spriteSheetAsset: 'kaijus/godzilla_spritesheet.png',
+  spriteSheetAsset: 'kaijus/pipscale_spritesheet.png',
   frameWidth: 128,
   frameHeight: 128,
   actions: _standardAnimations(),
 );
 
-final KaijuDefinition cyberGodzillaDefinition = KaijuDefinition(
-  itemId: 'item_cyber_godzilla',
-  kaijuType: 'cyber_godzilla',
-  displayName: 'Cyber Godzilla',
+final KaijuDefinition boltbudDefinition = KaijuDefinition(
+  itemId: 'item_boltbud',
+  kaijuType: 'boltbud',
+  displayName: 'Boltbud',
   priceCredits: 120,
   traitsDescription:
       'An armored kaiju with a reinforced steel body and a built-in laser.',
-  spriteSheetAsset: 'kaijus/cyber_godzilla_spritesheet.png',
+  spriteSheetAsset: 'kaijus/boltbud_spritesheet.png',
   frameWidth: 128,
   frameHeight: 128,
   actions: _standardAnimations(),
 );
 
 final List<KaijuDefinition> kaijuCatalog = [
-  godzillaDefinition,
-  cyberGodzillaDefinition,
+  pipscaleDefinition,
+  boltbudDefinition,
 ];
 
 KaijuDefinition getKaijuDefinition(String kaijuType) {
   return kaijuCatalog.firstWhere(
     (d) => d.kaijuType == kaijuType,
-    orElse: () => godzillaDefinition,
+    orElse: () => pipscaleDefinition,
   );
 }

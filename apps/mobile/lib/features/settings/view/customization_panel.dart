@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/dotted_divider.dart';
 import '../../../core/widgets/retro_button.dart';
 import '../../../plugins/plugin_registry.dart';
+import '../../../plugins/executors/generic_customization_renderer.dart';
 import '../../../state/settings_notifier.dart';
 import 'boot_message_dialog.dart';
 
@@ -29,6 +30,10 @@ class CustomizationPanel extends ConsumerWidget {
               for (final theme in themes)
                 RetroButton(
                   label: theme.displayName,
+                  preview: GenericCustomizationRenderer.resolvePalette(
+                    activePaletteId: theme.id,
+                    palettePlugins: themes,
+                  ),
                   style: RetroButtonStyle.choice,
                   isActive: settings.activePaletteId == theme.id,
                   onPressed: () {

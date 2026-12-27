@@ -124,6 +124,25 @@ export async function stop({ session }) {
     throw new Error("Shutdown requested but ADB still sees " + serial);
 }
 
+// A restored AVD can report boot complete while system_server is stalled.
+// Probe the services needed for installation and the first Flutter window.
+export async function androidReady(target) {
+    try {
+        const shell = (...args) => target(["shell", ...args], 4000);
+        if ((await shell("getprop", "sys.boot_completed")) !== "1")
+            return false;
+        if (
+            !(await shell("cmd", "package", "path", "android")).startsWith(
+                "package:"
+            )
+        )
+            return false;
+        return /\d+x\d+/.test(await shell("wm", "size"));
+    } catch {
+        return false;
+    }
+}
+
 export async function start({
     serial,
     avd = process.env.ANDROID_AVD,
@@ -136,18 +155,14 @@ export async function start({
     const deadline = Date.now() + 120000;
     do {
         if (started) checkLauncher(pid);
-        if (match?.state === "device") {
-            const completed = await device(match.serial)([
-                "shell",
-                "getprop",
-                "sys.boot_completed",
-            ]).catch(() => "");
-            if (completed === "1") {
-                if (!started) return { ...match, started };
-                const session = await connection(match.serial);
-                checkLauncher(pid);
-                if (session) return { ...match, started, session };
-            }
+        if (
+            match?.state === "device" &&
+            (await androidReady(device(match.serial)))
+        ) {
+            if (!started) return { ...match, started };
+            const session = await connection(match.serial);
+            checkLauncher(pid);
+            if (session) return { ...match, started, session };
         }
         await wait(1500);
         match = select(await connected(), serial, avd);

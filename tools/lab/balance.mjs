@@ -15,7 +15,7 @@ const fields = {
         .regex(/^[a-z0-9_:,-]+$/)
         .optional()
         .describe(
-            "Comma-separated purchases, action IDs or offline waits, e.g. buy:item_godzilla,sleep,8h,eat."
+            "Comma-separated purchases, action IDs or offline waits, e.g. buy:item_pipscale,sleep,8h,eat."
         ),
     repeat: z.int().min(1).max(366).optional(),
 };

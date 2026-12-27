@@ -7,8 +7,8 @@ The Unix Tamagotchi features a robust customization system designed around its 1
 All customizable items and presets in the Tactical 1-Bit Cyber-Specimen OS are managed as **Customization Plugins** (`customization_plugins` table) so the product team can dynamically add new furniture, clothing, skins, or palettes for seasonal events without modifying the client codebase:
 
 1. **Room Palette Themes (`PALETTE`):** Swaps the dithering shader's `uColorLight` and `uColorDark` uniforms and terminal UI tokens.
-    - _Examples:_ 'Classic Khaki' (matching `Desing References/Godzila.webp`), 'Amber Monitor', 'Game Boy Green', 'Blue Terminal'.
-2. **Kaiju Designations:** Custom specimen names (e.g. `CRAZY_DIAMOND_PULSE`, `GODZILLA_01`).
+    - _Examples:_ 'Classic Khaki' (matching `Desing References/Godzila.webp`), 'Honey Amber', 'Moss LCD', 'Frost Blue'.
+2. **Kaiju Designations:** Custom specimen names (e.g. `MENDING_OPAL_PULSE`, `PIPSCALE_01`).
 3. **Terminal Boot Messages (`BOOT_MESSAGE`):** Custom welcome text displayed in the log panel upon startup.
 4. **Habitat Furniture (`FURNITURE` — Phase 2+):** Functional room furnishings (beds, desktop & chair workstations, couches, kitchens, lamps) placed in the shared habitat room (`Furniture/01..03`).
 5. **Kaiju Clothing & Accessories (`CLOTHING` / `SKIN` — Phase 2+):** 1-bit dithered sprite overlays (hats, mech visors, capes, alternative skins) layered onto the Kaiju sprite at `priority = 50` by `GenericCustomizationRenderer`.
@@ -28,7 +28,7 @@ For the initial Proof of Concept (PoC), the following elements are in scope:
 
 In a multiplayer group setting (`COUPLE` or `FRIENDS`):
 
-- **Per-User Customizations (Palettes, Boot Messages):** Each member sees their _own_ terminal display preferences. For example, User A might view the specimen in 'Amber Monitor' mode, while User B simultaneously views the same specimen in 'Game Boy Green'.
+- **Per-User Customizations (Palettes, Boot Messages):** Each member sees their _own_ terminal display preferences. For example, User A might view the specimen in 'Honey Amber' mode, while User B simultaneously views the same specimen in 'Moss LCD'.
 - **Shared Group Customizations (Nicknames, Habitat Furniture, Kaiju Clothing):** Kaiju nicknames, placed room furniture, and equipped Kaiju clothing/accessories are synchronized globally within the group; all members see the exact same furnished room, dressed Kaiju, and nickname.
 
 ## 3. Customization Selector UI (Phase 2+)
@@ -42,15 +42,15 @@ Purchase of furniture or cosmetics requires a first Kaiju adoption. Free setting
 
 > SELECT_THEME:
   [X] CLASSIC_KHAKI (DEFAULT)
-  [ ] AMBER_MONITOR
-  [ ] GAME_BOY_GREEN
-  [ ] BLUE_TERMINAL
+  [ ] HONEY_AMBER
+  [ ] MOSS_LCD
+  [ ] FROST_BLUE
 
 > CONFIGURE_BOOT_SEQUENCE:
-  MSG: "WAKE UP, NEO..."           [ EDIT ]
+  MSG: "WAKE UP, OPERATOR..."           [ EDIT ]
 
 > SPECIMEN_DESIGNATION:
-  ID: "CRAZY_DIAMOND_PULSE"        [ RENAME ]
+  ID: "MENDING_OPAL_PULSE"        [ RENAME ]
 
 =================================================
 [ APPLY_CHANGES ]    [ REVERT_TO_DEFAULT ]

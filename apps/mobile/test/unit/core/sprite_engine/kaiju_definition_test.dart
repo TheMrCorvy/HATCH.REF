@@ -20,8 +20,8 @@ void main() {
       }
     }
     expect(
-      godzillaDefinition.actions['idle'],
-      isNot(same(cyberGodzillaDefinition.actions['idle'])),
+      pipscaleDefinition.actions['idle'],
+      isNot(same(boltbudDefinition.actions['idle'])),
     );
   });
 }

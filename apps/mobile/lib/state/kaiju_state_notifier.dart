@@ -26,6 +26,14 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
   late final _travel = ScenarioEngine(_now);
   TravelProgress? travelFor(KaijuId id) => _travel.progressFor(id);
   late final _timers = ActionTimers(_registry.sleepConfig, _now, _onDue);
+  Duration? transientDuration(KaijuId id) => _timers.transientDuration(id);
+
+  void interruptTransient() {
+    final id = state.activeKaiju?.id;
+    if (id == null || transientDuration(id) == null) return;
+    _timers.cancel(id);
+    _onDue(id);
+  }
 
   KaijuStateNotifier({
     required OfflineStorageService storage,
@@ -114,6 +122,7 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
         destination: destination,
         timing: decision.action.travel,
         wake: target.isSleeping ? _timers.sleep.wake : Duration.zero,
+        entryAtWake: target.sleepCheckpoint?.difference(now),
         present: (pose, scene) => _present(id, pose, scene),
       );
       if (!arrived || !mounted) {
@@ -129,15 +138,15 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
       effect: effect,
       now: decision is TravelTo ? _now() : now,
     );
-    state = next;
-    _persist();
     _timers.schedule(
-      state.companion(id),
+      next.companion(id),
       resetAfter: switch (effect.presentation) {
         Transient(:final duration) => duration,
         Sleeping() => null,
       },
     );
+    state = next;
+    _persist();
     return outcome;
   }
 

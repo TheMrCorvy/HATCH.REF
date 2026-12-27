@@ -50,7 +50,7 @@ tamagotchi/
 │   │   │   │   ├── theme/                # Industrial Terminal Palette & Styling
 │   │   │   │   ├── widgets/              # Bracket Buttons, Hazard Stripes
 │   │   │   │   ├── sprite_engine/        # Kaiju spritesheet loader & animation engine
-│   │   │   │   ├── naming/               # JoJo-inspired Kaiju name generator
+│   │   │   │   ├── naming/               # themed Kaiju name generator
 │   │   │   │   └── dither_engine/        # Flame Game component & Shaders
 │   │   │   │
 │   │   │   └── state/                    # Riverpod State Notifiers
@@ -85,7 +85,7 @@ Add the Supabase client in Phase 2 and `in_app_purchase` in Phase 4. The PoC doe
 
 ## Starting the mobile app
 
-Run `pnpm start` from the monorepo root (`HATCH_REF`) to launch the Android app on Windows. The command must run from this directory because pnpm needs the root `package.json` before it can invoke the launcher; running it from the parent folder fails before the launcher starts. The root script reuses a connected Android target or starts a configured Android emulator, waits for it to connect, and then runs Flutter from `apps/mobile`; if emulator startup or detection fails, it makes at most two startup attempts before returning the error. When multiple emulators are configured, it starts the first one unless `ANDROID_AVD` selects another by emulator ID.
+Run `pnpm start` from the monorepo root (`HATCH_REF`) to launch the Android app on Windows. The command must run from this directory because pnpm needs the root `package.json` before it can invoke the launcher; running it from the parent folder fails before the launcher starts. The [PowerShell launcher](../../scripts/start-mobile.ps1) runs Flutter from `apps/mobile` on the target selected by [android-target.mjs](../../scripts/android-target.mjs). It reuses the first connected Android device after checking boot completion and the package and window services. When a connected device fails the probes, retry for about 30 seconds and report the recovery steps. Leave that device running. With no device connected, the [shared launcher](../../tools/emulator/devices.mjs) cold boots the first configured AVD unless `ANDROID_AVD` selects another by ID. Allow up to 120 seconds for startup. This avoids restoring a frozen Android session and keeps the installed game and its save. See [troubleshooting](../DevOps/03-emulator-control.md#verification-and-troubleshooting).
 
 ## Agent access to the Android emulator
 

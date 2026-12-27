@@ -34,7 +34,7 @@ Direct actions notify the offline partner after server confirmation. Work and st
 
 | Action                     | Copy                                                                                    |
 | -------------------------- | --------------------------------------------------------------------------------------- |
-| Feed                       | `> <PartnerName> fed <KaijuName> a ball of humans. SATURATION +25.`                     |
+| Feed                       | `> <PartnerName> fed <KaijuName> a nuclear core. SATURATION +25.`                       |
 | Sleep                      | `> <PartnerName> helped <KaijuName> rest. ENERGY RECHARGING.`                           |
 | Play                       | `> <PartnerName> played with <KaijuName> (toy skyscraper smashed). JOY INDEX ELEVATED.` |
 | City Rampage (Work)        | `> <KaijuName> completed city rampage shift. +<CreditsEarned> CREDITS EARNED.`          |

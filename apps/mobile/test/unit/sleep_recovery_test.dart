@@ -24,7 +24,7 @@ void main() {
     final storage = OfflineStorageService();
     final kaiju = KaijuInstance(
       id: const KaijuId('1'),
-      kaijuType: const KaijuTypeKey('godzilla'),
+      kaijuType: const KaijuTypeKey('pipscale'),
       nickname: 'C',
       lastInteractionTimestamp: now(),
       energy: 0,

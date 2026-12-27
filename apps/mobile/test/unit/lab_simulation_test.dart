@@ -39,7 +39,7 @@ void main() {
     () {
       final rows = simulate(plugins, {
         'scenario': 'fresh',
-        'steps': ['buy:item_godzilla'],
+        'steps': ['buy:item_pipscale'],
         'repeat': 3,
       });
       expect(rows.map((r) => r['credits']), [240, 120, 0, 0]);

@@ -22,16 +22,15 @@ void main() {
     },
   );
 
-  test('walks both ways, curls up, rests indefinitely and rises', () {
+  test('climbs before tucking and opens up before leaving the bed', () {
     final motion = SleepMotion(const SleepConfig())..begin();
     motion.advance(0.5);
-    expect(motion.pose.x, lessThan(-30));
-    expect(motion.pose.stride, isNonZero);
-    motion.advance(0.6);
-    expect(motion.pose.right, isTrue);
-    motion.advance(0.5);
-    expect(motion.pose.x, greaterThan(30));
-    motion.advance(1.1);
+    expect(motion.pose.phase, isPositive);
+    expect(motion.pose.curl, 0);
+    motion.advance(1);
+    expect(motion.pose.y, isNegative);
+    motion.advance(1.2);
+    expect(motion.pose.approach, 1);
     expect(motion.pose.curl, inExclusiveRange(0, 1));
     motion.advance(180);
     expect(motion.resting, isTrue);
@@ -39,12 +38,25 @@ void main() {
     motion.wake();
     motion.advance(0.4);
     expect(motion.pose.curl, inExclusiveRange(0, 1));
-    motion.advance(0.5);
-    expect(motion.pose.curl, closeTo(0.5, 0.001));
-    expect(motion.pose.approach, closeTo(0.5, 0.001));
-    motion.advance(0.9);
-    expect(motion.pose.approach, 0);
+    expect(motion.pose.approach, 1);
+    motion.advance(.5);
     expect(motion.pose.curl, 0);
+    expect(motion.pose.approach, inExclusiveRange(0, 1));
+    motion.advance(.9);
+    expect(motion.pose.approach, 0);
     expect(motion.waking, isFalse);
+  });
+
+  test('waking during entry retraces only completed steps', () {
+    final motion =
+        SleepMotion(const SleepConfig())
+          ..begin()
+          ..advance(1.4);
+    final start = motion.pose;
+    motion.wake();
+    expect(motion.pose.phase, start.phase);
+    motion.advance(.25);
+    expect(motion.pose.phase, lessThan(start.phase));
+    expect(motion.pose.curl, 0);
   });
 }

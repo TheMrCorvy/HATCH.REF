@@ -13,7 +13,7 @@ void main() {
   final now = DateTime.utc(2026);
   final kaiju = KaijuInstance(
     id: const KaijuId('A'),
-    kaijuType: const KaijuTypeKey('godzilla'),
+    kaijuType: const KaijuTypeKey('pipscale'),
     nickname: 'Kai',
     lastInteractionTimestamp: now,
   );
@@ -124,7 +124,7 @@ void main() {
     );
     expect(
       result.outcome.message,
-      'You fed Kai. Fullness +20%, Energy -2%, Joy 0%.',
+      'You fed Kai a nuclear core. Fullness +20%, Energy -2%, Joy 0%.',
     );
   });
 }

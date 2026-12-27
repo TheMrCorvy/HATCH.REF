@@ -10,11 +10,11 @@ This document defines the mathematical formulas, decay rates, and deterministic 
 
 In the initial PoC (Milestone 1.1), each digital Kaiju specimen possesses **3 primary attributes** bounded strictly between $[0, 100]$:
 
-| Attribute                     | Normal Decay Rate (Active) | Standby Decay Rate (Inactive) | Replenished By                          | Depleted By                                              |
-| :---------------------------- | :------------------------- | :---------------------------- | :-------------------------------------- | :------------------------------------------------------- |
-| **Hunger / Saturation ($H$)** | $-5\text{ points / hour}$  | $-0.5\text{ points / hour}$   | **Eat Action** ($+25$) (Ball of humans) | Natural metabolism, Sleep ($-10$), Play ($-15$), Rampage |
-| **Energy ($E$)**              | $-4\text{ points / hour}$  | $-0.4\text{ points / hour}$   | **Sleep** (+5 every 5 seconds of rest)  | Awake time, Play ($-20$), Eat ($-5$)                     |
-| **Happiness / Joy ($M$)**     | $-6\text{ points / hour}$  | $-0.6\text{ points / hour}$   | **Play Action** ($+30$), Eat ($+5$)     | Natural boredom                                          |
+| Attribute                     | Normal Decay Rate (Active) | Standby Decay Rate (Inactive) | Replenished By                         | Depleted By                                              |
+| :---------------------------- | :------------------------- | :---------------------------- | :------------------------------------- | :------------------------------------------------------- |
+| **Hunger / Saturation ($H$)** | $-5\text{ points / hour}$  | $-0.5\text{ points / hour}$   | **Eat Action** ($+25$) (Nuclear core)  | Natural metabolism, Sleep ($-10$), Play ($-15$), Rampage |
+| **Energy ($E$)**              | $-4\text{ points / hour}$  | $-0.4\text{ points / hour}$   | **Sleep** (+5 every 5 seconds of rest) | Awake time, Play ($-20$), Eat ($-5$)                     |
+| **Happiness / Joy ($M$)**     | $-6\text{ points / hour}$  | $-0.6\text{ points / hour}$   | **Play Action** ($+30$), Eat ($+5$)    | Natural boredom                                          |
 
 At 0%, [matching care](../Features/01-core-kaiju-actions.md) applies to each of the three meters. It clears at 1%. Play still needs its manifest Energy minimum. Immediate deltas apply once per accepted tap. Logs show the difference between the new bounded value and the previous value.
 
@@ -36,7 +36,7 @@ Additional stats are stored in `kaijus.extended_stats` and are introduced **only
 ## 2. Action Deltas (Core Plugins)
 
 $$ \begin{aligned}
-\mathbf{\Delta}_{\text{EAT}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} +25 \\ -5 \\ +5 \end{bmatrix} \quad \text{(Devour Ball of Humans)} \\
+\mathbf{\Delta}_{\text{EAT}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} +25 \\ -5 \\ +5 \end{bmatrix} \quad \text{(Eat Nuclear Core)} \\
 \mathbf{\Delta}_{\text{SLEEP}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} -10 \\ 0 \\ 0 \end{bmatrix} \quad \text{(Kaiju Slumber / Dormancy)} \\
 \mathbf{\Delta}_{\text{PLAY}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} -15 \\ -20 \\ +30 \end{bmatrix} \quad \text{(Smash Toy Buildings / Tanks)} \\
 \mathbf{\Delta}_{\text{CRUSH\_TANK}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \\ \Delta\text{Credits} \end{bmatrix} = \begin{bmatrix} -20 \\ -25 \\ +40 \\ +25 \end{bmatrix} \quad \text{(Crush Military Tanks)}

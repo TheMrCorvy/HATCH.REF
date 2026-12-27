@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/sprite_engine/kaiju_definition.dart';
 import '../../../core/widgets/retro_button.dart';
 import '../../shared/terminal_sections.dart';
+import '../../shared/kaiju_portrait.dart';
 
 class CatalogItemCard extends StatelessWidget {
   const CatalogItemCard({
@@ -34,6 +35,8 @@ class CatalogItemCard extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  KaijuPortrait(item.kaijuType),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(item.displayName, style: theme.titleMedium),
                   ),

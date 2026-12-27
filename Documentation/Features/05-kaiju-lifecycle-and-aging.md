@@ -32,7 +32,7 @@ The backend can override any cell in this matrix via the `min_age_phase`, `max_a
 
 | Plugin                                      | Baby | Child | Young | Adult | Elder | Furniture Prerequisite           |
 | ------------------------------------------- | ---- | ----- | ----- | ----- | ----- | -------------------------------- |
-| `eat` (Ball of Humans)                      | ✅   | ✅    | ✅    | ✅    | ✅    | None                             |
+| `eat` (Nuclear Core)                        | ✅   | ✅    | ✅    | ✅    | ✅    | None                             |
 | `sleep` (Dormancy)                          | ✅   | ✅    | ✅    | ✅    | ✅    | None                             |
 | `play` (Smash Toys)                         | ❌   | ✅    | ✅    | ✅    | ✅    | None                             |
 | `destruction_study` (Demolition Academy)    | ❌   | ✅    | ✅    | ❌    | ❌    | `itm_desk` (Workstation & Chair) |
@@ -118,11 +118,11 @@ CREATE TABLE public.kaiju_lifecycle_config (
 
 -- Example seed data (all durations TBD)
 INSERT INTO public.kaiju_lifecycle_config (kaiju_type, phase_index, phase_name, min_age_days, stat_decay_modifiers, sprite_pool_id) VALUES
-('godzilla', 0, 'baby',   0,  '{"hunger": 1.5, "energy": 1.5, "happiness": 1.5}'::jsonb, 'godzilla_baby'),
-('godzilla', 1, 'child',  1,  '{"hunger": 1.2, "energy": 1.2, "happiness": 1.2}'::jsonb, 'godzilla_child'),
-('godzilla', 2, 'young',  4,  '{"hunger": 1.0, "energy": 1.0, "happiness": 1.0}'::jsonb, 'godzilla_young'),
-('godzilla', 3, 'adult',  11, '{"hunger": 1.0, "energy": 1.0, "happiness": 1.0}'::jsonb, 'godzilla_adult'),
-('godzilla', 4, 'elder',  25, '{"hunger": 0.7, "energy": 0.7, "happiness": 0.8}'::jsonb, 'godzilla_elder');
+('pipscale', 0, 'baby',   0,  '{"hunger": 1.5, "energy": 1.5, "happiness": 1.5}'::jsonb, 'pipscale_baby'),
+('pipscale', 1, 'child',  1,  '{"hunger": 1.2, "energy": 1.2, "happiness": 1.2}'::jsonb, 'pipscale_child'),
+('pipscale', 2, 'young',  4,  '{"hunger": 1.0, "energy": 1.0, "happiness": 1.0}'::jsonb, 'pipscale_young'),
+('pipscale', 3, 'adult',  11, '{"hunger": 1.0, "energy": 1.0, "happiness": 1.0}'::jsonb, 'pipscale_adult'),
+('pipscale', 4, 'elder',  25, '{"hunger": 0.7, "energy": 0.7, "happiness": 0.8}'::jsonb, 'pipscale_elder');
 ```
 
 ### Client-Side Phase Resolution

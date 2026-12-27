@@ -37,6 +37,32 @@ void main() {
     },
   );
 
+  FlameTester(
+    () => KaijuGame(kaijuDef: pipscaleDefinition, currentAction: 'waking'),
+  ).testGameWidget(
+    'remounting a wake restores its elapsed pose instead of teleporting to the aisle',
+    setUp: (game, tester) async {
+      await game.ready();
+    },
+    verify: (game, tester) async {
+      game.updateState(
+        kaijuDef: pipscaleDefinition,
+        action: 'waking',
+        scenarioKey: 'main_room',
+        actionRevision: 0,
+        lighting: const RoomLighting.noon(),
+        doorCloseDurationMs: 1200,
+        transitionDurationMs: 1800,
+        elapsedTravel: const Duration(milliseconds: 300),
+      );
+      final actor =
+          game.world.children.whereType<ProceduralKaijuComponent>().single;
+      expect(actor.motion.pose.curl, inExclusiveRange(0, 1));
+      expect(actor.position.y, lessThan(MainRoomLayout.mattress.bottom));
+      game.update(1.5);
+      expect(actor.position.y, MainRoomLayout.standingY);
+    },
+  );
   for (final type in kaijuCatalog) {
     FlameTester(() => KaijuGame(kaijuDef: type)).testGameWidget(
       '${type.displayName} enters from below, sleeps on the mattress and leaves through the same opening',
@@ -113,7 +139,10 @@ void main() {
         show('sleeping', 4);
         game.update(4);
         expect(actor.motion.resting, isTrue);
-        await tester.runAsync(() => _checkSleepingPixels(actor));
+        for (var i = 0; i < 13; i++) {
+          await tester.runAsync(() => _checkSleepingPixels(actor));
+          game.update(.25);
+        }
         show('waking', 5, ms: 1800);
         game.update(1.8);
         expect(actor.position, anchor);
@@ -128,6 +157,8 @@ void main() {
         game.update(1);
         expect(actor.position.y, greaterThanOrEqualTo(320));
         show('fade_from_black', 7, scene: 'city');
+        expect(actor.position.x, greaterThan(roomAnchor().x));
+        game.update(.8);
         expect(actor.position, roomAnchor());
         expect(room.doorOpen, 0);
       },

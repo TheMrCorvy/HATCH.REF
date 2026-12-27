@@ -2,7 +2,7 @@
 
 Start with the [release matrix and dependencies](Features/04-poc-scope-and-future-roadmap.md). The repository currently contains the Android offline PoC. The sections below also describe future releases.
 
-This project is a multiplayer digital companion mobile game built **100% in Flutter and Flame (Dart 3.x)** with a "Tactical 1-Bit Cyber-Specimen OS" aesthetic, **primarily marketed toward couples** who share and raise a giant Kaiju specimen together, while also supporting **groups of friends** and **solo play**. Instead of conventional domestic animals, the specimens are towering Kaijus from the Godzillaverse (taking strong visual reference from `Desing References/Godzila.webp`), living inside an oversized terminal habitat furnished with their bed, chair, desktop, and kitchen. For nutrition, the Kaiju devours a compressed ball of human people; for work, it carries out shifts destroying cities; and for study, it learns urban demolition tactics. The application features a **100% Data-Driven Plugin Engine** (where plugins bundle scenarios, user actions, autonomous actions, and customizations like furniture and clothing), a unique visual style combining 1-bit dithered pixel art with an industrial terminal UI, and dynamic backend orchestration.
+This project is a multiplayer digital companion mobile game built **100% in Flutter and Flame (Dart 3.x)** with a "Tactical 1-Bit Cyber-Specimen OS" aesthetic, **primarily marketed toward couples** who share and raise a giant Kaiju specimen together, while also supporting **groups of friends** and **solo play**. Instead of conventional domestic animals, the specimens are original kaijus (taking strong visual reference from `Desing References/Godzila.webp`), living inside an oversized terminal habitat furnished with their bed, chair, desktop, and kitchen. For nutrition, the Kaiju devours a nuclear core at a power plant; for work, it carries out shifts destroying cities; and for study, it learns urban demolition tactics. The application features a **100% Data-Driven Plugin Engine** (where plugins bundle scenarios, user actions, autonomous actions, and customizations like furniture and clothing), a unique visual style combining 1-bit dithered pixel art with an industrial terminal UI, and dynamic backend orchestration.
 
 > [!IMPORTANT]
 > **Single Source of Truth Rule (Mandatory for All AI Agents & Harnesses)**:  
@@ -29,7 +29,7 @@ Documentation/
 │
 ├── Plugins/                               # Action & Scenario Plugin Architecture
 │   ├── 01-plugin-architecture-overview.md # Plugin interfaces, registry, lifecycle & discovery
-│   ├── 02-user-triggered-actions.md       # PoC core (Eat Ball of Humans, Sleep, Play) + event actions (Crush Tanks)
+│   ├── 02-user-triggered-actions.md       # PoC core (Eat Nuclear Core, Sleep, Play) + event actions (Crush Tanks)
 │   ├── 03-non-user-triggered-actions.md   # Autonomous actions (City Rampage Work, Urban Demolition Study, Age growth)
 │   ├── 04-scenarios-and-environments.md   # Dynamic environments (Terminal Habitat Room, Metropolis Ruins, Clinic Ward)
 │   ├── 05-backend-control-and-schemas.md  # Backend tables, remote config & composability rules
@@ -74,9 +74,9 @@ Documentation/
 │   ├── 02-furniture-data-model.md         # Database schema, ownership rules
 │   └── 03-furniture-placement-and-rendering.md # Flame viewport rendering & stat modifiers
 │
-├── NameGeneration/                        # Automated kaiju naming & JoJo-inspired pools
+├── NameGeneration/                        # Automated kaiju naming & themed pools
 │   ├── 01-name-generation-overview.md     # System overview, PoC Dart pools, post-PoC DB design
-│   └── 02-per-type-name-pools.md          # Full curated wordlists per kaiju type & JoJo source map
+│   └── 02-per-type-name-pools.md          # Full curated wordlists per kaiju type & rarity rules
 │
 ├── Customization/                         # Per-User Visual Customization
 │   ├── 01-customization-overview.md       # Room palettes, boot messages, ambient effects
@@ -118,7 +118,7 @@ Documentation/
         - `flutter_riverpod` — Reactive state management.
         - `hive_flutter` — Zero-latency local binary storage.
 2. **Unified Visual Style: Tactical 1-Bit Cyber-Specimen OS**:
-    - A singular, cohesive aesthetic combining a low-resolution Flame viewport with 1-bit dithered bitmap sprites (using Bayer matrix shaders, with `Desing References/Godzila.webp` as the prime visual standard for Godzilla looming over skylines and breathing dithered atomic breath) and a native-resolution Flutter UI mimicking an industrial diagnostic terminal.
+    - A singular, cohesive aesthetic combining a low-resolution Flame viewport with 1-bit dithered bitmap sprites (using Bayer matrix shaders, with `Desing References/Godzila.webp` as the prime visual standard for a kaiju looming over skylines and breathing dithered atomic breath) and a native-resolution Flutter UI mimicking an industrial diagnostic terminal.
 3. **Multiplayer Shared Kaiju Care (Couples & Friends)**:
     - **Primarily designed and marketed for couples (`COUPLE`)** who co-manage and nurture a shared giant Kaiju together, with full support for **friend squads (`FRIENDS`)** and **solo play (`SOLO`)**.
     - **One-Time Physical Touch Pairing**: To share a Kaiju with a partner or invite a friend to a group, both phones touch once (via NFC/BLE proximity, with a single-use invite code fallback for devices without NFC). From that moment on, all group members see and care for the exact same active Kaiju remotely over the internet.

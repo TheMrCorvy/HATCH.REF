@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 // Same tester compatibility import as main_room_layout_test.
@@ -24,7 +23,7 @@ void main() {
           Directionality(
             textDirection: TextDirection.ltr,
             child: DitheredViewport(
-              kaijuDef: godzillaDefinition,
+              kaijuDef: pipscaleDefinition,
               action: 'idle',
               actionRevision: 0,
               lighting: light,
@@ -78,7 +77,7 @@ void main() {
   });
 
   final actor = ProceduralKaijuComponent(
-    kaijuType: godzillaDefinition.kaijuType,
+    kaijuType: pipscaleDefinition.kaijuType,
   )..roomWalk = RoomWalk.up;
   flameGame.testGameWidget(
     'entering kaiju keeps both arms still while the feet alternate',
@@ -86,12 +85,12 @@ void main() {
     verify: (game, tester) async {
       await tester.runAsync(() async {
         actor.startAction('fade_from_black');
-        actor.update(math.pi / 26);
+        actor.walkDistance = 10.5;
         const arms = Rect.fromLTWH(40, 40, 48, 12);
         const feet = Rect.fromLTWH(40, 52, 48, 30);
         final hands = await _pixels(actor.render, arms);
         final firstStep = await _pixels(actor.render, feet);
-        actor.update(math.pi / 13);
+        actor.walkDistance = 31.5;
         expect(await _pixels(actor.render, arms), orderedEquals(hands));
         expect(
           await _pixels(actor.render, feet),

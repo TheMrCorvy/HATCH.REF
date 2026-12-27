@@ -45,10 +45,12 @@ void main() {
       poses('fade_to_black', 'walking_out');
       game.switchActiveKaiju(a);
       expect(game.travelFor(a), (
+        entryAtWake: null,
         duration: const Duration(milliseconds: 800),
         elapsed: Duration.zero,
       ));
       expect(game.travelFor(b), (
+        entryAtWake: null,
         duration: const Duration(milliseconds: 2200),
         elapsed: const Duration(milliseconds: 1800),
       ));
@@ -82,6 +84,28 @@ void main() {
     expect(await replay(), await replay());
   });
 
+  testWidgets('the wake origin stays fixed while another kaiju is deployed', (
+    tester,
+  ) async {
+    final game = KaijuStateNotifier(
+      storage: OfflineStorageService(),
+      registry: snapshot,
+      adoption: fixedAdoption(),
+      now: tester.binding.clock.now,
+    );
+    final a = (game.buyKaiju(firstItem) as Purchased).id;
+    final b = (game.buyKaiju(secondItem) as Purchased).id;
+    await game.executePluginAction(sleep);
+    await tester.pump(const Duration(milliseconds: 1200));
+    final meal = game.executePluginAction(eat);
+    game.switchActiveKaiju(b);
+    await tester.pump(const Duration(milliseconds: 400));
+    game.switchActiveKaiju(a);
+    expect(game.travelFor(a)?.entryAtWake, const Duration(seconds: 2));
+    expect(game.travelFor(a)?.elapsed, const Duration(milliseconds: 400));
+    game.dispose();
+    expect(await meal, isA<Rejected>());
+  });
   testWidgets(
     'disposing the game cancels an in-flight trip without applying it',
     (tester) async {

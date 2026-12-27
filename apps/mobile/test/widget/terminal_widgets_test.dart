@@ -97,7 +97,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.buildTerminalTheme(
-              AppPalette.amberMonitor,
+              AppPalette.honeyAmber,
               useGoogleFontsNetwork: false,
             ),
             home: const Scaffold(

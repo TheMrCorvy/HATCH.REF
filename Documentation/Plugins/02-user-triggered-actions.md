@@ -56,7 +56,7 @@ The supported `sleeping` animation persists until another allowed action. For th
             "happiness_delta": 5,
             "animation_sequence": "eating",
             "duration_ms": 3500,
-            "success_message": "You fed {nickname}. {changes}"
+            "success_message": "You fed {nickname} a nuclear core. {changes}"
         }
     },
     {

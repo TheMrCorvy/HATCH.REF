@@ -31,8 +31,9 @@ abstract final class MainRoomLayout {
     switch (action) {
       case 'walking_out':
         door = (progress / _openBy).clamp(0, 1);
-        walk = RoomWalk.down;
+
         if (progress >= _openBy) {
+          walk = RoomWalk.down;
           final travel = (progress - _openBy) / (1 - _openBy);
           y = lerpDouble(standingY, outside, travel)!;
         }
@@ -50,18 +51,18 @@ abstract final class MainRoomLayout {
       case 'closing_door':
         // Close behind the tail once it clears the sill.
         final crossing = (progress / _clearBy).clamp(0.0, 1.0);
-        walk = RoomWalk.up;
+        if (progress <= _clearBy) walk = RoomWalk.up;
         y = lerpDouble(threshold, standingY, crossing)!;
         door = ((1 - progress) / (1 - _clearBy)).clamp(0, 1);
       case 'sleeping':
       case 'waking':
-        // Narrow the usual oval to the aisle, step onto the mattress, then
-        // compensate for the body folding into the lower half of the frame.
-        x += pose.x / 4 + (mattress.center.dx - aisle) * pose.curl;
+        // Feet reach the sheet before the head lowers to the pillow.
+        const standOnBed = 78.0;
+        x += pose.x + (mattress.center.dx - aisle) * pose.approach;
         y +=
             pose.y +
-            (mattress.bottom - standingY) * pose.approach +
-            (sleepingY - mattress.bottom) * pose.curl;
+            (standOnBed - standingY) * pose.approach +
+            (sleepingY - standOnBed) * pose.curl;
     }
     if (walk != null) {
       // Step aside from the door's sweep. Stay centered while crossing.

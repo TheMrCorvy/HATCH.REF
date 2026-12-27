@@ -111,6 +111,8 @@ appear. Open CONF and swipe up to reveal Edit message. Exercise text entry
 and dismiss without saving. Check game logs for errors. Device checks are
 separate from `pnpm quality` so CI can run without an emulator.
 
+A frozen API 37 Quick Boot session left the game on the Flutter logo. Android reported `sys.boot_completed=1` while the system server stalled and package commands timed out. The regular launcher and emulator tools now start new AVDs with `-no-snapshot-load`. This skips saved RAM and preserves installed apps and user data. Allow extra time on the first launch. Before launching Flutter, verify that `cmd package path android` and `wm size` respond. Each ADB probe has a four-second timeout. If an already running emulator is unresponsive, close it and run `pnpm start` again. No wipe or uninstall is required.
+
 If Android does not boot within 120 seconds, inspect
 `artifacts/emulator/startup.log`, Windows `artifacts/emulator/startup-error.log`
 and the host's virtualization support.

@@ -61,7 +61,7 @@ The target plugin engine supports new configurations of existing mechanics witho
 
 - `plugins/models/`: Data models for `PluginBundleConfig`, `ScenarioPluginConfig`, `ActionPluginConfig`, and `CustomizationPluginConfig`.
 - `plugins/executors/`:
-    - `generic_user_action_executor.dart`: Evaluates prerequisites (energy, age, required furniture) and applies stat/credit deltas for user-initiated actions (e.g. Eat a ball of humans, Sleep, Play, Crush Tanks).
+    - `generic_user_action_executor.dart`: Evaluates prerequisites (energy, age, required furniture) and applies stat/credit deltas for user-initiated actions (e.g. Eat a nuclear core, Sleep, Play, Crush Tanks).
     - `generic_autonomous_evaluator.dart`: Evaluates condition/schedule-triggered routines (e.g. City rampage work shifts, urban demolition study, clinic recovery).
     - `generic_scenario_builder.dart`: Dynamically constructs Flame scene graphs from JSON layer/sprite definitions (e.g. Terminal Habitat Room, Metropolis Ruins, Clinic Ward).
     - `generic_customization_renderer.dart`: Applies furniture placements, Kaiju clothing/accessory sprite layers, and room palette shader uniforms defined by customization plugins.

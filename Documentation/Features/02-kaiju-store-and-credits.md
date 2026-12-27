@@ -17,10 +17,10 @@ This document specifies the in-game Kaiju store, credit balance economics, and d
 
 ## 2. Store Catalog
 
-| Item ID               | Kaiju Type       | Display Name       | Cost        | Traits                                                                                                                                           |
-| :-------------------- | :--------------- | :----------------- | :---------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `item_godzilla`       | `godzilla`       | **Godzilla**       | 120 Credits | Apex saurian titan, dorsal plates, atomic breath animations, balanced stats, 1-bit dithered pixel sprite (see `Desing References/Godzila.webp`). |
-| `item_cyber_godzilla` | `cyber_godzilla` | **Cyber Godzilla** | 120 Credits | Cybernetic apex titan, steel hull, laser blast animations, same PoC decay rates, 1-bit dithered pixel sprite.                                    |
+| Item ID         | Kaiju Type | Display Name | Cost        | Traits                                                                                              |
+| :-------------- | :--------- | :----------- | :---------- | :-------------------------------------------------------------------------------------------------- |
+| `item_pipscale` | `pipscale` | **Pipscale** | 120 Credits | Giant reptile with jagged dorsal plates and atomic breath.                                          |
+| `item_boltbud`  | `boltbud`  | **Boltbud**  | 120 Credits | Armored kaiju with a reinforced steel body and a built-in laser. Both use the same PoC decay rates. |
 
 ---
 

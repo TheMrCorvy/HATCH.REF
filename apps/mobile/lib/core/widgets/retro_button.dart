@@ -12,6 +12,7 @@ class RetroButton extends StatelessWidget {
     this.isInverted = false,
     this.style = RetroButtonStyle.action,
     this.leadingIcon,
+    this.preview,
     this.semanticLabel,
   });
 
@@ -21,6 +22,7 @@ class RetroButton extends StatelessWidget {
   final bool isInverted;
   final RetroButtonStyle style;
   final IconData? leadingIcon;
+  final AppPalette? preview;
   final String? semanticLabel;
 
   @override
@@ -31,19 +33,6 @@ class RetroButton extends StatelessWidget {
     final ink = enabled ? palette.foreground : palette.disabled;
     final color = inverted ? palette.background : ink;
     final choice = style == RetroButtonStyle.choice;
-    final text = label.replaceAll('>', '').trim().toUpperCase();
-    final caption = switch (style) {
-      RetroButtonStyle.navigation => '[$text]',
-      RetroButtonStyle.action => '[ $text ]',
-      RetroButtonStyle.choice => text,
-    };
-
-    final labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
-      fontSize: style == RetroButtonStyle.navigation ? 18 : 16,
-      color: color,
-      letterSpacing: 0.3,
-    );
-
     // Tight rows and lists can allocate extra width. Keep the ink and hit
     // target local to the label, with a transparent margin for small targets.
     return Center(
@@ -86,30 +75,7 @@ class RetroButton extends StatelessWidget {
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child:
-                        leadingIcon == null
-                            ? Text(
-                              caption,
-                              semanticsLabel: semanticLabel ?? text,
-                              style: labelStyle,
-                            )
-                            : Semantics(
-                              label: semanticLabel ?? text,
-                              excludeSemantics: true,
-                              child: DefaultTextStyle(
-                                style: labelStyle!,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Text('[ '),
-                                    Icon(leadingIcon, size: 18, color: color),
-                                    const SizedBox(width: 4),
-                                    Text(text),
-                                    const Text(' ]'),
-                                  ],
-                                ),
-                              ),
-                            ),
+                    child: _caption(context, color),
                   ),
                 ),
               ),
@@ -117,6 +83,61 @@ class RetroButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _caption(BuildContext context, Color color) {
+    final text = label.replaceAll('>', '').trim().toUpperCase();
+    final caption = switch (style) {
+      RetroButtonStyle.navigation => '[$text]',
+      RetroButtonStyle.action => '[ $text ]',
+      RetroButtonStyle.choice => text,
+    };
+
+    final labelStyle = Theme.of(context).textTheme.labelLarge!.copyWith(
+      fontSize: style == RetroButtonStyle.navigation ? 18 : 16,
+      color: color,
+      letterSpacing: 0.3,
+    );
+
+    final spoken = semanticLabel ?? text;
+    if (leadingIcon != null) {
+      return Semantics(
+        label: spoken,
+        excludeSemantics: true,
+        child: DefaultTextStyle(
+          style: labelStyle,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('[ '),
+              Icon(leadingIcon, size: 18, color: color),
+              const SizedBox(width: 4),
+              Text(text),
+              const Text(' ]'),
+            ],
+          ),
+        ),
+      );
+    }
+    final title = Text(caption, semanticsLabel: spoken, style: labelStyle);
+    final sample = preview;
+    if (sample == null) return title;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final swatch in [
+          sample.foreground,
+          sample.background,
+          sample.accent,
+        ])
+          ColoredBox(
+            color: swatch,
+            child: const SizedBox(width: 7, height: 14),
+          ),
+        const SizedBox(width: 7),
+        title,
+      ],
     );
   }
 }

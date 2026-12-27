@@ -6,7 +6,7 @@ This document details the unified design system for the **Unix Tamagotchi**, imp
 
 ## 1. Design System Philosophy
 
-The design uses a unified **Industrial Diagnostic Terminal** layout, typography (`VT323`), and 1-bit dithered aesthetic. While the structural theme is unified, the semantic color tokens (`background`, `foreground`, `accent`) are dynamically driven by the active `PALETTE` customization plugin (defaulting to **Classic Khaki**, with free PoC alternatives **Game Boy Green**, **Amber Monitor** and **Blue Terminal** — see [Customization/01-customization-overview.md](../Customization/01-customization-overview.md)). All widgets must read colors from `Theme.of(context)` or `AppPalette` tokens rather than hardcoding hex literals, and the active `background`/`foreground` colors are passed directly to `bayer_dither.frag` via `uColorLight` and `uColorDark`.
+The design uses a unified **Industrial Diagnostic Terminal** layout, typography (`VT323`), and 1-bit dithered aesthetic. While the structural theme is unified, the semantic color tokens (`background`, `foreground`, `accent`) are dynamically driven by the active `PALETTE` customization plugin (defaulting to **Classic Khaki**, with free PoC alternatives **Moss LCD**, **Honey Amber** and **Frost Blue** — see [Customization/01-customization-overview.md](../Customization/01-customization-overview.md)). All widgets must read colors from `Theme.of(context)` or `AppPalette` tokens rather than hardcoding hex literals, and the active `background`/`foreground` colors are passed directly to `bayer_dither.frag` via `uColorLight` and `uColorDark`.
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,17 @@ The default palette uses background, foreground, surface, accent, disabled and e
 
 [AppTheme](../../apps/mobile/lib/core/theme/app_theme.dart) builds `ThemeData` from the selected [AppPalette](../../apps/mobile/lib/core/theme/app_palette.dart). Use `GoogleFonts.vt323` for terminal text and derive widget colors from the current palette. The shader receives the matching background and ink values.
 
-The PoC manifest defines Classic Khaki, Amber Monitor, Game Boy Green and Blue Terminal. The current app requests VT323 through `google_fonts` but has no bundled font file. Verify a first launch without connectivity before promising exact offline typography.
+The PoC manifest defines Classic Khaki, Honey Amber, Moss LCD and Frost Blue. The current app requests VT323 through `google_fonts` but has no bundled font file. Verify a first launch without connectivity before promising exact offline typography.
+
+### Alternate displays
+
+Keep the original palette IDs so existing offline settings resolve. Amber previously inverted the room and the saturated green reduced detail. Each alternate now keeps dark ink on a lighter field. Use the same tokens for the bundled manifest and offline presets. Require at least 4.5:1 for alternate ink, accent and emergency on both panel fills. Classic Khaki retains its existing colors.
+
+| Theme       | Background | Ink       | Surface   | Accent    | Emergency | Disabled  |
+| ----------- | ---------- | --------- | --------- | --------- | --------- | --------- |
+| Honey Amber | `#EBC58F`  | `#392019` | `#F5D7AB` | `#893617` | `#932035` | `#836344` |
+| Moss LCD    | `#DDE1AE`  | `#26382A` | `#EAECC7` | `#385B43` | `#8D2934` | `#68734F` |
+| Frost Blue  | `#C7DDE6`  | `#192C49` | `#DBEEF2` | `#364C96` | `#952B4B` | `#627589` |
 
 ### Palette input validation
 

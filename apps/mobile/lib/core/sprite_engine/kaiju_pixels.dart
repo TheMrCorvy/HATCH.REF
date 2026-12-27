@@ -1,85 +1,85 @@
-part of 'procedural_pixel_renderer.dart';
+import 'dart:math' as math;
+import 'dart:ui';
+import '../../plugins/city/city_frame.dart';
+import '../../plugins/main_room/main_room_layout.dart';
+import 'sleep_motion.dart';
 
-extension _KaijuPixels on ProceduralKaijuComponent {
-  void _head(_Block block, bool cyber, Paint armor, bool closed) {
-    // Stepped snout, brow, eye, nostril and teeth.
-    block(7, 3, 7, 7, _ink);
-    block(9, 2, 4, 1, _ink);
-    block(4, 5, 6, 5, _ink);
-    block(3, 6, 2, 2, _ink);
-    block(6, 10, 6, 1, _ink);
-    block(9, 3, 4, 1, armor);
-    if (closed) {
-      block(8, 5.5, 3, 0.5, _light);
-    } else {
-      block(8, 5, cyber ? 4 : 2, 1, _light);
-      block(9, 4.5, 2, 0.5, _light);
-    }
-    block(5, 6, 0.75, 0.75, _light);
-    block(4, 8, 6, 0.5, _light);
-    block(5, 8, 1, 1, _light);
-    block(8, 8, 1, 1, _light);
-    if (cyber) {
-      block(10, 1, 4, 2, _silver);
-      block(12, 6, 2, 3, _silver);
-    }
+part 'kaiju_face.dart';
+part 'kaiju_body.dart';
+part 'kaiju_overhead.dart';
+part 'kaiju_reactions.dart';
+part 'atomic_breath.dart';
+
+/// Shared 32-cell artwork for the live companion and the static catalog.
+class KaijuPixels {
+  KaijuPixels(
+    this.canvas,
+    String type, {
+    this.ink = const Color(0xff000000),
+    this.paper = const Color(0xffffffff),
+    required this.scale,
+    required this.silver,
+  }) : robot = type == 'boltbud';
+
+  final bool robot;
+  final Canvas canvas;
+  final Color ink, paper, scale, silver;
+  Color get armor => robot ? silver : scale;
+  final _paint = Paint()..isAntiAlias = false;
+  double _unit = 4;
+
+  void _block(double x, double y, double w, double h, Color color) {
+    double grid(double v) => (v * _unit).roundToDouble();
+    canvas.drawRect(
+      Rect.fromLTWH(grid(x), grid(y), grid(w), grid(h)),
+      _paint..color = color,
+    );
   }
 
-  void _effect(_Block block, int frame) {
-    if (actionState == 'eating') {
-      final chomp = frame.isEven ? 0.0 : 1.0;
-      block(1 + chomp, 9, 4, 4, _ink);
-      block(2 + chomp, 10, 2, 2, _silver);
-      block(2, 14 + chomp, 1, 1, _ink);
-      block(4, 15, 1, 1, _scale);
-    } else if (actionState == 'playing') {
-      for (int i = 0; i < 16; i++) {
-        final y = 8 + i * 0.75 + math.sin(_elapsed * 18 + i) * 0.4;
-        final spread = 0.5 + i * 0.24;
-        block(4.0 - i, y - spread, 1, spread * 2, _ink);
-        block(4.0 - i, y - spread / 2, 1, spread, i.isEven ? _light : _silver);
-      }
+  void draw({
+    double turn = 0,
+    double age = 0,
+    CityFrame city = const CityFrame(),
+    String action = 'idle',
+    SleepPose sleep = const SleepPose(),
+    double distance = 0,
+  }) {
+    if (turn > .6) {
+      overhead(
+        action == 'closing_door' ? RoomWalk.up : RoomWalk.down,
+        distance,
+      );
+      return;
     }
-  }
 
-  void _tail(_Block block, Paint armor, double sway, double curl) {
-    // A tapered tail swings behind the hips, then wraps across the paws.
-    // Draw the continuous highlight over the silhouette, including the tip.
-    for (final rim in [false, true]) {
-      for (var i = 0; i <= 24; i++) {
-        final t = i / 24;
-        final x = 21 + 9 * math.sin(t * 1.6) - curl * 23 * t * t;
-        final y =
-            22 +
-            2 * math.sin(t * math.pi) -
-            (6 + sway) * t * t +
-            curl * (2 + (10 + sway) * t * t);
-        final radius = 3 - 2.1 * t;
-        if (rim) {
-          block(
-            x - radius / 2,
-            y - radius * 0.65,
-            radius,
-            0.7,
-            curl > 0.6 ? _silver : armor,
-          );
-        } else {
-          block(x - radius, y - radius, radius * 2, radius * 2, _ink);
-        }
-      }
+    canvas.save();
+    if (city.returning) {
+      canvas.translate(128, 0);
+      canvas.scale(-1, 1);
     }
-  }
+    _unit = 4 - turn;
+    canvas.translate(16 * turn, 16 * turn);
+    final curl = sleep.curl;
+    final phase = distance > 0 ? distance * math.pi / 22 : sleep.phase;
+    final stride = math.sin(phase);
+    final sway = (1 + math.cos(age * 3.4)) * (1 - curl);
+    final breath = math.sin(age * 2.2) * .42;
+    final bob = sway / 4 + breath * curl - stride.abs() * .75;
 
-  void _legs(_Block block, Paint armor, double stride, double curl) {
-    for (final side in [-1, 1]) {
-      final step = stride * side;
-      final x = (side < 0 ? 10 : 17) + 1.6 * step + side * curl;
-      final lift = math.max(0.0, step) * 1.6;
-      block(x, 21 + curl * 2, 5, 7 - curl * 2 - lift, _ink);
-      block(x + 1, 22 + curl * 2, 3, 3 - curl, armor);
-      block(x - 2, 27 - lift, 7, 2, _ink);
-      block(x - 2, 28 - lift, 1, 1, _light);
-      block(x, 28 - lift, 1, 1, _light);
-    }
+    _block(6 - curl, 28, 20 + 2 * curl, 1.5, scale);
+    if (curl < .5) _tail(sway, curl, turn, pivot: city.pivot);
+    _legs(stride, curl);
+    _body(curl, bob, city);
+    _profile(
+      city,
+      bob,
+      curl,
+      turn,
+      curl > .8 && action != 'waking' || age % 3.7 > 3.54,
+    );
+
+    if (curl >= .5) _tail(sway, curl, turn);
+    if (curl == 1 && action == 'sleeping') _snooze(age);
+    canvas.restore();
   }
 }

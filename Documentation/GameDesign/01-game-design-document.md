@@ -4,9 +4,9 @@
 
 ## 1. High Concept & Creative Vision
 
-**Unix Tamagotchi** is a retro digital companion **primarily marketed toward couples** — two partners sharing, nurturing, and managing a giant Kaiju specimen (inspired by the Godzillaverse) together. Friend groups (`FRIENDS`) and solo players (`SOLO`) are also fully supported, while the game's flagship identity, onboarding, and social features are centered on the online shared care experience for couples and friends.
+**Unix Tamagotchi** is a retro digital companion **primarily marketed toward couples** — two partners sharing, nurturing, and managing a giant Kaiju specimen together. Friend groups (`FRIENDS`) and solo players (`SOLO`) are also fully supported, while the game's flagship identity, onboarding, and social features are centered on the online shared care experience for couples and friends.
 
-Instead of ordinary domestic animals, the companions are towering **Kaijus from the Godzillaverse** rendered in hand-crafted **1-bit dithered pixel art sprites** (taking direct visual inspiration from `Desing References/Godzila.webp`, featuring Godzilla looming over city skylines and unleashing dithered atomic breath). In a delightful retro-surreal contrast, the giant Kaiju lives inside an authentic monospace terminal habitat equipped with an oversized bed, chair/couch, desktop workstation, and kitchen. Its daily routine includes devouring compressed balls of human people for sustenance, going to work to destroy cities, and sitting at its desktop workstation to master urban demolition techniques.
+The companions are original **kaijus** rendered in **1-bit dithered pixel art**. Pipscale and Boltbud pair stepped snouts and narrow eyes with the stepped dorsal plates, city silhouette and dithered breath of `Desing References/Godzila.webp`. In a delightful retro-surreal contrast, the giant Kaiju lives inside an authentic monospace terminal habitat equipped with an oversized bed, chair/couch, desktop workstation, and kitchen. Its daily routine includes eating nuclear cores for sustenance, going to work to destroy cities, and sitting at its desktop workstation to master urban demolition techniques.
 
 ### Key Pillars
 
@@ -49,13 +49,13 @@ The Kaiju's emotional state is derived dynamically from its 3 core meters ($0$ t
 
 Evaluate moods in order of precedence using the first matching condition in `KaijuInstance.mood`. The order is Exhausted, Hungry, Bored, Ecstatic, then Content. A sleeping specimen's startup log reports that it is asleep. While awake, the low-energy expression is cosmetic. Action eligibility depends on the meters themselves. The persistent [Milestone 1.2 lock](02-balance-curves-and-math.md) blocks Play beyond its normal 15 Energy prerequisite. Phase 3 also checks age and sickness.
 
-| Mood State       | Trigger Condition                  | Visual Dithered Sprite Cue                                      | Terminal Log Message                                                       |
-| :--------------- | :--------------------------------- | :-------------------------------------------------------------- | :------------------------------------------------------------------------- |
-| **Ecstatic**     | `Happiness >= 85` & `Hunger >= 70` | Dorsal plates glowing, sparkling eyes with heart stipple effect | `[MOOD] <kaiju> emits a resonant sub-bass rumble of pure affection!`       |
-| **Content / OK** | All remaining combinations         | Calm rhythmic breathing, light smoke curling from nostrils      | `[MOOD] Reactor stable. Kaiju is calm and observant.`                      |
-| **Hungry**       | `Hunger < 30`                      | Snapping jaws, stomping feet with empty stomach bubble          | `[WARNING] Caloric reserves depleted! Feed <kaiju> a ball of humans soon.` |
-| **Exhausted**    | `Energy < 20`                      | Dim dorsal plates, heavy steam exhales, resting head on floor   | `[WARNING] Atomic reactor depleted. Kaiju requires rest/dormancy.`         |
-| **Bored**        | `Happiness < 30`                   | Swishing spiked tail, chipping at concrete floor                | `[WARNING] Destructive restlessness detected. Play with <kaiju>!`          |
+| Mood State       | Trigger Condition                  | Visual Dithered Sprite Cue                                      | Terminal Log Message                                                     |
+| :--------------- | :--------------------------------- | :-------------------------------------------------------------- | :----------------------------------------------------------------------- |
+| **Ecstatic**     | `Happiness >= 85` & `Hunger >= 70` | Dorsal plates glowing, sparkling eyes with heart stipple effect | `[MOOD] <kaiju> emits a resonant sub-bass rumble of pure affection!`     |
+| **Content / OK** | All remaining combinations         | Calm rhythmic breathing, light smoke curling from nostrils      | `[MOOD] Reactor stable. Kaiju is calm and observant.`                    |
+| **Hungry**       | `Hunger < 30`                      | Snapping jaws, stomping feet with empty stomach bubble          | `[WARNING] Caloric reserves depleted! Feed <kaiju> a nuclear core soon.` |
+| **Exhausted**    | `Energy < 20`                      | Dim dorsal plates, heavy steam exhales, resting head on floor   | `[WARNING] Atomic reactor depleted. Kaiju requires rest/dormancy.`       |
+| **Bored**        | `Happiness < 30`                   | Swishing spiked tail, chipping at concrete floor                | `[WARNING] Destructive restlessness detected. Play with <kaiju>!`        |
 
 ---
 
