@@ -75,6 +75,14 @@ class VitalMeterCard extends StatelessWidget {
       value,
       totalTicks,
     );
+    const fontSize = 16.0;
+    final style = Theme.of(
+      context,
+    ).textTheme.labelLarge!.copyWith(fontSize: fontSize);
+    // Reserve one line even when a long label scales down, keeping the bars level.
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(fontSize) *
+        (style.height ?? 1.1);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
@@ -85,11 +93,29 @@ class VitalMeterCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label.toUpperCase(),
-              style: Theme.of(context).textTheme.labelLarge,
+          SizedBox(
+            height: lineHeight,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 4,
+              children: [
+                Flexible(
+                  flex: 2,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label.toUpperCase(), style: style),
+                  ),
+                ),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$clamped%',
+                      style: style.copyWith(color: palette.accent),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 2),
@@ -107,19 +133,6 @@ class VitalMeterCard extends StatelessWidget {
                 ),
               );
             }),
-          ),
-          const SizedBox(height: 2),
-          Align(
-            alignment: Alignment.centerRight,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '$clamped%',
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: palette.accent),
-              ),
-            ),
           ),
         ],
       ),

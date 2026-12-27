@@ -105,4 +105,22 @@ Check animated frames, restoration, interruption, travel and timers. Compare the
 - On the warmed debug emulator, five seconds idle measured 16.66 FPS and the same interval during Play and repair measured 16.18 FPS. See `artifacts/lab/perf/city-idle.json` and `city-play.json`. Physical-device profile performance remains unverified.
 - `pnpm quality` passed with nine host tests and 117 Flutter tests in each order. The new cases cover timing, repeated hits, beam cutoff, both walks, repairs, invalid manifest timing and interruptions. No new complexity or duplicate-body findings, dependency changes, analyzer settings or usage exceptions.
 
+Continue to [Step 14](#step-14).
+
+## Step 14
+
+In `apps/mobile/lib/core/widgets/terminal_progress_bar.dart`, move the percentage from its own line to the right of the name above the segments. Reduce both text sizes locally and allow long names and three-digit values to fit narrow cards. Preserve the palette, meter math and shared theme.
+
+Continue to [Step 15](#step-15).
+
+## Step 15
+
+Test the header geometry at narrow and regular widths and with enlarged text. Check the city on Android with Fullness at 100%. Sync the component library and wireframe, run `pnpm quality` and close the isolated lab.
+
+### Meter checks
+
+- The former separate percentage line failed all three header alignment tests. At card widths of 120 and 88 logical pixels, including double text scale at 88, both fields now fit on one line above each level bar.
+- The isolated API 37 lab showed 8%, 100% and 75% together without errors. The temporary city comparison from `baeeb8f4-32f0-498f-9c75-54bab9c04ca7` to `857aab08-ac32-43a9-b8ae-3d5afc2d83c5` showed the shorter header and additional viewport height. See `artifacts/lab/meters-after.png` and `artifacts/lab/meters-regular.png`. Closed the lab and verified the existing save with `pnpm start`.
+- `pnpm quality` passed with nine host tests and 120 Flutter tests in both orders. No dependency, analyzer or usage exception changes.
+
 End of chain.

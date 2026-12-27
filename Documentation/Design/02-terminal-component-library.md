@@ -24,4 +24,6 @@ The visible surface follows its text, optional icon and compact padding. A trans
 
 ## 4. Meters and decorations
 
-[VitalMeterCard and TerminalProgressBar](../../apps/mobile/lib/core/widgets/terminal_progress_bar.dart) share percentage clamping and block rounding. Room uses the three framed meters. [TerminalStripe](../../apps/mobile/lib/features/shared/terminal_sections.dart) wraps [HazardStripeDecoration](../../apps/mobile/lib/core/widgets/hazard_stripe_decoration.dart) in shared padding. All decorations follow the selected palette.
+[VitalMeterCard and TerminalProgressBar](../../apps/mobile/lib/core/widgets/terminal_progress_bar.dart) share percentage clamping and block rounding. Each of Room's three framed meters has one header above its ten segments. Place the uppercase stat name at the left and the accent percentage at the right, with at least four logical pixels between them. Use a 16-pixel label style for both. Fit each field within its share of the row so a long name and `100%` stay visible together. Keep all three bars level as the values change.
+
+[TerminalStripe](../../apps/mobile/lib/features/shared/terminal_sections.dart) wraps [HazardStripeDecoration](../../apps/mobile/lib/core/widgets/hazard_stripe_decoration.dart) in shared padding. All decorations follow the selected palette.

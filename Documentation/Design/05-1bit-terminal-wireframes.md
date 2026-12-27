@@ -13,7 +13,8 @@ The following PoC layouts share bracketed navigation and a single PID, in the Ro
 ```text
 PID: 8832                             Credits: 120
 //////////////////////////////////////////////////
-ENERGY  [||||||||..]   FULLNESS  [||||||||..]   JOY  [||||||||..]
+ENERGY    80%     FULLNESS 100%     JOY       80%
+[||||||||..]      [||||||||||]      [||||||||..]
 
 ┌                                                ┐
    Type: Pipscale
