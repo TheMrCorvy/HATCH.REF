@@ -120,7 +120,7 @@ class Lab {
         } else if (WidgetsBinding.instance.lifecycleState ==
             AppLifecycleState.resumed) {
           scope.invalidate(roomClockProvider);
-          scope.read(gameStateProvider.notifier).resumeSleepRecovery();
+          scope.read(gameStateProvider.notifier).refreshStats();
         }
       case 'set':
         final ms = (args['minute']! as int) * Duration.millisecondsPerMinute;

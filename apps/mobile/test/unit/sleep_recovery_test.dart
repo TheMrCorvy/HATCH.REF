@@ -17,6 +17,48 @@ void main() {
     }
   }
 
+  testWidgets('the last sleep tick wakes in place and stops charging', (
+    tester,
+  ) async {
+    final storage = OfflineStorageService();
+    final now = tester.binding.clock.now;
+    final k = KaijuInstance(
+      id: const KaijuId('full'),
+      kaijuType: const KaijuTypeKey('pipscale'),
+      nickname: 'Kai',
+      lastInteractionTimestamp: now(),
+      energy: 99,
+    );
+    await storage.writeGame(GameState(ownedKaijus: [k]));
+    final game = KaijuStateNotifier(
+      storage: storage,
+      registry: registry.current,
+      adoption: fixedAdoption(),
+      now: now,
+    );
+    addTearDown(game.dispose);
+    KaijuInstance active() => game.state.activeKaiju!;
+    expect(await game.executePluginAction(sleep), isA<Applied>());
+    await tester.pump(const Duration(milliseconds: 8199));
+    expect(active().isSleeping, isTrue);
+    expect(active().energy, 99);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(active().currentActionState, 'idle');
+    expect(active().activeScenarioId, k.activeScenarioId);
+    expect(active().energy, 100);
+    expect(active().sleepCheckpoint, isNull);
+    expect(game.travelFor(k.id), isNull);
+    expect(active().hunger, 70);
+    final rested = active();
+    expect(await game.executePluginAction(sleep), isA<Rejected>());
+    await tester.pump(const Duration(seconds: 30));
+    expect(active(), same(rested));
+    expect(
+      storage.readGame(now: now())!.activeKaiju!.toJson(),
+      rested.toJson(),
+    );
+  });
+
   testWidgets('sleep starts at one, recovers after entry and wakes into Play', (
     tester,
   ) async {
@@ -68,7 +110,7 @@ void main() {
   });
 
   testWidgets(
-    'standby and offline recovery preserve partial ticks and cap at 100',
+    'standby preserves partial ticks and offline decay starts after waking',
     (tester) async {
       final storage = OfflineStorageService();
       KaijuStateNotifier load() => KaijuStateNotifier(
@@ -98,14 +140,18 @@ void main() {
       await tester.pump(const Duration(hours: 2));
       game = load();
       final restored = game.state.activeKaiju!;
-      expect(restored.isSleeping, isTrue);
-      expect(restored.energy, 100);
+      expect(restored.isSleeping, isFalse);
+      expect(restored.sleepCheckpoint, isNull);
+      expect(restored.activeScenarioId.value, 'main_room');
+      expect(restored.energy, 92);
       expect(restored.hunger, 60);
       expect(restored.happiness, 68);
       final finish = game.executePluginAction(eat);
-      await wakeAndTravel(tester);
+      for (final ms in [2200, 800, 800]) {
+        await tester.pump(Duration(milliseconds: ms));
+      }
       expect(await finish, isA<Applied>());
-      expect(game.state.activeKaiju!.energy, 95);
+      expect(game.state.activeKaiju!.energy, 87);
       expect(
         storage
             .readGame(now: tester.binding.clock.now())!

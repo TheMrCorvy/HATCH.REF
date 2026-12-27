@@ -100,5 +100,27 @@ void main() {
     now = now.add(const Duration(milliseconds: 4200));
     await tester.pump(const Duration(milliseconds: 4200));
     expect(game().activeKaiju!.energy, 21);
+
+    // Both sleepers finish while the app is suspended. Only the active
+    // specimen has just reached its final interval on resume.
+    lifecycle(AppLifecycleState.inactive);
+    now = now.add(const Duration(seconds: 80));
+    lifecycle(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(scene().action, 'idle');
+    expect(scene().scenarioKey, 'main_room');
+    expect(enabled('SLEEP'), isFalse);
+    expect(enabled('PLAY'), isTrue);
+    final rested = game();
+    for (final k in rested.ownedKaijus) {
+      expect(k.energy, 100);
+      expect(k.currentActionState, 'idle');
+      expect(k.sleepCheckpoint, isNull);
+    }
+    expect(rested.terminalLogs, hasLength(logs.length + 2));
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(game(), same(rested));
   });
 }

@@ -35,16 +35,18 @@ Additional stats are stored in `kaijus.extended_stats` and are introduced **only
 
 ## 2. Action Deltas (Core Plugins)
 
-$$ \begin{aligned}
+$$
+\begin{aligned}
 \mathbf{\Delta}_{\text{EAT}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} +25 \\ -5 \\ +5 \end{bmatrix} \quad \text{(Eat Nuclear Core)} \\
 \mathbf{\Delta}_{\text{SLEEP}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} -10 \\ 0 \\ 0 \end{bmatrix} \quad \text{(Kaiju Slumber / Dormancy)} \\
 \mathbf{\Delta}_{\text{PLAY}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \end{bmatrix} = \begin{bmatrix} -15 \\ -20 \\ +30 \end{bmatrix} \quad \text{(Smash Toy Buildings / Tanks)} \\
 \mathbf{\Delta}_{\text{CRUSH\_TANK}} &= \begin{bmatrix} \Delta H \\ \Delta E \\ \Delta M \\ \Delta\text{Credits} \end{bmatrix} = \begin{bmatrix} -20 \\ -25 \\ +40 \\ +25 \end{bmatrix} \quad \text{(Crush Military Tanks)}
-\end{aligned}$$
+\end{aligned}
+$$
 
 ---
 
-On entry to sleep, raise an empty Energy meter to 1%. After the configured entry animation, each complete 5 seconds adds 5 Energy up to 100. The first gain arrives 8.2 seconds after the tap with the bundled 3.2-second animation. Use real time for both active and standby sleepers. Replace offline Energy decay with this recovery, keeping the normal Fullness and Joy rates. Carry fractional intervals across restarts and discard them on wake. At 100% stay asleep without further gains.
+On entry to sleep, raise an empty Energy meter to 1%. After the configured entry animation, each complete 5 seconds adds 5 Energy up to 100. The first gain arrives 8.2 seconds after the tap with the bundled 3.2-second animation. Use real time for both active and standby sleepers. Replace offline Energy decay with this recovery, keeping the normal Fullness and Joy rates. Carry fractional intervals across restarts and discard them on wake. At 100% wake in the room. On a long absence resume Energy decay only after the first interval that fills Energy.
 
 The first three actions ship in 1.1. `crush_tank` is a Phase 2 event with a minimum of 25 Energy. Its Young–Adult gate starts in Phase 3.
 
@@ -60,34 +62,35 @@ hungerDelta = round(hours * hunger_per_hour)
 
 The example in [Plugins/03](../Plugins/03-non-user-triggered-actions.md) caps shifts at 8 hours. With 20 INTEL, four hours yield round(4 × 12 × 1.20) = 58 credits, −24 Energy and −16 Hunger. Apply stat changes once per Kaiju. Each eligible member receives the payout once in their own account.
 
-## 4. Offline stat decay
+## 4. Live and offline stat decay
 
 > Phase 1 reads `lastInteractionTimestamp` from Hive on hydration. Phase 2 uses server timestamps and server-side decay for cloud saves. Keep the offline save separate.
 
-When resuming the game, the deterministic calculation applying offline stat decay is:
+Use the same rates on load, on resume and while playing. Calculate whole
+minutes of wall time. The active companion loses 5 Fullness, 4 Energy and
+6 Joy per hour. Standby runs at one tenth of these rates. Starting from
+100% with no previous partial losses, rounded Joy first drops to 99% after
+5 whole active minutes, Fullness after 6 and Energy after 8 awake minutes.
+Each drop removes that meter's restriction on its [care action](../Features/01-core-kaiju-actions.md).
+
+Do not round each minute independently. A single minute would always round
+to zero. Carry each meter's rounding error forward across checks and saves.
+One point contains 600 units so a whole minute at either rate has an exact
+integer cost. For each meter use the following calculation.
 
 ```text
-FUNCTION computeElapsedOfflineState(kaiju, currentTime, isActive):
-  elapsedMinutes = DIFFERENCE_IN_MINUTES(currentTime, kaiju.lastInteractionTimestamp)
-  elapsedHours = elapsedMinutes / 60.0
-
-  IF kaiju.isSleeping THEN
-    kaiju = recoverCompleteSleepIntervals(kaiju, currentTime) // minimum 1, ceiling 100
-
-  IF elapsedHours < 0.02 THEN
-    RETURN kaiju // Whole-minute input skips 0 or 1 minute, and clock rollback
-
-  // Standby kaijus decay at 10% rate
-  multiplier = isActive ? 1.0 : 0.1
-
-  hungerDecay = ROUND(5.0 * elapsedHours * multiplier)
-  energyDecay = IF kaiju.isSleeping THEN 0 ELSE ROUND(4.0 * elapsedHours * multiplier)
-  happinessDecay = ROUND(6.0 * elapsedHours * multiplier)
-
-  RETURN NEW KaijuInstance WITH:
-    hunger = CLAMP(kaiju.hunger - hungerDecay, 0, 100)
-    energy = CLAMP(kaiju.energy - energyDecay, 0, 100)
-    happiness = CLAMP(kaiju.happiness - happinessDecay, 0, 100)
-    lastInteractionTimestamp = currentTime
+minutes = MAX(0, WHOLE_MINUTES(now - lastInteractionTimestamp))
+weight = IF active THEN 10 ELSE 1
+units = previousRemainder + hourlyRate * minutes * weight
+loss = FLOOR((units + 300) / 600)
+nextRemainder = units - 600 * loss
+value = CLAMP(value - loss, 0, 100)
 ```
-$$
+
+Recover sleep before applying losses. Sleeping discards the previous Energy
+remainder. When a sleeper reaches the cap during the interval, use only whole
+minutes since the first full tick for Energy, bounded by the elapsed interval.
+While still sleeping use zero Energy minutes. Fullness and Joy use the entire
+interval. Advance the saved time by the whole minutes consumed. At the end of
+sleep start the next interval from the current check. Applying the calculation
+again at the same instant leaves the meters unchanged.

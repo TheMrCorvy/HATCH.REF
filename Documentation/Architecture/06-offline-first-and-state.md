@@ -31,7 +31,7 @@ flowchart LR
 [OfflineStorageService](../../apps/mobile/lib/state/offline_storage_service.dart) opens `tamagotchi_offline_box` as a Hive `Box<String>`. The `game_state_json` and `settings_state_json` keys hold separate JSON snapshots. The current box has no encryption cipher. Keep credentials and purchase data out of Hive.
 
 - [KaijuInstance](../../apps/mobile/lib/models/kaiju_state.dart) starts in `solo_local` with Hunger, Energy and Happiness at 80, empty extended stats and flags, age 1, static Child, idle in `main_room`.
-- [KaijuStateNotifier](../../apps/mobile/lib/state/kaiju_state_notifier.dart) starts a fresh save with 240 credits and an empty roster. It hydrates each specimen using the saved selection and [elapsed decay](../GameDesign/02-balance-curves-and-math.md). The PoC calculates elapsed decay on hydration. Only sleep recovery runs continuously.
+- [KaijuStateNotifier](../../apps/mobile/lib/state/kaiju_state_notifier.dart) starts a fresh save with 240 credits and an empty roster. It hydrates each specimen using the saved selection and [elapsed decay](../GameDesign/02-balance-curves-and-math.md). Apply the same elapsed-time calculation on load, once per minute while the app is open, on resume and before evaluating care or switching companions.
 - Adoption generates a name, deducts the price and selects the first companion. Later purchases preserve the active selection. Switching checks the local roster. Direct actions apply the [care rules](../Features/01-core-kaiju-actions.md), clamp changes to 0–100 and use configured timing.
 - [SettingsNotifier](../../apps/mobile/lib/state/settings_notifier.dart) restores personal display and boot settings independently. The [room clock](../../apps/mobile/lib/features/room/logic/room_clock.dart) converts the optional [time offset](../Customization/01-customization-overview.md#offline-preferences) to a minute of day for both CONF and Room. Its provider schedules the next minute boundary while observed and rereads wall time each tick. A navigation change or a restart needs no tick replay. The PoC uses immutable Dart models, manual JSON and Hive’s built-in string support.
 
@@ -51,18 +51,28 @@ restore the roster and apply action results without Hive. A missing or stale
 selection falls back to the first owned specimen for both display and active
 decay. Negative purchase prices are rejected before changing credits or ownership.
 
-The [action timer module](../../apps/mobile/lib/state/action_timers.dart) owns one pending timer per specimen for a transient action or the next sleep gain. A successful Sleep cancels the previous timer and saves `currentActionState: sleeping`. Hydration keeps only this persistent pose and clears other animations. Save the optional UTC `sleepCheckpoint` on each sleeper. It initially marks the end of entry. Advance it by whole [recovery intervals](../../apps/mobile/lib/state/sleep_recovery.dart), preserving partial intervals and leaving the decay timestamp unchanged. A legacy sleeper without this field uses its interaction time plus entry duration. Wake clears the checkpoint. Room resumes an unfinished entry or shows a settled sleeper. Reconcile elapsed time on hydration, timer delivery and before wake, independently of the adjustable room clock. Schedule only the next gain per sleeper below 100%, including standby companions. A shared timer previously left standby
+The [action timer module](../../apps/mobile/lib/state/action_timers.dart) owns one pending timer per specimen for a transient action or the next sleep gain. A successful Sleep cancels the previous timer and saves `currentActionState: sleeping`. Hydration keeps only this persistent pose and clears other animations. Save the optional UTC `sleepCheckpoint` on each sleeper. It initially marks the end of entry. Advance it by whole [recovery intervals](../../apps/mobile/lib/state/sleep_recovery.dart), preserving partial intervals independently of the decay clock. A legacy sleeper without this field uses its interaction time plus entry duration. The gain that fills Energy returns the kaiju to idle in place, cancels recovery and clears the checkpoint. Normalize older full sleepers on load. For a long absence, calculate the first full tick from the saved checkpoint and remaining gains, then apply Energy decay only to subsequent awake minutes. Room resumes an unfinished entry or shows a settled sleeper. Reconcile elapsed time on hydration, timer delivery and before wake, independently of the adjustable room clock. Schedule only the next gain per sleeper below 100%, including standby companions. A shared timer previously left standby
 specimens stuck in their last animation after switching. A successful replacement
 action cancels only that specimen's previous reset. Expiration returns the
 original specimen to idle even in standby and preserves the current selection.
 
 Android can suspend the app during the walk to sleep and resume it before
 the next timer callback. The [room lifecycle module](../../apps/mobile/lib/features/room/logic/room_lifecycle.dart)
-refreshes the room clock and settles complete sleep intervals for all sleepers
-on resume. Reschedule each remaining partial interval once. Keep the active
-selection, action log and offline decay timestamps intact. The [wall clock](../../apps/mobile/lib/state/wall_clock.dart)
-supplies real time to the room and recovery calculations. Only the room display
+refreshes the room clock and settles elapsed decay and sleep for the entire roster
+on resume. Reschedule each remaining partial interval once. Log a live automatic wake once. Keep the active
+selection and any unrelated animation timers intact. The [wall clock](../../apps/mobile/lib/state/wall_clock.dart)
+supplies real time to the room, recovery and decay calculations. Only the room display
 applies the player's time offset.
+
+One timer checks all meters once per minute across all tabs. Whole minutes since
+`lastInteractionTimestamp` feed the [decay calculation](../../apps/mobile/lib/state/stat_decay_calculator.dart).
+Preserve sub-minute elapsed time between ticks. Care sets a new time origin.
+The optional `decayProgress` map on each companion stores signed rounding
+remainders for `hunger`, `energy` and `happiness` in units of 1/600 of a
+point, from −300 through 299. Missing or out-of-range values default to zero.
+Omit the map when all three are zero. This keeps the existing Hive keys and
+allows older saves to unlock buttons at the same rates. Previously Joy could
+remain full for the entire session because no PoC action reduces it.
 
 The game rebuilds its startup log from the saved greeting and current mood.
 The [terminal log](../../apps/mobile/lib/state/terminal_log.dart) keeps up to 25 chronological events during play. Each append produces a new read-only list, even when the last two messages match. Timer resets preserve that list so scrolling back through history survives unrelated state changes. Log entries can come from the client or

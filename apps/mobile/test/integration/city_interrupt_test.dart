@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamagotchi_mobile/app.dart';
 import 'package:tamagotchi_mobile/core/dither_engine/dithered_viewport.dart';
+import 'package:tamagotchi_mobile/core/widgets/retro_button.dart';
 import 'package:tamagotchi_mobile/models/identifiers.dart';
 import 'package:tamagotchi_mobile/models/kaiju_state.dart';
 import 'package:tamagotchi_mobile/plugins/plugin_registry.dart';
@@ -48,11 +49,27 @@ void main() {
 
       DitheredViewport scene() => tester.widget(find.byType(DitheredViewport));
       KaijuInstance active() => scope.read(gameStateProvider).activeKaiju!;
+      bool enabled(String label) =>
+          tester
+              .widget<RetroButton>(
+                find.ancestor(
+                  of: find.text(label),
+                  matching: find.byType(RetroButton),
+                ),
+              )
+              .onPressed !=
+          null;
 
       await tap('EAT');
+      expect(active().hunger, 100);
+      expect(enabled('EAT'), isFalse);
+      expect(enabled('PLAY'), isTrue);
       expect(scene().transitionDurationMs, 3500);
       await tester.pump(const Duration(milliseconds: 1400));
       await tap('PLAY');
+      expect(active().happiness, 100);
+      expect(enabled('PLAY'), isFalse);
+      expect(enabled('EAT'), isTrue);
       expect(scene().action, 'playing');
       expect(scene().transitionDurationMs, 3000);
       // The interrupted meal's old reset would fall inside this interval.
@@ -69,8 +86,13 @@ void main() {
       expect(active().energy, energy);
 
       await tap('PLAY');
+      expect(scene().action, 'idle');
+      expect(active().energy, energy);
       await tap('EAT');
       expect(scene().action, 'eating');
+      expect(active().energy, energy - 5);
+      expect(enabled('EAT'), isFalse);
+      expect(enabled('PLAY'), isFalse);
       await tap('SLEEP');
       expect(scene().action, 'walking_out');
       await tester.pump(const Duration(milliseconds: 2200));

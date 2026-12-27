@@ -80,7 +80,12 @@ void main() {
         (100, 75, 85),
       );
       expect(updated.currentActionState, 'eating');
-      await tester.pump(const Duration(milliseconds: 3500));
+      await tester.pump(const Duration(seconds: 1));
+      final repeat = await game.executePluginAction(eat) as Rejected;
+      expect(repeat.cause, CareBlock.fullMeter);
+      expect(game.state.activeKaiju, same(updated));
+      await tester.pump(const Duration(milliseconds: 2500));
+      expect(game.state.activeKaiju!.currentActionState, 'idle');
     },
   );
 }

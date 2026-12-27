@@ -21,6 +21,7 @@ stateDiagram-v2
     Eating --> Idle: After 3.5s duration
 
     Idle --> Sleeping: executePluginAction(sleep)
+    Sleeping --> Idle: Full Energy, stay in the room
     Sleeping --> Eating: Eligible Eat wakes the kaiju
     Sleeping --> Playing: Eligible Play wakes the kaiju
 
@@ -40,9 +41,18 @@ minimum. Eat's small Joy bonus alone never qualifies it as the Joy action.
 Recheck all three meters after each change. At 1% a meter stops restricting
 actions. Keep navigation, purchases and switching available throughout.
 
+At 100% disable the action that restores that meter. Fullness blocks Eat,
+Energy blocks Sleep and Joy blocks Play. Keep all three buttons visible.
+Only the action's configured recovery stat counts. A full Joy meter still
+allows a meal when Fullness needs it. Recheck eligibility after care and
+[elapsed decay](../GameDesign/02-balance-curves-and-math.md). At 99% the
+cap restriction lifts. Other prerequisites and the travel lock still apply.
+
 A successful Eat or Play tap immediately applies the configured changes and
-restarts that action's animation and timer, including repeated taps. Log each
-result with the actual changes after clamping, including zero for a full meter.
+starts the animation and timer. A tap that fills the meter still plays once.
+Disable repeats immediately at the cap. Below the cap, repeat taps can
+restart the animation while eligible. Log each result with the actual
+changes after clamping, including zero for a full secondary meter.
 Rejected actions leave stats, timers and poses intact. Both the action bar and
 executor use the same [plugin requirements](../Plugins/02-user-triggered-actions.md).
 
@@ -69,12 +79,12 @@ still leaves the original target and pending action intact.
 
 - **Plugin ID**: `'sleep'`
 - **Target Scenario**: `main_room`. From `city`, the kaiju walks off screen, the scene fades to black during the swap, and the room fades in. The door swings inward from its right hinge. The kaiju enters from below with its arms held still and its feet stepping in turn. Once the tail clears the opening the door swings shut flush with the wall, and the kaiju climbs onto the bed.
-- **Visual Animation**: Follow a shallow arc up the aisle, step onto the bed, then tuck the paws, wrap the tail around the body and lower the head. Keep breathing with closed eyes until an eligible Eat or Play tap. Rise over the configured 1.8-second wake duration before walking down through the same bottom entrance. Disable Sleep during entry and rest. A blocked tap, navigation or switching never wakes a sleeper.
+- **Visual Animation**: Follow a shallow arc up the aisle, step onto the bed, then tuck the paws, wrap the tail around the body and lower the head. Keep breathing with closed eyes until Energy fills or an eligible Eat or Play tap. Rise over the configured 1.8-second wake duration. At full Energy return to the standing position with the door closed. Only a trip to the city continues through the bottom entrance. Disable Sleep during entry and rest. A blocked tap, navigation or switching never wakes a sleeper.
 - **Stat Deltas**:
     - **Energy**: If empty, start at 1%. Otherwise keep the current value. Starting when the curl-up ends, restore 5 percentage points per complete five seconds of real sleep, up to 100%. Count offline time and standby sleep. Sleeping replaces Energy decay. Fullness and Joy keep their usual offline decay.
     - **Hunger**: $-10$ (Metabolism during rest).
     - **Happiness**: $+0$.
-- **Duration**: The manifest times the entry and wake transitions. Sleep persists per kaiju through restarts. Charge Fullness once on entry. At full Energy the kaiju stays asleep. If only Joy is empty and Energy is below the Play minimum, wait for recovery to unlock Play.
+- **Duration**: The manifest times the entry and wake transitions. Sleep persists per kaiju through restarts. Charge Fullness once on entry. When Energy reaches 100% end Sleep, clear the checkpoint and stay in the room. This also applies in standby, on resume and when loading an older sleeping save. If only Joy is empty and Energy is below the Play minimum, wait for recovery to unlock Play.
 
 ---
 

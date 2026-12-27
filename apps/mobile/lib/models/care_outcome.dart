@@ -7,6 +7,7 @@ enum CareBlock {
   alreadyAsleep,
   lowEnergy,
   emptyMeter,
+  fullMeter,
   traveling,
 }
 

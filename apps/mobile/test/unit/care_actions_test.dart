@@ -29,10 +29,10 @@ void main() {
         for (final j in values) {
           final allPositive = h > 0 && e > 0 && j > 0;
           final expected = {
-            if (allPositive || h == 0) eat: [h + 25, e - 5, j + 5],
-            if (allPositive || e == 0 || j == 0 && e < 15)
+            if (h < 100 && (allPositive || h == 0)) eat: [h + 25, e - 5, j + 5],
+            if (e < 100 && (allPositive || e == 0 || j == 0 && e < 15))
               sleep: [h - 10, e == 0 ? 1 : e, j],
-            if ((allPositive || j == 0) && e >= 15)
+            if (j < 100 && (allPositive || j == 0) && e >= 15)
               play: [h - 15, e - 20, j + 30],
           };
           for (final key in [eat, sleep, play]) {

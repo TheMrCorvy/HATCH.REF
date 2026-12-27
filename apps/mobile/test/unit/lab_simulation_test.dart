@@ -19,7 +19,7 @@ void main() {
     }
   });
 
-  test('replay preserves partial sleep and clamps energy on hydration', () {
+  test('replay preserves partial sleep and decays only awake energy', () {
     final config = {
       'scenario': 'room',
       'steps': ['sleep', '8', '1', '28791', 'eat', 'play'],
@@ -27,7 +27,8 @@ void main() {
     };
     final rows = simulate(plugins, config);
     expect(rows, simulate(plugins, config));
-    expect(rows.map((r) => r['energy']), [80, 80, 80, 85, 100, 95, 75]);
+    expect(rows.map((r) => r['energy']), [80, 80, 80, 85, 68, 63, 43]);
+    expect(rows[4]['sleeping'], isFalse);
     expect(rows.last['scene'], 'city');
     expect(rows.last['hunger'], 40);
     expect(rows.last['happiness'], 67);

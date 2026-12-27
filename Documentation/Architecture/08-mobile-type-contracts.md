@@ -124,9 +124,10 @@ on the notifier unless a second implementation needs the interface.
 
 Use sealed classes and exhaustive switches without catch-all cases for
 outcomes. Encode causes such as unavailable action, active blocker, already
-asleep, insufficient energy, empty meter and travel in progress in `CareBlock`.
+asleep, insufficient energy, empty or full meter and travel in progress in `CareBlock`.
 Keep message text separate from control flow. Rejections may log the existing
-warning but cannot change a companion, its timers or the balance. Success
+warning but cannot apply care, start travel or reset an animation. Wall time
+settles independently before eligibility is checked. Success
 describes the in-memory transition. A storage write has its own `Future<void>`
 and error handling.
 

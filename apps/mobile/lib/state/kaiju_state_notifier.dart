@@ -13,7 +13,7 @@ import 'adoption.dart';
 import 'game_transitions.dart';
 import 'offline_storage_service.dart';
 import 'settings_notifier.dart';
-import 'sleep_recovery.dart';
+import 'stat_decay_calculator.dart';
 import 'terminal_log.dart';
 import 'wall_clock.dart';
 export '../models/game_state.dart';
@@ -64,19 +64,32 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
 
   void _persist() => _storage.track(_storage.writeGame(state));
 
-  void resumeSleepRecovery() {
+  void refreshStats() {
     final now = _now();
+    final active = state.activeKaiju?.id;
+    var next = state;
     var changed = false;
     final roster =
         state.ownedKaijus.map((kaiju) {
-          if (!kaiju.isSleeping || kaiju.energy == 100) return kaiju;
-          final rested = kaiju.recoverSleep(now, _timers.sleep);
-          _timers.schedule(rested);
-          if (rested != kaiju) changed = true;
-          return rested;
+          final updated = computeElapsedOfflineState(
+            kaiju: kaiju,
+            currentTime: now,
+            isActive: kaiju.id == active,
+            sleep: _timers.sleep,
+          );
+          if (kaiju.isSleeping) {
+            _timers.schedule(updated);
+            if (!updated.isSleeping) {
+              next = next.copyWith(
+                terminalLogs: next.logsWith('${kaiju.nickname} woke up.'),
+              );
+            }
+          }
+          if (updated != kaiju) changed = true;
+          return updated;
         }).toList();
     if (!changed) return;
-    state = state.copyWith(ownedKaijus: roster);
+    state = next.copyWith(ownedKaijus: roster);
     _persist();
   }
 
@@ -90,6 +103,7 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
   SwitchResult switchActiveKaiju(KaijuId id) {
     final target = state.ownedKaijus.where((k) => k.id == id).firstOrNull;
     if (target == null) return SwitchResult.notOwned;
+    refreshStats();
     state = state.copyWith(
       activeKaijuId: id,
       terminalLogs: state.logsWith('${target.nickname} moved into the room.'),
@@ -99,11 +113,11 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
   }
 
   Future<CareOutcome> executePluginAction(ActionKey key) async {
-    final current = state.activeKaiju;
-    if (current == null) return const NoCompanion();
-    final id = current.id;
+    refreshStats();
+    final target = state.activeKaiju;
+    if (target == null) return const NoCompanion();
+    final id = target.id;
     final now = _now();
-    final target = current.recoverSleep(now, _timers.sleep);
     final decision = resolveCare(target: target, key: key, snapshot: _registry);
     switch (decision) {
       case Blocked(:final cause, :final message):
@@ -115,7 +129,6 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
       case AcceptedCare():
         break;
     }
-    if (target != current) state = state.replaceSpecimen(target);
     if (decision case TravelTo(:final destination)) {
       final arrived = await _travel.transition(
         id: id,
@@ -166,15 +179,11 @@ class KaijuStateNotifier extends StateNotifier<GameState> {
     final specimen =
         state.ownedKaijus.where((entry) => entry.id == id).firstOrNull;
     if (specimen == null) return;
-    final updated =
-        specimen.isSleeping
-            ? specimen.recoverSleep(_now(), _timers.sleep)
-            : specimen.copyWith(currentActionState: 'idle');
-    if (updated != specimen) {
-      state = state.replaceSpecimen(updated);
-      _persist();
-    }
-    if (updated.isSleeping) _timers.schedule(updated);
+    if (specimen.isSleeping) return refreshStats();
+    state = state.replaceSpecimen(
+      specimen.copyWith(currentActionState: 'idle'),
+    );
+    _persist();
   }
 
   @override

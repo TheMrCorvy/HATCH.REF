@@ -106,7 +106,7 @@ export const game = [
     live(
         "game time advance",
         "game_advance_time",
-        "Simulate offline time then reload, e.g. 8h or 30s. Use resume to preserve live state and settle sleep on resume.",
+        "Simulate offline time then reload, e.g. 8h or 30s. Use resume to preserve live state and settle sleep and decay.",
         { duration, resume: z.boolean().optional() },
         (t, a) =>
             request(t, "advance", {

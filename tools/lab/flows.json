@@ -27,9 +27,17 @@
                 }
             },
             {
-                "advance": 28800,
+                "advance": 85,
                 "expect": {
                     "energy": 100,
+                    "activeScenarioId": "main_room",
+                    "currentActionState": "idle"
+                }
+            },
+            {
+                "advance": 28800,
+                "expect": {
+                    "energy": 68,
                     "hunger": 30,
                     "happiness": 32
                 }

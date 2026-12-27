@@ -93,8 +93,8 @@ selection. Make edits in the foreground after travel completes.
 Game time stays fixed until advanced. Real animation and travel timers still
 run. Setting room time changes only the displayed offset. Advancing up to
 366 days applies normal offline hydration, including decay and complete sleep
-intervals. Use `--resume` to keep the live roster and settle sleep without
-offline decay. To test actual backgrounding, send `pnpm emu key HOME`, advance
+intervals. Use `--resume` to keep the live roster, settle sleep and decay, and preserve
+the tab and live animations. To test actual backgrounding, send `pnpm emu key HOME`, advance
 with `--resume`, then `pnpm game launch` and inspect state. Android may suspend
 or kill a background process. A timeout can mean a request already ran.
 Inspect state before retrying. Process death discards all lab state.
@@ -143,7 +143,7 @@ triage. Verify release performance on [physical hardware in profile mode](https:
 
 [Playtests](../../tools/lab/flows.json) replace lab state, locate enabled
 buttons from the widget tree, check Android focus before ADB taps and poll
-actual state after each step. Sleep tests zero Energy and offline recovery.
+actual state after each step. Sleep tests zero Energy, automatic wake in the room and eight hours of awake decay.
 Travel exercises Eat, Play and Sleep. Tabs checks navigation and selection.
 Inspect the JSON history, failed step and final screen when available.
 The expected values are independent of the implementation.

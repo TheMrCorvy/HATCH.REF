@@ -123,4 +123,31 @@ Test the header geometry at narrow and regular widths and with enlarged text. Ch
 - The isolated API 37 lab showed 8%, 100% and 75% together without errors. The temporary city comparison from `baeeb8f4-32f0-498f-9c75-54bab9c04ca7` to `857aab08-ac32-43a9-b8ae-3d5afc2d83c5` showed the shorter header and additional viewport height. See `artifacts/lab/meters-after.png` and `artifacts/lab/meters-regular.png`. Closed the lab and verified the existing save with `pnpm start`.
 - `pnpm quality` passed with nine host tests and 120 Flutter tests in both orders. No dependency, analyzer or usage exception changes.
 
+Continue to [Step 16](#step-16).
+
+## Step 16
+
+Reproduce full meters and sleep in the game lab. Use the shared decision in `apps/mobile/lib/plugins/executors/action_requirements.dart` for both buttons and commands. Gate on the configured recovery stat, keep the empty-stat rules and retain travel locks.
+
+Continue to [Step 17](#step-17).
+
+## Step 17
+
+In `apps/mobile/lib/state/sleep_recovery.dart`, end recovery at full Energy for active and standby kaijus. Keep the current room on wake. Check the notifier, sleep and decay calculations, saved games and the existing rise from bed.
+
+The operator confirmed two details. Disable a full action from the start of its last animation and let that animation finish. Keep natural decay running at existing rates while the app is open. Share the calculation in `apps/mobile/lib/state/stat_decay_calculator.dart` across load, live updates and resume. Carry rounding remainders across saves, and count only awake time toward Energy loss.
+
+Continue to [Step 18](#step-18).
+
+## Step 18
+
+Verify full, partial and empty meters, the final action, unlocking, standby, resume, offline time and travel. Check buttons and wake on Android. Sync the care, plugin, balance and state specifications, run `pnpm quality`, close the lab and release the emulator session.
+
+### Full meter checks
+
+- Before the change the 1,536-case boundary test accepted Play at 100 Joy, the final tick left a 99 Energy sleeper in bed and Android still exposed Eat and Play with all three meters full. See `artifacts/lab/full-meters-before.png`.
+- In the isolated API 37 lab the last gain from 95 to 100 cleared the checkpoint, left the door closed and disabled all three actions. Taps had no effect. Simulated live time unlocked Play, Eat and Sleep at minutes 5, 6 and 8 respectively. See `artifacts/lab/full-meters-after.png`, `full-meters-unlocked.png`, `full-eat.png` and `full-play.png`. The temporary sleep comparison `artifacts/lab/visual/4e5e1c34-215d-4df4-bc15-b2118d0ff607.json` found zero changed pixels out of 2,592,000.
+- Travel, sleep and tabs passed without lab errors. The updated [sleep flow](../../../tools/lab/flows.json) checks idle at 100 in the room, then 68 Energy after eight awake hours at four points per hour. See `artifacts/lab/playtest/ba0529e6-edf7-457f-9ef3-85eed2a79520.json`. Closed the lab and stopped the owned emulator.
+- `pnpm quality` passed nine host tests and 123 Flutter tests in both orders. Rechecked live unlocking and simultaneous active and standby wake on resume. Reviewed the four existing complexity reports. One optional field in `copyWith` and one guard in `blockReason` each added a branch token. The snapshot functions were unchanged. No duplicate bodies, dependency changes, analyzer changes or usage exceptions.
+
 End of chain.

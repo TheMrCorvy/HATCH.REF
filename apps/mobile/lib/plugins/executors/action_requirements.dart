@@ -27,6 +27,16 @@ Denial? blockReason(
   if (k.isSleeping && action.sleep != null) {
     return deny(CareBlock.alreadyAsleep, '{nickname} is already asleep.');
   }
+  final role = action.recoveryStat;
+  final full = switch (role) {
+    CoreStat.hunger when k.hunger == 100 => 'Fullness',
+    CoreStat.energy when k.energy == 100 => 'Energy',
+    CoreStat.happiness when k.happiness == 100 => 'Joy',
+    _ => null,
+  };
+  if (full != null) {
+    return deny(CareBlock.fullMeter, '$full is already at 100%.');
+  }
   if (k.energy < action.minimumEnergy) {
     return deny(
       CareBlock.lowEnergy,
@@ -40,7 +50,6 @@ Denial? blockReason(
     if (k.happiness == 0) CoreStat.happiness: 'Joy',
   };
   if (empty.isEmpty) return null;
-  final role = action.recoveryStat;
   final restores = switch (role) {
     CoreStat.hunger => action.delta.hunger > 0,
     CoreStat.energy => action.sleep != null || action.delta.energy > 0,

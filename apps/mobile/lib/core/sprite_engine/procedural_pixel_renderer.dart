@@ -40,6 +40,9 @@ class ProceduralKaijuComponent extends PositionComponent {
   RoomLighting lighting;
   final String kaijuType;
   String actionState;
+  // A full sleeper is already idle in the game state while it rises in place.
+  String get poseAction =>
+      actionState == 'idle' && motion.waking ? 'waking' : actionState;
   double _age = 0;
   CityFrame city = const CityFrame();
 
@@ -76,7 +79,7 @@ class ProceduralKaijuComponent extends PositionComponent {
       turn: turn,
       age: _age,
       city: city,
-      action: actionState,
+      action: poseAction,
       sleep: motion.pose,
       distance: walkDistance,
     );

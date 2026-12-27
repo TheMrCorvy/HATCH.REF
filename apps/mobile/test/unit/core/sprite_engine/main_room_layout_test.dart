@@ -143,12 +143,25 @@ void main() {
           await tester.runAsync(() => _checkSleepingPixels(actor));
           game.update(.25);
         }
-        show('waking', 5, ms: 1800);
+        // Reaching the Energy cap goes straight to idle without a trip.
+        final curled = actor.position.clone();
+        show('idle', 4);
+        expect(actor.position, curled);
+        expect(actor.poseAction, 'waking');
+        game.update(1.2);
+        expect(actor.position.y, inExclusiveRange(curled.y, anchor.y));
+        expect(room.doorOpen, 0);
+        game.update(.7);
+        expect(actor.position, anchor);
+        expect(actor.poseAction, 'idle');
+        show('sleeping', 5);
+        game.update(4);
+        show('waking', 6, ms: 1800);
         game.update(1.8);
         expect(actor.position, anchor);
         expect(room.doorOpen, 0);
 
-        show('walking_out', 6, ms: 2200);
+        show('walking_out', 7, ms: 2200);
         game.update(1.3);
         expect(actor.roomWalk, RoomWalk.down);
         expect(actor.position.x, MainRoomLayout.doorwayX);
@@ -156,7 +169,7 @@ void main() {
         expect(room.doorOpen, 1);
         game.update(1);
         expect(actor.position.y, greaterThanOrEqualTo(320));
-        show('fade_from_black', 7, scene: 'city');
+        show('fade_from_black', 8, scene: 'city');
         expect(actor.position.x, greaterThan(roomAnchor().x));
         game.update(.8);
         expect(actor.position, roomAnchor());

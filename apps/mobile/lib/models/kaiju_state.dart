@@ -4,6 +4,7 @@ import '../core/naming/legacy_companion.dart';
 import 'age_phase.dart';
 import 'identifiers.dart';
 import 'core_stats.dart';
+import 'decay_progress.dart';
 
 enum MoodState { ecstatic, content, hungry, exhausted, bored }
 
@@ -24,6 +25,7 @@ class KaijuInstance {
   final String currentActionState;
   final ScenarioKey activeScenarioId;
   final DateTime lastInteractionTimestamp;
+  final DecayProgress decayProgress;
   final int actionRevision;
   final DateTime? sleepCheckpoint;
 
@@ -42,6 +44,7 @@ class KaijuInstance {
     this.currentActionState = 'idle',
     this.activeScenarioId = const ScenarioKey('main_room'),
     required this.lastInteractionTimestamp,
+    this.decayProgress = const DecayProgress(),
     this.actionRevision = 0,
     this.sleepCheckpoint,
   }) : stats = CoreStats(hunger: hunger, energy: energy, happiness: happiness),
@@ -89,6 +92,7 @@ class KaijuInstance {
     String? currentActionState,
     ScenarioKey? activeScenarioId,
     DateTime? lastInteractionTimestamp,
+    DecayProgress? decayProgress,
     int? actionRevision,
     DateTime? sleepCheckpoint,
   }) {
@@ -108,6 +112,7 @@ class KaijuInstance {
       activeScenarioId: activeScenarioId ?? this.activeScenarioId,
       lastInteractionTimestamp:
           lastInteractionTimestamp ?? this.lastInteractionTimestamp,
+      decayProgress: decayProgress ?? this.decayProgress,
       actionRevision: actionRevision ?? this.actionRevision,
       sleepCheckpoint:
           (currentActionState ?? this.currentActionState) == 'sleeping'
@@ -134,6 +139,7 @@ class KaijuInstance {
         'sleepCheckpoint': sleepCheckpoint!.toUtc().toIso8601String(),
       'activeScenarioId': activeScenarioId.value,
       'lastInteractionTimestamp': lastInteractionTimestamp.toIso8601String(),
+      if (!decayProgress.isEmpty) 'decayProgress': decayProgress.toJson(),
     };
   }
 
@@ -176,6 +182,7 @@ class KaijuInstance {
           AgePhaseName.fromString(json.text('agePhase')) ?? AgePhase.child,
       currentActionState: json.text('currentActionState') ?? 'idle',
       sleepCheckpoint: DateTime.tryParse(json.text('sleepCheckpoint') ?? ''),
+      decayProgress: DecayProgress.fromJson(json['decayProgress']),
       activeScenarioId: ScenarioKey(switch (json.text('activeScenarioId')) {
         null || 'default_room' => 'main_room',
         final value => value,

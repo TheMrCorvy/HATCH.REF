@@ -94,7 +94,11 @@ class KaijuGame extends FlameGame {
         (_currentAction == 'sleeping'
             ? const SleepPose(approach: 1, curl: 1)
             : const SleepPose());
-    final frame = MainRoomLayout.frame(_currentAction, progress, pose);
+    final frame = MainRoomLayout.frame(
+      specimen?.poseAction ?? _currentAction,
+      progress,
+      pose,
+    );
     _room.doorOpen = frame.doorOpen;
     specimen?.roomWalk = frame.walk;
     specimen?.turn = frame.doorOpen * frame.doorOpen * (3 - 2 * frame.doorOpen);

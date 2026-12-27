@@ -7,7 +7,38 @@ void main() {
   group('computeElapsedOfflineState', () {
     final t0 = DateTime(2026, 10, 31, 10, 0, 0);
 
-    test('ignores elapsed intervals under 0.02 hours (< 1.2 minutes)', () {
+    test('minute ticks and reloads match a single long interval', () {
+      final initial = KaijuInstance(
+        id: const KaijuId('K'),
+        kaijuType: const KaijuTypeKey('pipscale'),
+        nickname: 'Kai',
+        lastInteractionTimestamp: t0,
+      );
+      for (final active in [true, false]) {
+        KaijuInstance advance(KaijuInstance k, DateTime time) =>
+            computeElapsedOfflineState(
+              kaiju: k,
+              currentTime: time,
+              isActive: active,
+            );
+        var live = initial;
+        for (var minute = 1; minute <= 60; minute++) {
+          final time = t0.add(Duration(minutes: minute));
+          live = KaijuInstance.fromJson(
+            advance(live, time).toJson(),
+            now: time,
+          );
+          expect(
+            live.toJson(),
+            advance(initial, time).toJson(),
+            reason: 'minute $minute, active $active',
+          );
+          expect(advance(live, time), same(live));
+        }
+      }
+    });
+
+    test('ignores elapsed intervals under a whole minute', () {
       final kaiju = KaijuInstance(
         id: const KaijuId('k1'),
         kaijuType: const KaijuTypeKey('pipscale'),
